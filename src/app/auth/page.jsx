@@ -1,7 +1,10 @@
 "use client";
-import React, { useState } from "react";
+import { floatingElements } from "@/data/featureData";
+import { motion } from "framer-motion";
+import { useState } from "react";
 import { LoginFormNursery } from "./components/LoginForm";
 import { RegisterFormNursery } from "./components/RegisterForm";
+
 // Animation styles for card flip
 const cardStyle = {
   transformStyle: "preserve-3d",
@@ -14,144 +17,137 @@ const cardFaceStyle = {
   width: "100%",
   height: "100%",
 };
+
 const NurseryAuthPage = () => {
   const [isLogin, setIsLogin] = useState(true);
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
-    confirmPassword: "",
-    name: "",
-    nurseryName: "",
-  });
-
-  const handleInputChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
-  };
-
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (isLogin) {
-      console.log("Login submitted:", {
-        email: formData.email,
-        password: formData.password,
-      });
-      // Handle login logic here
-    } else {
-      console.log("Register submitted:", formData);
-      // Handle registration logic here
-    }
-  };
 
   const toggleForm = () => {
     setIsLogin(!isLogin);
-    setFormData({
-      email: "",
-      password: "",
-      confirmPassword: "",
-      name: "",
-      nurseryName: "",
-    });
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-100 via-green-50 to-yellow-50 flex">
-      {/* Left Side - Illustration */}
-      <div className="hidden lg:flex lg:w-1/2 items-center justify-center p-8">
-        <div className="max-w-md text-center">
-          {/* Happy Children Illustration */}
-          <div className="mb-8 relative">
-            <div className="w-80 h-80 mx-auto relative">
-              {/* Background circle */}
-              <div className="absolute inset-0 bg-gradient-to-br from-purple-200 to-green-200 rounded-full opacity-20"></div>
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Background avec dégradé amélioré */}
+      <div className="absolute inset-0 bg-gradient-to-tl from-purple-200/80 via-pink-100/60 to-yellow-200/80"></div>
 
-              {/* Children figures */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div className="relative w-64 h-64">
-                  {/* Child 1 */}
-                  <div className="absolute top-8 left-8 w-16 h-20 bg-purple-300 rounded-full flex items-center justify-center transform rotate-12 hover:rotate-6 transition-transform duration-300">
-                    <div className="w-8 h-8 bg-white rounded-full mb-2"></div>
-                    <div className="absolute bottom-2 w-2 h-2 bg-purple-600 rounded-full"></div>
-                  </div>
-
-                  {/* Child 2 */}
-                  <div className="absolute top-4 right-8 w-16 h-20 bg-green-300 rounded-full flex items-center justify-center transform -rotate-12 hover:-rotate-6 transition-transform duration-300">
-                    <div className="w-8 h-8 bg-white rounded-full mb-2"></div>
-                    <div className="absolute bottom-2 w-2 h-2 bg-green-600 rounded-full"></div>
-                  </div>
-
-                  {/* Child 3 */}
-                  <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 w-16 h-20 bg-yellow-300 rounded-full flex items-center justify-center hover:scale-110 transition-transform duration-300">
-                    <div className="w-8 h-8 bg-white rounded-full mb-2"></div>
-                    <div className="absolute bottom-2 w-2 h-2 bg-yellow-600 rounded-full"></div>
-                  </div>
-
-                  {/* Decorative elements */}
-                  <div className="absolute top-16 left-1/2 w-4 h-4 bg-pink-300 rounded-full animate-bounce"></div>
-                  <div className="absolute bottom-16 right-4 w-3 h-3 bg-blue-300 rounded-full animate-pulse"></div>
-                  <div className="absolute top-1/2 left-4 w-5 h-5 bg-purple-200 rounded-full animate-ping"></div>
-                </div>
-              </div>
-
-              {/* Floating toys */}
-              <div className="absolute -top-4 -left-4 w-8 h-8 bg-red-300 rounded-lg transform rotate-45 animate-bounce"></div>
-              <div className="absolute -top-2 -right-6 w-6 h-6 bg-blue-300 rounded-full animate-pulse"></div>
-              <div className="absolute -bottom-4 -right-2 w-7 h-7 bg-green-300 rounded-lg transform rotate-12 animate-bounce"></div>
-            </div>
-          </div>
-
-          <h1 className="text-4xl font-bold text-gray-800 mb-4 font-comic">
-            Little Steps Nursery
-          </h1>
-          <p className="text-lg text-gray-600 leading-relaxed">
-            Where every child's journey begins with love, care, and endless
-            possibilities. Join our community of nurturing educators and happy
-            families.
-          </p>
-        </div>
+      {/* Floating animated elements pour mobile */}
+      <div className="absolute inset-0 z-10 pointer-events-none hidden lg:block">
+        {floatingElements.map((elem, index) => (
+          <motion.div
+            key={`mobile-${index}`}
+            className="absolute text-2xl opacity-80 z-40 select-none pointer-events-none"
+            style={{ left: elem.initialX, top: elem.initialY }}
+            animate={{
+              y: ["0%", "20%", "-20%", "10%", "0%"],
+              x: ["0%", "10%", "-10%", "2%", "0%"],
+              rotate: [0, 5, -5, 2, 0],
+            }}
+            transition={{
+              duration: elem.duration * 0.8,
+              delay: elem.delay,
+              repeat: Infinity,
+              repeatType: "mirror",
+            }}
+          >
+            {elem.icon || "🎈"}
+          </motion.div>
+        ))}
       </div>
 
-      {/* Right Side - Auth Form */}
-      <div className="w-full lg:w-1/2 flex items-center justify-center p-4">
-        <div className="w-full max-w-lg">
-          {/* Card Container with 3D perspective */}
-          <div className="relative" style={{ perspective: "1000px" }}>
-            {/* Rotating Card */}
-            <div
-              style={{
-                ...cardStyle,
-                transform: isLogin ? "rotateY(0deg)" : "rotateY(180deg)",
-              }}
-              className={` relative ${
-                isLogin ? "min-h-[500px]" : "min-h-[700px]"
-              }`}
-            >
-              {/* Login Form - Front Face */}
-              <div
-                style={{ ...cardFaceStyle, transform: "rotateY(0deg)" }}
-                className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/50 hover:shadow-3xl transition-shadow duration-300"
-              >
-                {isLogin && <LoginFormNursery toggleForm={toggleForm} />}
-              </div>
-
-              {/* Register Form - Back Face */}
-              <div
-                style={{ ...cardFaceStyle, transform: "rotateY(180deg)" }}
-                className="bg-white/80 backdrop-blur-sm rounded-3xl shadow-2xl p-8 border border-white/50 hover:shadow-3xl transition-shadow duration-300"
-              >
-                {!isLogin && <RegisterFormNursery toggleForm={toggleForm} />}
+      <div className="relative  flex min-h-screen">
+        {/* Left Side - Illustration */}
+        <div className="hidden lg:flex lg:w-1/2 items-center justify-center p-8">
+          <div className="max-w-md text-center">
+            {/* Happy Children Illustration */}
+            <div className="mb-8 relative pointer-events-none">
+              <div className="size-96 mx-auto relative">
+                <motion.video
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5, ease: "easeInOut", delay: 0.2 }}
+                  src="/auth/auth2.mp4"
+                  alt="Nursery Login Illustration"
+                  className="size-full object-contain rounded-full shadow-lg "
+                  autoPlay
+                  loop
+                  muted
+                />
               </div>
             </div>
-          </div>
 
-          {/* Mobile Header for small screens */}
-          <div className="lg:hidden text-center mt-8">
-            <h1 className="text-2xl font-bold text-gray-800 mb-2">
-              Little Steps Nursery
-            </h1>
-            <p className="text-gray-600">Where every child's journey begins</p>
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: "easeInOut", delay: 0.3 }}
+              className="text-4xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-4 drop-shadow-sm"
+            >
+              Concernant notre Crèche
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, ease: "easeInOut", delay: 0.5 }}
+              className="text-base lg:text-lg text-gray-700/80 leading-relaxed font-medium backdrop-blur-sm"
+            >
+              Notre crèche offre un environnement sûr et stimulant où les
+              enfants peuvent explorer, apprendre et s'épanouir. Avec des
+              activités créatives, une alimentation saine et des soins
+              attentifs.
+            </motion.p>
+          </div>
+        </div>
+
+        {/* Right Side - Auth Form */}
+        <div className="w-full lg:w-1/2 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg">
+            {/* Card Container with 3D perspective */}
+            <div className="relative" style={{ perspective: "1000px" }}>
+              {/* Rotating Card */}
+              <div
+                style={{
+                  ...cardStyle,
+                  transform: isLogin ? "rotateY(0deg)" : "rotateY(180deg)",
+                }}
+                className={`relative ${
+                  isLogin ? "min-h-[540px]" : "min-h-[700px]"
+                }`}
+              >
+                {/* Login Form - Front Face */}
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.4 }}
+                  animate={{
+                    opacity: 1,
+                    scale: 1,
+                  }}
+                  transition={{
+                    duration: 0.5,
+                    ease: "easeInOut",
+                  }}
+                  style={{ ...cardFaceStyle, transform: "rotateY(0deg)" }}
+                  className="bg-white/20 backdrop-blur-md rounded-3xl shadow-2xl p-8 border border-white/30 hover:shadow-3xl transition-all duration-300 hover:bg-white/25"
+                >
+                  {isLogin && <LoginFormNursery toggleForm={toggleForm} />}
+                </motion.div>
+
+                {/* Register Form - Back Face */}
+                <div
+                  style={{ ...cardFaceStyle, transform: "rotateY(180deg)" }}
+                  className="bg-white/20 backdrop-blur-md rounded-3xl shadow-2xl p-8 border border-white/30 hover:shadow-3xl transition-all duration-300 hover:bg-white/25"
+                >
+                  {!isLogin && <RegisterFormNursery toggleForm={toggleForm} />}
+                </div>
+              </div>
+            </div>
+
+            {/* Mobile Header for small screens */}
+            <div className="lg:hidden text-center mt-8 backdrop-blur-sm bg-white/10 rounded-2xl p-4">
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent mb-2">
+                Little Steps Nursery
+              </h1>
+              <p className="text-gray-700/80 font-medium">
+                Où chaque voyage d'enfant commence
+              </p>
+            </div>
           </div>
         </div>
       </div>

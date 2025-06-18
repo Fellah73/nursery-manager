@@ -16,7 +16,7 @@ export const RegisterFormNursery = ({ toggleForm }) => {
     e.preventDefault();
 
     // Handle registration logic here
-    
+
     // await registerNursery(formData);
     console.log("Register submitted:", formData);
   };
@@ -29,7 +29,11 @@ export const RegisterFormNursery = ({ toggleForm }) => {
   };
 
   return (
-    <div>
+    <motion.div
+      initial={{ opacity: 0, scale: 0.4 }}
+      animate={{ opacity: 1, scale: 1 }}
+      transition={{ duration: 0.5, ease: "easeInOut" }}
+    >
       {/* Register Header */}
       <div className="text-center mb-8">
         <h2 className="text-3xl font-bold text-gray-800 mb-2">
@@ -196,6 +200,6 @@ export const RegisterFormNursery = ({ toggleForm }) => {
           Se connecter
         </button>
       </div>
-    </div>
+    </motion.div>
   );
 };
