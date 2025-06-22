@@ -5,6 +5,10 @@ import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import {
   ArrowDown,
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
+  Check,
   Eye,
   EyeOff,
   Images,
@@ -14,6 +18,7 @@ import {
   Mail,
   MapPin,
   Phone,
+  ShieldCheck,
   Sparkles,
   Star,
   Upload,
@@ -21,11 +26,14 @@ import {
   UserRoundPlus,
   Users,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import Dropzone from "react-dropzone";
 import { z } from "zod";
 
 export const RegisterFormNursery = ({ toggleForm }) => {
+  // Router hook
+  const router = useRouter();
   // Schema definitions
   const essentielsInfosSchema = z
     .object({
@@ -65,15 +73,18 @@ export const RegisterFormNursery = ({ toggleForm }) => {
       .regex(
         /^(05|06|07)\d{8}$/,
         "commencer par 05, 06 ou 07 et 10 chiffres exact"
-      ),
+      )
+      .optional(),
     address: z
       .string()
       .min(5, "L'adresse doit contenir au moins 5 caractères")
-      .max(20, "L'adresse ne doit pas dépasser 20 caractères"),
+      .max(20, "L'adresse ne doit pas dépasser 20 caractères")
+      .optional(),
     genre: z.enum(["H", "F"], "Le genre doit être H ou F"),
   });
 
   // useState hooks
+  const [isRegistered, setIsRegistered] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
   const [steps, setSteps] = useState(1);
@@ -104,19 +115,28 @@ export const RegisterFormNursery = ({ toggleForm }) => {
 
   // useEffect hooks
   useEffect(() => {
+    if (steps !== 3) return;
     getSecretQuestion();
-  }, [steps === 3]);
+  }, [steps]);
 
   useEffect(() => {
-    console.log("image link:", uploadedImageUrl);
-  }, [uploadedImageUrl]);
+    if (steps !== 5) return;
+
+    handleRegister();
+
+    setTimeout(() => {
+      handleSecretAnswerSubmit();
+    }, 5000);
+
+    console.log("use effect triggered for step 5");
+  }, [steps]);
 
   useEffect(() => {
-    console.log("validated data:", formData);
-    console.log("validated optionnel infos:", optionnelInfos);
-    console.log("selected secret question:", selectedSecretQuestion);
-    console.log("secret answer:", secretAnswer);
-  }, [steps === 4]);
+    if (!isRegistered) return;
+    setTimeout(() => {
+      router.push("/dashboard");
+    }, 9000);
+  }, [isRegistered]);
 
   // Functions
   const getSecretQuestion = async () => {
@@ -171,7 +191,7 @@ export const RegisterFormNursery = ({ toggleForm }) => {
             variant: "default",
           });
 
-          handleSubmit();
+          setSteps(5);
         }
       } catch (error) {
         console.error("Error in onClientUploadComplete:", error);
@@ -205,6 +225,75 @@ export const RegisterFormNursery = ({ toggleForm }) => {
     },
   });
 
+  const handleRegister = async () => {
+    try {
+      const response = await fetch(`http://localhost:3001/auth/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          name: formData.name,
+          familyName: formData.familyName,
+          email: formData.email,
+          password: formData.password,
+          phone: Number(optionnelInfos.phone) || 0,
+          address: optionnelInfos.address || "",
+          gender: optionnelInfos.genre || "H",
+          profile_picture: uploadedImageUrl,
+        }),
+      });
+
+      const data = await response.json();
+      if (!data.success) {
+        toast({
+          title: "Erreur d'inscription",
+          description:
+            data.message || "Une erreur s'est produite lors de l'inscription.",
+          variant: "warning",
+        });
+        setSteps(1);
+      }
+    } catch (error) {
+      console.error("Erreur lors de l'inscription:", error.message);
+    }
+  };
+
+  const handleSecretAnswerSubmit = async () => {
+    try {
+      const response = await fetch(`http://localhost:3001/auth/add-answer`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          email: formData.email,
+          question_id: selectedSecretQuestion,
+          answer: secretAnswer,
+        }),
+      });
+
+      const data = await response.json();
+      if (!data.success) {
+        toast({
+          title: "Erreur lors de la soumission de la question secrète",
+          description:
+            data.message || "Une erreur s'est produite lors de la soumission.",
+          variant: "warning",
+        });
+      } else {
+        setIsRegistered(true);
+      }
+    } catch (error) {
+      console.error(
+        "Erreur lors de la soumission de la question secrète:",
+        error
+      );
+    }
+  };
+
   const handleSubmit = (e) => {
     if (e) e.preventDefault();
     setIsSubmitting(true);
@@ -233,7 +322,6 @@ export const RegisterFormNursery = ({ toggleForm }) => {
           break;
 
         case 2:
-          // Validate optional information
           try {
             optionnelInfosSchema.parse(optionnelInfos);
             setSteps(3);
@@ -256,7 +344,6 @@ export const RegisterFormNursery = ({ toggleForm }) => {
           }
           break;
         case 3:
-          // handle secret question step
           if (!selectedSecretQuestion) {
             setErrors((prev) => ({
               ...prev,
@@ -272,11 +359,15 @@ export const RegisterFormNursery = ({ toggleForm }) => {
           }
           break;
 
-        case 4:
-          // Final submission
-          //get the link of the image
-          // final submission logic
-          // adding the user's reponse to the secret question
+        case 5:
+          try {
+          } catch (error) {
+            console.error(
+              "Erreur lors de la soumission de la question secrète:",
+              error
+            );
+          }
+
           // redirecting /dashboard
           break;
       }
@@ -495,31 +586,33 @@ export const RegisterFormNursery = ({ toggleForm }) => {
           transition={{ duration: 0.5, delay: 0.9 }}
         >
           <div className="flex items-center justify-center gap-2 w-full max-w-md">
-            {[1, 2, 3, 4].map((step) => (
-              <div key={step} className="flex-1">
-                <div
-                  className={`h-2 rounded-full ${
-                    steps >= step
-                      ? `${
-                          step === 1
-                            ? "bg-purple-500"
-                            : step === 2
-                            ? "bg-fuchsia-500"
-                            : step === 3
-                            ? "bg-pink-500"
-                            : "bg-blue-500"
-                        }`
-                      : "bg-gray-200"
-                  }`}
-                ></div>
-              </div>
-            ))}
+            {steps < 5 &&
+              [1, 2, 3, 4].map((step) => (
+                <div key={step} className="flex-1">
+                  <div
+                    className={`h-2 rounded-full ${
+                      steps >= step
+                        ? `${
+                            step === 1
+                              ? "bg-purple-500"
+                              : step === 2
+                              ? "bg-fuchsia-500"
+                              : step === 3
+                              ? "bg-pink-500"
+                              : "bg-blue-500"
+                          }`
+                        : "bg-gray-200"
+                    }`}
+                  ></div>
+                </div>
+              ))}
           </div>
           <p className="mt-2 text-purple-900 text-base tracking-wide font-medium">
             {steps === 1 && "Étape 1 - Entrez vos infos essentiels"}
             {steps === 2 && "Étape 2 - Entrez des infos optionnels"}
             {steps === 3 && "Étape 3 - Choisissez la question secrète"}
             {steps === 4 && "Étape 4 - Entrez votre image"}
+            {steps === 5 && "Étape 5 - Terminé ! Process en cours"}
           </p>
         </motion.div>
       </motion.div>
@@ -847,11 +940,7 @@ export const RegisterFormNursery = ({ toggleForm }) => {
                             transition={{ duration: 0.5 }}
                           >
                             <div className="w-20 h-20 rounded-full overflow-hidden border-4 border-green-400 mb-3">
-                              <img
-                                src={uploadedImageUrl || "/auth/auth.png"}
-                                alt="Photo de profil"
-                                className="w-full h-full object-cover"
-                              />
+                              <User className="w-full h-full object-cover text-green-400" />
                             </div>
                             <p className="text-green-600 font-semibold">
                               Photo téléchargée avec succès!
@@ -907,7 +996,7 @@ export const RegisterFormNursery = ({ toggleForm }) => {
                 </div>
               </div>
             </motion.div>
-          ) : (
+          ) : steps === 3 ? (
             // Question secrète Step
             <motion.div
               className="col-span-2"
@@ -975,145 +1064,461 @@ export const RegisterFormNursery = ({ toggleForm }) => {
                 dont vous vous souviendrez.
               </p>
             </motion.div>
+          ) : (
+            <motion.div
+              className="col-span-2"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+            >
+              <div className="flex flex-col items-center space-y-2 py-8 px-2">
+                {/* Progress Timeline Container */}
+                <div className="w-full max-w-5xl p-6">
+                  {/* Progress Bar Principal */}
+                  <div className="relative mb-8">
+                    <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
+                      <motion.div
+                        className="h-full bg-gradient-to-r from-pink-500 via-fuchsia-600 to-purple-600 rounded-full shadow-lg"
+                        initial={{ width: "0%" }}
+                        animate={{ width: "100%" }}
+                        transition={{ duration: 10, ease: "easeInOut" }}
+                      />
+                    </div>
+
+                    {/* Pourcentage animé */}
+                    <motion.div
+                      className="absolute -top-9 right-0 bg-fuchsia-500 text-white px-3 py-1 mb-1 rounded-full text-base font-bold shadow-lg"
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ delay: 0.5 }}
+                    >
+                      <motion.span
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.5, delay: 1 }}
+                      >
+                        {/* Animation du pourcentage de 0 à 100% */}
+                        <motion.span
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 10 }}
+                        >
+                          <motion.div
+                            animate={{
+                              textContent: [0, 25, 50, 75, 100],
+                            }}
+                            transition={{
+                              duration: 10,
+                              times: [0, 0.25, 0.5, 0.75, 1],
+                            }}
+                          >
+                            100%
+                          </motion.div>
+                        </motion.span>
+                      </motion.span>
+                    </motion.div>
+                  </div>
+
+                  {/* Timeline Steps */}
+                  <div className="space-y-4">
+                    {/* Étape 1: Enregistrement */}
+                    <motion.div
+                      className="flex items-center space-x-4 p-3 rounded-xl bg-gradient-to-r from-pink-50 to-pink-100 border-l-4 border-pink-400"
+                      initial={{ opacity: 0, x: -50 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 1, duration: 0.6 }}
+                    >
+                      <motion.div className="flex-shrink-0">
+                        <div className="size-10 bg-pink-400 rounded-full flex items-center justify-center">
+                          <User className="size-6 text-white" />
+                        </div>
+                      </motion.div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-pink-800">
+                          Enregistrement du compte
+                        </h3>
+                        <p className="text-sm text-pink-600">
+                          Création de votre profil utilisateur...
+                        </p>
+                      </div>
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        transition={{
+                          delay: 2.5,
+                          type: "spring",
+                          stiffness: 300,
+                        }}
+                      >
+                        <motion.div
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 1, delay: 2.5 }}
+                        >
+                          <Check className="size-8 text-pink-800" />
+                        </motion.div>
+                      </motion.div>
+                    </motion.div>
+
+                    {/* Étape 2: Configuration sécurité */}
+                    <motion.div
+                      className="flex items-center space-x-4 p-3 rounded-xl bg-gradient-to-r from-fuchsia-50 to-fuchsia-100 border-l-4 border-fuchsia-400"
+                      initial={{ opacity: 0, x: -50 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 3, duration: 0.6 }}
+                    >
+                      <motion.div className="flex-shrink-0">
+                        <div className="size-10 bg-fuchsia-400 rounded-full flex items-center justify-center">
+                          <motion.div
+                            animate={{ scale: [1, 1.2, 1] }}
+                            transition={{
+                              duration: 1,
+                              repeat: Infinity,
+                              delay: 1,
+                            }}
+                          >
+                            <Lock className="size-6 text-white" />
+                          </motion.div>
+                        </div>
+                      </motion.div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-fuchsia-800">
+                          Configuration de la sécurité
+                        </h3>
+                        <p className="text-sm text-fuchsia-600">
+                          Enregistrement de votre question secrète...
+                        </p>
+                      </div>
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        transition={{
+                          delay: 5,
+                          type: "spring",
+                          stiffness: 300,
+                        }}
+                      >
+                        <motion.div
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 1, delay: 5 }}
+                        >
+                          <ShieldCheck className="size-8 text-fuchsia-800" />
+                        </motion.div>
+                      </motion.div>
+                    </motion.div>
+
+                    {/* Étape 3: Finalisation */}
+                    <motion.div
+                      className="flex items-center space-x-4 p-3 rounded-xl bg-gradient-to-r from-purple-50 to-purple-100 border-l-4 border-purple-400"
+                      initial={{ opacity: 0, x: -50 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 5.5, duration: 0.6 }}
+                    >
+                      <motion.div className="flex-shrink-0">
+                        <div className="size-10 bg-purple-800 rounded-full flex items-center justify-center">
+                          <motion.div
+                            animate={{ scale: [1, 1.2, 1] }}
+                            transition={{
+                              duration: 1,
+                              repeat: Infinity,
+                              delay: 2,
+                            }}
+                          >
+                            <Sparkles className="size-6 text-white" />
+                          </motion.div>
+                        </div>
+                      </motion.div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-purple-800">
+                          Finalisation du compte
+                        </h3>
+                        <p className="text-sm text-purple-600">
+                          Préparation de votre espace personnel...
+                        </p>
+                      </div>
+                      <motion.div
+                        initial={{ scale: 0 }}
+                        animate={{ scale: 1 }}
+                        transition={{
+                          delay: 7.5,
+                          type: "spring",
+                          stiffness: 300,
+                        }}
+                      >
+                        <motion.div
+                          animate={{ rotate: 360 }}
+                          transition={{ duration: 1, delay: 7.5 }}
+                        >
+                          <BadgeCheck className="size-8 text-purple-800" />
+                        </motion.div>
+                      </motion.div>
+                    </motion.div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
           )}
         </div>
 
-        {/* Submit Button */}
-        <motion.div
-          className="w-[90%] mx-auto  grid grid-cols-2 gap-4"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 1.1 }}
-        >
-          <motion.button
-            type="submit"
-            initial={{ scale: 0.9 }}
-            animate={{ scale: [0.95, 1, 1.05, 1, 0.95] }}
-            transition={{ duration: 8, delay: 0.5, repeat: Infinity }}
-            className={`${
-              steps === 2 ? "col-span-1 text-lg" : "text-xl col-span-2"
-            } mx-auto tracking-widest font-bold py-3 px-4 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-lg ${
-              isSubmitting
-                ? "bg-gray-400 cursor-not-allowed"
-                : "bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-500 hover:from-purple-500 hover:via-fuchsia-500 hover:to-pink-500 text-white"
-            }`}
+        {steps !== 5 && (
+          <motion.div
+            className={`w-[90%] mx-auto grid ${
+              steps == 1 || (steps == 4 && uploadedImageUrl) ? "grid-cols-2" : "grid-cols-3"
+            } gap-6`}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 1.1 }}
           >
-            {isSubmitting
-              ? "process en cours..."
-              : steps === 1
-              ? "Confirmer les infos"
-              : steps === 2
-              ? "Confirmer les coordonnées"
-              : steps === 3
-              ? "paaser à la dernière étape"
-              : "connectez-vous"}
-          </motion.button>
+            {steps !== 1 && (
+              <motion.button
+                type="button"
+                onClick={() => setSteps(steps - 1)}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="group relative col-span-1 overflow-hidden rounded-2xl p-[2px]"
+              >
+                {/* Background principal */}
+                <div className="relative bg-gradient-to-r from-slate-600 via-slate-700 to-slate-800 rounded-2xl px-6 py-4 transition-all duration-300 group-hover:from-slate-500 group-hover:via-slate-600 group-hover:to-slate-700">
+                  {/* Effet de brillance */}
+                  <motion.div
+                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent -skew-x-12"
+                    animate={{
+                      x: ["-200%", "200%"],
+                    }}
+                    transition={{
+                      duration: 2.5,
+                      repeat: Infinity,
+                      repeatDelay: 4,
+                      ease: "easeInOut",
+                    }}
+                  />
 
-          {steps === 2 && (
-            <motion.button
-              type="button"
-              onClick={() => setSteps(3)}
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              whileHover={{
-                scale: 1.05,
-                boxShadow: "0 10px 25px rgba(139, 69, 19, 0.3)",
-              }}
-              whileTap={{ scale: 0.95 }}
-              className="group relative col-span-1 tracking-widest text-lg font-bold py-4 px-6 rounded-xl transition-all duration-300 overflow-hidden"
-            >
-              {/* Background avec dégradé subtil */}
-              <div className="absolute inset-0 bg-gradient-to-r from-gray-400 via-gray-500 to-gray-600 group-hover:from-gray-500 group-hover:via-gray-600 group-hover:to-gray-700 transition-all duration-300"></div>
+                  {/* Contenu */}
+                  <div className="relative z-10 flex items-center justify-center gap-3 text-white">
+                    <motion.div
+                      animate={{
+                        x: [-2, 2, -2],
+                      }}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      }}
+                    >
+                      <ArrowLeft className="w-6 h-6" />
+                    </motion.div>
+                    <span className="font-bold tracking-widest text-lg">
+                      Retour
+                    </span>
+                  </div>
+                </div>
+              </motion.button>
+            )}
 
-              {/* Effet de brillance au survol */}
-              <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
-                animate={{
-                  x: ["-100%", "100%"],
-                }}
-                transition={{
-                  duration: 1.5,
-                  repeat: Infinity,
-                  repeatDelay: 3,
-                }}
-              ></motion.div>
-
-              {/* Contenu du bouton */}
-              <div className="relative z-10 flex items-center justify-center gap-2 text-white">
-                <motion.span
-                  animate={{
-                    opacity: [1, 0.7, 1],
-                  }}
-                  transition={{
-                    duration: 2,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
-                >
-                  Passer cette étape
-                </motion.span>
-
-                {/* Icône animée */}
+            {steps < 4 && (
+              <motion.button
+                type="submit"
+                disabled={isSubmitting}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                whileHover={{ scale: isSubmitting ? 1 : 1.02 }}
+                whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
+                className={`${
+                  steps !== 1 ? "col-span-1" : "col-span-2"
+                } group relative overflow-hidden rounded-2xl p-[2px] transition-all duration-300 ${
+                  isSubmitting ? "cursor-not-allowed" : "cursor-pointer"
+                }`}
+              >
+                {/* Bordure animée */}
                 <motion.div
+                  className="absolute inset-0 rounded-2xl"
                   animate={{
-                    x: [0, 5, 0],
-                    rotate: [0, 10, 0],
+                    background: isSubmitting
+                      ? ["linear-gradient(45deg, #6b7280, #9ca3af)"]
+                      : [
+                          "linear-gradient(45deg, #d946ef, #db2777, #8b5cf6)" /* fuchsia, pink, purple */,
+                          "linear-gradient(45deg, #db2777, #8b5cf6, #d946ef)" /* pink, purple, fuchsia */,
+                          "linear-gradient(45deg, #8b5cf6, #d946ef, #db2777)" /* purple, fuchsia, pink */,
+                        ],
                   }}
                   transition={{
-                    duration: 1.5,
-                    repeat: Infinity,
-                    ease: "easeInOut",
+                    duration: isSubmitting ? 0 : 3,
+                    repeat: isSubmitting ? 0 : Infinity,
+                    ease: "linear",
                   }}
-                >
-                  <svg
-                    className="w-5 h-5"
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M13 7l5 5m0 0l-5 5m5-5H6"
-                    />
-                  </svg>
-                </motion.div>
-              </div>
+                />
 
-              {/* Bordure animée */}
-              <div className="absolute inset-0 rounded-xl border-2 border-transparent group-hover:border-gray-300/50 transition-all duration-300"></div>
-            </motion.button>
-          )}
-        </motion.div>
+                {/* Background principal */}
+                <div
+                  className={`relative rounded-2xl px-6 py-4 transition-all duration-300`}
+                >
+                  {/* Effet de brillance pour bouton actif */}
+                  {!isSubmitting && (
+                    <motion.div
+                      className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12"
+                      animate={{
+                        x: ["-200%", "200%"],
+                      }}
+                      transition={{
+                        duration: 2.5,
+                        repeat: Infinity,
+                        repeatDelay: 3,
+                        ease: "easeInOut",
+                      }}
+                    />
+                  )}
+
+                  {/* Contenu */}
+                  <div className="relative z-10 flex items-center justify-center gap-2 text-white">
+                    {isSubmitting ? (
+                      <>
+                        <motion.div
+                          animate={{ rotate: 360 }}
+                          transition={{
+                            duration: 1,
+                            repeat: Infinity,
+                            ease: "linear",
+                          }}
+                          className="w-5 h-5 border-2 border-white border-t-transparent rounded-full"
+                        />
+                        <span className="font-semibold tracking-widest">
+                          process en cours...
+                        </span>
+                      </>
+                    ) : (
+                      <span
+                        className={`font-semibold tracking-widest ${
+                          steps === 1 ? "text-xl" : "text-base"
+                        }`}
+                      >
+                        {steps === 1
+                          ? "seconde étape"
+                          : steps === 2
+                          ? "confirmer infos"
+                          : "dernière étape"}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </motion.button>
+            )}
+
+            {(steps == 2 || (steps == 4 && uploadedImageUrl)) && (
+              <motion.button
+                type="button"
+                onClick={() => setSteps(steps + 1)}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="group relative col-span-1 overflow-hidden rounded-2xl p-[2px]"
+              >
+                {/* Background principal */}
+                <div className="relative bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 rounded-2xl px-6 py-4 transition-all duration-300 group-hover:from-amber-400 group-hover:via-orange-400 group-hover:to-red-400">
+                  {/* Effet de brillance */}
+                  <motion.div
+                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12"
+                    animate={{
+                      x: ["-200%", "200%"],
+                    }}
+                    transition={{
+                      duration: 2.5,
+                      repeat: Infinity,
+                      repeatDelay: 4,
+                      ease: "easeInOut",
+                    }}
+                  />
+
+                  {/* Particules flottantes */}
+                  <div className="absolute inset-0">
+                    {[...Array(3)].map((_, i) => (
+                      <motion.div
+                        key={i}
+                        className="absolute w-1 h-1 bg-white/40 rounded-full"
+                        style={{
+                          left: `${25 + i * 25}%`,
+                          top: `${35 + i * 15}%`,
+                        }}
+                        animate={{
+                          y: [-8, 8, -8],
+                          opacity: [0.4, 0.8, 0.4],
+                        }}
+                        transition={{
+                          duration: 2 + i * 0.5,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                          delay: i * 0.3,
+                        }}
+                      />
+                    ))}
+                  </div>
+
+                  {/* Contenu */}
+                  <div className="relative z-10 flex items-center justify-center gap-2 text-white">
+                    <motion.span
+                      animate={{
+                        opacity: [1, 0.7, 1],
+                      }}
+                      transition={{
+                        duration: 2,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      }}
+                      className="font-bold tracking-widest text-lg"
+                    >
+                      Next
+                    </motion.span>
+
+                    <motion.div
+                      animate={{
+                        x: [0, 5, 0],
+                        rotate: [0, 10, 0],
+                      }}
+                      transition={{
+                        duration: 1.5,
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                      }}
+                    >
+                      <ArrowRight className="size-8 text-white" />
+                    </motion.div>
+                  </div>
+                </div>
+              </motion.button>
+            )}
+          </motion.div>
+        )}
       </form>
 
       {/* Toggle to Login */}
-      <motion.div
-        className="absolute bottom-4 w-[90%] mx-auto mt-2 text-center  flex flex-row justify-between items-center gap-x-8"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, delay: 1.2 }}
-      >
-        <p className="text-gray-800 text-lg tracking-wider font-medium">
-          Vous avez déjà un compte ?
-        </p>
-        <motion.button
-          onClick={toggleForm}
-          className="text-purple-600 hover:text-purple-800 tracking-wider font-bold text-lg transition-colors duration-300 transform hover:scale-110"
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.95 }}
+      {steps <= 3 && (
+        <motion.div
+          className="absolute bottom-4 w-[90%] mx-auto mt-2 text-center  flex flex-row justify-between items-center gap-x-8"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.5, delay: 1.2 }}
         >
-          Se connecter
-          <motion.span
-            className="inline-block ml-1"
-            animate={{ x: [0, 5, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity }}
+          <p className="text-gray-800 text-lg tracking-wider font-medium">
+            Vous avez déjà un compte ?
+          </p>
+          <motion.button
+            onClick={toggleForm}
+            className="text-purple-600 hover:text-purple-800 tracking-wider font-bold text-lg transition-colors duration-300 transform hover:scale-110"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.95 }}
           >
-            →
-          </motion.span>
-        </motion.button>
-      </motion.div>
+            Se connecter
+            <motion.span
+              className="inline-block ml-1"
+              animate={{ x: [0, 5, 0] }}
+              transition={{ duration: 1.5, repeat: Infinity }}
+            >
+              →
+            </motion.span>
+          </motion.button>
+        </motion.div>
+      )}
     </motion.div>
   );
 };

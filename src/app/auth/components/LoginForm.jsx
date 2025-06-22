@@ -2,6 +2,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { motion } from "framer-motion";
 import {
   Baby,
+  CircleUserRound,
   Eye,
   EyeOff,
   Heart,
@@ -9,6 +10,7 @@ import {
   Mail,
   Sparkles,
   Star,
+  User,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -192,12 +194,12 @@ export const LoginFormNursery = ({ toggleForm }) => {
                 ease: "easeInOut",
               }}
             >
-              <Heart className="w-8 h-8 text-white" fill="currentColor" />
+              <User className="size-8 text-white" fill="currentColor" />
             </motion.div>
 
             {/* Floating Sparkles */}
             <motion.div
-              className="absolute -top-2 -right-2 bg-yellow-300 rounded-full p-1"
+              className="absolute -top-2 -left-2 bg-blue-300 rounded-full p-1"
               animate={{
                 y: [-5, -10, -5],
                 rotate: [0, 180, 360],
@@ -209,11 +211,11 @@ export const LoginFormNursery = ({ toggleForm }) => {
                 ease: "easeInOut",
               }}
             >
-              <Sparkles className="w-4 h-4 text-yellow-600" />
+              <Sparkles className="w-4 h-4 text-blue-600" />
             </motion.div>
 
             <motion.div
-              className="absolute -bottom-1 -left-2 bg-green-300 rounded-full p-1"
+              className="absolute -bottom-1 -right-2 bg-fuchsia-300 rounded-full p-1"
               animate={{
                 y: [-3, -8, -3],
                 rotate: [0, -180, -360],
@@ -226,7 +228,7 @@ export const LoginFormNursery = ({ toggleForm }) => {
                 delay: 1,
               }}
             >
-              <Star className="w-3 h-3 text-green-600" fill="currentColor" />
+              <Star className="w-3 h-3 text-fuchsia-600" fill="currentColor" />
             </motion.div>
           </div>
         </motion.div>
