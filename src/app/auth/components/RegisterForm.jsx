@@ -134,7 +134,8 @@ export const RegisterFormNursery = ({ toggleForm }) => {
   useEffect(() => {
     if (!isRegistered) return;
     setTimeout(() => {
-      router.push("/dashboard");
+     // router.push("/dashboard");
+     console.log("Redirection to /dashboard");
     }, 9000);
   }, [isRegistered]);
 

@@ -9,7 +9,7 @@ import {
   Moon,
   Settings,
   Sun,
-  User
+  User,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -164,12 +164,12 @@ const NurseryHeader = () => {
               onClick={toggleProfileMenu}
               className="flex items-center justify-center space-x-2 md:space-x-3 p-2 rounded-xl bg-gradient-to-r from-purple-100 to-pink-100 hover:from-purple-200 hover:to-pink-200 transition-all duration-300 shadow-sm"
             >
-              <div className="size-8 md:size-12 bg-gradient-to-r from-purple-400 via-pink-400 to-yellow-400 rounded-full flex items-center justify-center shadow-md">
-                { user && user.profile_picture ? (
+              <div className="size-8 md:size-12 rounded-full flex items-center justify-center shadow-md">
+                {user && user.profile_picture ? (
                   <img
                     src={user.profile_picture}
                     alt="Avatar"
-                    className="size-8 md:size-12 rounded-full object-cover"
+                    className="size-8 md:size-12 rounded-full object-cover border border-purple-200 shadow-sm hover:shadow-lg transition-shadow duration-300"
                   />
                 ) : (
                   <User className="size-8 md:w-5 md:h-5 text-white" />
