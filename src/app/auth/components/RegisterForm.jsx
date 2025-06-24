@@ -1,6 +1,6 @@
-import { useUploadThing } from "@/app/utils/uploadting";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/components/ui/use-toast";
+import { useEdgeStore } from "@/lib/edgestore";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import {
@@ -17,6 +17,7 @@ import {
   Lock,
   Mail,
   MapPin,
+  MousePointerSquareDashed,
   Phone,
   ShieldCheck,
   Sparkles,
@@ -83,6 +84,8 @@ export const RegisterFormNursery = ({ toggleForm }) => {
     genre: z.enum(["H", "F"], "Le genre doit être H ou F"),
   });
 
+  const { edgestore } = useEdgeStore();
+
   // useState hooks
   const [isRegistered, setIsRegistered] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -110,6 +113,7 @@ export const RegisterFormNursery = ({ toggleForm }) => {
   const [isDragOver, setIsDragOver] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
   const [uploadedImageUrl, setUploadedImageUrl] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
 
@@ -128,14 +132,13 @@ export const RegisterFormNursery = ({ toggleForm }) => {
       handleSecretAnswerSubmit();
     }, 5000);
 
-    console.log("use effect triggered for step 5");
   }, [steps]);
 
   useEffect(() => {
     if (!isRegistered) return;
     setTimeout(() => {
-     // router.push("/dashboard");
-     console.log("Redirection to /dashboard");
+      router.push("/dashboard");
+      console.log("Redirection to /dashboard");
     }, 9000);
   }, [isRegistered]);
 
@@ -176,55 +179,46 @@ export const RegisterFormNursery = ({ toggleForm }) => {
     });
   };
 
-  const onDropAccepted = (acceptedFiles) => {
-    startUpload(acceptedFiles, { configId: undefined });
-    setIsDragOver(false);
+  const startUploadImageToCloud = async (file) => {
+    try {
+      const res = await edgestore.publicFiles.upload({
+        file,
+        input: { type: "post" },
+        onProgressChange(progress) {
+          setTimeout(() => {
+            setUploadProgress(progress);
+          }, 200);
+        },
+      });
+
+      if (res) {
+        return res.url;
+      }
+    } catch (error) {
+      console.error("Erreur lors du téléchargement de l'image:", error);
+      toast({
+        title: "Erreur de téléchargement",
+        description:
+          "Une erreur s'est produite lors du téléchargement de l'image.",
+        variant: "warning",
+      });
+    }
   };
 
-  const { startUpload, isUploading } = useUploadThing("imageUploader", {
-    onClientUploadComplete: (data) => {
-      try {
-        if (data && data[0]) {
-          setUploadedImageUrl(data[0].ufsUrl);
-          toast({
-            title: "Image téléchargée avec succès!",
-            description: "Votre photo de profil a été ajoutée.",
-            variant: "default",
-          });
+  const onDropAccepted = async (acceptedFiles) => {
+    console.log("Fichiers acceptés:", acceptedFiles);
+    if (acceptedFiles) {
+      setIsUploading(true);
+      const uploadedUrl = await startUploadImageToCloud(acceptedFiles[0]);
+      setUploadedImageUrl(uploadedUrl);
+      setTimeout(() => {
+        setIsUploading(false);
+      }, 2000);
+      // setSteps(5);
+    }
 
-          setSteps(5);
-        }
-      } catch (error) {
-        console.error("Error in onClientUploadComplete:", error);
-        toast({
-          title: "Erreur inattendue",
-          description:
-            "Une erreur s'est produite lors du traitement de l'image.",
-          variant: "destructive",
-        });
-      }
-    },
-    onUploadProgress: (progress) => {
-      try {
-        setUploadProgress(progress);
-      } catch (error) {
-        console.error("Error updating progress:", error);
-      }
-    },
-    onUploadError: (error) => {
-      try {
-        toast({
-          title: "Erreur de téléchargement",
-          description:
-            error.message ||
-            "Une erreur s'est produite lors du téléchargement de l'image.",
-          variant: "warning",
-        });
-      } catch (toastError) {
-        console.error("Error showing toast notification:", toastError);
-      }
-    },
-  });
+    setIsDragOver(false);
+  };
 
   const handleRegister = async () => {
     try {
@@ -935,18 +929,22 @@ export const RegisterFormNursery = ({ toggleForm }) => {
 
                         {uploadedImageUrl ? (
                           <motion.div
-                            className="flex flex-col items-center"
+                            className="flex flex-col gap-y-2 items-center py-4"
                             initial={{ opacity: 0, scale: 0.8 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ duration: 0.5 }}
                           >
-                            <div className="w-20 h-20 rounded-full overflow-hidden border-4 border-green-400 mb-3">
-                              <User className="w-full h-full object-cover text-green-400" />
+                            <div className="size-30 lg:size-36 rounded-full overflow-hidden border-4 border-green-400 mb-3">
+                              <img
+                                src={uploadedImageUrl}
+                                alt="your profile"
+                                className="w-full h-full object-cover text-green-400"
+                              />
                             </div>
                             <p className="text-green-600 font-semibold">
                               Photo téléchargée avec succès!
                             </p>
-                            <p className="text-sm text-gray-500">
+                            <p className="text-sm text-green-500">
                               Cliquez pour changer
                             </p>
                           </motion.div>
@@ -1263,7 +1261,9 @@ export const RegisterFormNursery = ({ toggleForm }) => {
         {steps !== 5 && (
           <motion.div
             className={`w-[90%] mx-auto grid ${
-              steps == 1 || (steps == 4 && uploadedImageUrl) ? "grid-cols-2" : "grid-cols-3"
+              steps == 1 || (steps == 4 && uploadedImageUrl)
+                ? "grid-cols-2"
+                : "grid-cols-3"
             } gap-6`}
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

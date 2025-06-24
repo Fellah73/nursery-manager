@@ -1,23 +1,32 @@
 "use client";
+import { useSidebar } from "@/contexts/SideBardContext";
+import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Baby,
   Bell,
+  Clock,
+  Crown,
   Heart,
   LogOut,
+  Menu,
   Moon,
   Settings,
   Sun,
   User,
+  UserCheck,
+  X,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { PiStudentBold } from "react-icons/pi";
+import { RiParentFill } from "react-icons/ri";
 
 const NurseryHeader = () => {
   const [notifications] = useState(3);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isDarkMode, setIsDarkMode] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -27,60 +36,207 @@ const NurseryHeader = () => {
     return () => clearInterval(timer);
   }, []);
 
-  const toggleMobileMenu = () => {
-    setIsMobileMenuOpen(!isMobileMenuOpen);
-  };
-
-  const toggleTheme = () => {
-    setIsDarkMode(!isDarkMode);
-  };
-
   const toggleProfileMenu = () => {
     setIsProfileMenuOpen(!isProfileMenuOpen);
   };
 
   const { user } = useUser();
+  const { theme, toggleTheme } = useTheme();
+  const { isSidebarOpen, toggleSidebar } = useSidebar();
+  const getRoleIcon = (role) => {
+    switch (role) {
+      case "SUPER_ADMIN":
+        return <Crown className="w-4 h-4" fill="currentColor" />;
+      case "ADMIN":
+        return <Crown className="w-4 h-4" fill="currentColor" />;
+      case "TEACHER":
+        return <PiStudentBold className="w-4 h-4" fill="currentColor" />;
+      case "PARENT":
+        return <RiParentFill className="w-4 h-4" fill="currentColor" />;
+      default:
+        return <UserCheck className="w-4 h-4" fill="currentColor" />;
+    }
+  };
 
+  const colors = {
+    light: {
+      title: "bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500",
+      bg: "bg-gradient-to-r from-slate-50 via-white to-gray-50",
+      border: "border-gray-200",
+      text: {
+        primary: "text-gray-800",
+        secondary: "text-gray-600",
+        accent: "text-emerald-700",
+      },
+      card: "bg-white/90 backdrop-blur-xl",
+      button: {
+        primary:
+          "bg-gradient-to-r from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100",
+        secondary:
+          "bg-gradient-to-r from-gray-100 to-slate-100 hover:from-gray-200 hover:to-slate-200",
+      },
+      clock: {
+        bg: "bg-gradient-to-br from-emerald-50 to-teal-50",
+        border: "border-emerald-200",
+        time: "text-emerald-800",
+        date: "text-emerald-600",
+        icon: "text-emerald-500",
+      },
+      dropdown: {
+        bg: "bg-white/95 backdrop-blur-xl",
+        border: "border-gray-200",
+        hover: "hover:bg-emerald-50/80",
+        hoverLogout: "hover:bg-red-50/80",
+      },
+    },
+    dark: {
+      title: "bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300",
+      bg: "bg-gradient-to-r from-gray-900 via-slate-900 to-gray-900",
+      border: "border-gray-700",
+      text: {
+        primary: "text-gray-100",
+        secondary: "text-gray-300",
+        accent: "text-emerald-400",
+      },
+      card: "bg-gray-800/90 backdrop-blur-xl",
+      button: {
+        primary:
+          "bg-gradient-to-r from-emerald-900/50 to-teal-900/50 hover:from-emerald-800/60 hover:to-teal-800/60",
+        secondary:
+          "bg-gradient-to-r from-gray-700/50 to-slate-700/50 hover:from-gray-600/60 hover:to-slate-600/60",
+      },
+      clock: {
+        bg: "bg-gradient-to-br from-gray-800/80 to-slate-800/80",
+        border: "border-gray-600",
+        time: "text-emerald-300",
+        date: "text-emerald-400",
+        icon: "text-emerald-400",
+      },
+      dropdown: {
+        bg: "bg-gray-800/95 backdrop-blur-xl",
+        border: "border-gray-600",
+        hover: "hover:bg-emerald-900/30",
+        hoverLogout: "hover:bg-red-900/30",
+      },
+    },
+  };
+
+  const currentColors = colors[theme];
+  const router = useRouter();
+  const handleLogoClick = async () => {
+    try {
+      const response = await fetch("http://localhost:3001/auth/logout", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      });
+      const data = await response.json();
+      if (data.success) {
+        console.log("Redirection successful");
+        setTimeout(() => {
+          router.push("/auth");
+        }, 4000);
+      } else {
+        console.error("Redirection failed ", data.message);
+      }
+    } catch (error) {
+      console.error("Error during redirection:", error);
+    }
+  };
   return (
     <motion.header
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
-      className={`relative ${
-        isDarkMode ? "bg-[#1a1f37]" : "bg-white/80"
-      } backdrop-blur-xl shadow-lg border-b-2 border-gradient-to-r from-purple-200 via-pink-200 to-yellow-200 px-4 md:px-6 py-4 sticky top-0 z-50 transition-all duration-300`}
+      initial={{ y: -100, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.6, ease: "easeOut" }}
+      className={`
+        ${currentColors.bg} 
+        ${currentColors.border}
+        backdrop-blur-xl shadow-xl border-b-2 
+        px-4 md:pl-2 md:pr-6 py-4
+        sticky top-0 z-50 
+        transition-all duration-500 ease-in-out
+      `}
     >
-      <div className="relative flex items-center justify-between">
-        {/* Logo et Titre */}
-        <div className="flex items-center space-x-3">
-          {/* Logo avec animation */}
-          <motion.div
-            className="flex items-center space-x-3"
+      <div className="w-full px-8 flex items-center justify-between">
+        <div className="flex flex-row items-center space-x-6">
+          <motion.button
             whileHover={{ scale: 1.05 }}
-            transition={{ duration: 0.2 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={toggleSidebar}
+            className={`
+              p-2 rounded-2xl 
+              bg-gradient-to-r from-emerald-400 to-teal-400
+              transition-all duration-300 
+              shadow-lg hover:shadow-xl
+            `}
           >
-            <div className="relative">
+            <motion.div
+              animate={{ rotate: isSidebarOpen ? 180 : 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              {isSidebarOpen ? (
+                <X className={`size-6.5 ${theme === "light" ? "text-white" : "text-gray-900"}`} />
+              ) : (
+                <Menu className={`size-6.5 ${theme === "light" ? "text-white" : "text-gray-900"}`} />
+              )}
+            </motion.div>
+          </motion.button>
+          {/* Logo & Titre */}
+          <motion.div
+            className="flex items-center space-x-4"
+            initial={{ x: -50, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ duration: 0.7, delay: 0.2 }}
+          >
+            <div className="relative group">
+              {/* Logo principal avec animations */}
               <motion.div
-                className="w-12 h-12 bg-gradient-to-br from-purple-400 via-pink-400 to-yellow-400 rounded-full flex items-center justify-center shadow-lg"
-                animate={{
-                  rotate: [0, 5, -5, 0],
-                  scale: [1, 1.05, 1],
-                }}
-                transition={{
-                  duration: 4,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
+                whileHover={{ scale: 1.05, rotate: 3 }}
+                whileTap={{ scale: 0.95 }}
+                className={`
+                w-14 h-14 
+                bg-gradient-to-br ${
+                  theme === "dark"
+                    ? "from-emerald-400 to-teal-400"
+                    : "from-emerald-500 via-teal-500 to-cyan-500"
+                } 
+                rounded-2xl flex items-center justify-center 
+                shadow-lg transition-all duration-300
+                relative overflow-hidden cursor-pointer
+              `}
               >
-                <Baby className="w-6 h-6 text-white" />
+                <motion.div
+                  animate={{ rotate: [0, -30, 0, 30, 0] }}
+                  transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+                >
+                  <Baby
+                    className={`w-7 h-7 ${
+                      theme === "dark" ? "text-white" : "text-white"
+                    } drop-shadow-sm`}
+                  />
+                </motion.div>
+
+                {/* Effet de brillance */}
+                <motion.div
+                  className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/30 to-transparent 
+                           transform -skew-x-12"
+                  animate={{ x: ["-100%", "200%"] }}
+                  transition={{
+                    duration: 3,
+                    repeat: Infinity,
+                    ease: "easeInOut",
+                  }}
+                />
               </motion.div>
 
-              {/* Floating heart */}
+              {/* Coeur flottant */}
               <motion.div
-                className="absolute -top-1 -right-1 text-pink-400"
+                className="absolute -top-2 -right-2"
                 animate={{
-                  scale: [0.8, 1.2, 0.8],
-                  rotate: [0, 15, -15, 0],
+                  scale: [1, 1.2, 1],
+                  rotate: [0, 10, -10, 0],
                 }}
                 transition={{
                   duration: 2,
@@ -88,185 +244,356 @@ const NurseryHeader = () => {
                   ease: "easeInOut",
                 }}
               >
-                <Heart className="w-4 h-4" fill="currentColor" />
+                <div
+                  className={`w-6 h-6 ${
+                    theme === "dark" ? "bg-emerald-900 border-white" : "bg-emerald-500"
+                  }
+                          border rounded-full flex items-center justify-center shadow-md`}
+                >
+                  <Heart className="w-3 h-3 text-white" fill="currentColor" />
+                </div>
               </motion.div>
             </div>
 
-            <div className="hidden sm:block">
-              <h1 className="text-xl md:text-2xl font-bold bg-gradient-to-r from-purple-600 via-pink-500 to-purple-700 bg-clip-text text-transparent">
+            <motion.div
+              className="hidden sm:block"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+            >
+              <motion.h1
+                className={`
+                text-2xl md:text-3xl font-bold 
+                ${currentColors.title} 
+                bg-clip-text text-transparent
+                drop-shadow-sm
+              `}
+                animate={{ backgroundPosition: ["0%", "100%", "0%"] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
+              >
+                Crèche Bienveillante
+              </motion.h1>
+              <motion.p
+                className={`text-base tracking-wider ${currentColors.text.secondary} font-medium`}
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.6 }}
+              >
                 Tableau de bord
-              </h1>
-            </div>
+              </motion.p>
+            </motion.div>
           </motion.div>
         </div>
 
-        {/* Actions Droite */}
-        <div className="flex items-center space-x-2 md:space-x-4">
-          {/* Horloge */}
+        {/* Partie droite */}
+        <motion.div
+          className="flex items-center space-x-3"
+          initial={{ x: 50, opacity: 0 }}
+          animate={{ x: 0, opacity: 1 }}
+          transition={{ duration: 0.7, delay: 0.3 }}
+        >
+          {/* Horloge élégante redesignée */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="hidden md:block text-right bg-gradient-to-r from-purple-50 to-pink-50 px-3 py-2 rounded-xl"
+            whileHover={{ scale: 1.02 }}
+            className={`
+              hidden md:flex items-center space-x-3
+              ${currentColors.clock.bg} 
+              px-5 py-3 rounded-2xl 
+              ${currentColors.clock.border} border-2
+              shadow-lg relative overflow-hidden
+            `}
           >
-            <p className="text-sm font-bold text-purple-700">
-              {currentTime.toLocaleTimeString("fr-FR", {
-                hour: "2-digit",
-                minute: "2-digit",
-              })}
-            </p>
-            <p className="text-xs text-gray-600">
-              {currentTime.toLocaleDateString("fr-FR", {
-                weekday: "short",
-                day: "numeric",
-                month: "short",
-              })}
-            </p>
+            {/* Icône horloge animée */}
+            <motion.div
+              animate={{ rotate: 360 }}
+              transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
+            >
+              <Clock className={`w-6 h-6 ${currentColors.clock.icon}`} />
+            </motion.div>
+
+            <div className="flex flex-col">
+              <motion.div
+                key={currentTime.getSeconds()}
+                initial={{ opacity: 1 }}
+                animate={{ opacity: 1.2 }}
+                transition={{ duration: 4, ease: "easeInOut" }}
+                className={`text-xl font-bold ${currentColors.clock.time} tabular-nums tracking-wide`}
+              >
+                {currentTime.toLocaleTimeString("fr-FR", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })}
+              </motion.div>
+              <div
+                className={`text-sm ${currentColors.clock.date} font-medium tracking-wide`}
+              >
+                {currentTime.toLocaleDateString("fr-FR", {
+                  weekday: "short",
+                  day: "numeric",
+                  month: "short",
+                })}
+              </div>
+            </div>
+
+            {/* Particules flottantes */}
+            <motion.div
+              className="absolute top-2 right-2 w-2 h-2 bg-emerald-400 rounded-full"
+              animate={{
+                scale: [0, 1, 0],
+                opacity: [0, 1, 0],
+              }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                delay: 0,
+              }}
+            />
+            <motion.div
+              className="absolute bottom-2 left-2 w-1.5 h-1.5 bg-teal-400 rounded-full"
+              animate={{
+                scale: [0, 1, 0],
+                opacity: [0, 1, 0],
+              }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                delay: 1,
+              }}
+            />
           </motion.div>
 
-          {/* Theme Toggle */}
+          {/* Toggle thème */}
           <motion.button
-            whileHover={{ scale: 1.2 }}
-            whileTap={{ scale: 0.9 }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             onClick={toggleTheme}
-            className="p-2 rounded-xl bg-gradient-to-r from-yellow-100 to-orange-100 hover:from-yellow-200 hover:to-orange-200 transition-all duration-300 shadow-sm"
+            className={`
+              p-3 rounded-2xl 
+              ${currentColors.button.secondary}
+              transition-all duration-300 
+              shadow-lg hover:shadow-xl
+            `}
           >
-            {isDarkMode ? (
-              <Sun className="w-5 h-5 text-orange-600" />
-            ) : (
-              <Moon className="w-5 h-5 text-purple-600" />
-            )}
+            <motion.div
+              animate={{ rotate: theme === "dark" ? 0 : -180 }}
+              transition={{ duration: 0.5 }}
+            >
+              {theme === "dark" ? (
+                <Sun className="w-5 h-5 text-yellow-500" />
+              ) : (
+                <Moon className="w-5 h-5 text-purple-600" />
+              )}
+            </motion.div>
           </motion.button>
 
           {/* Notifications */}
           <motion.button
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.9 }}
-            className="relative p-2 rounded-xl bg-gradient-to-r from-pink-100 to-purple-100 hover:from-pink-200 hover:to-purple-200 transition-all duration-300 shadow-sm"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            className={`
+              relative p-3 rounded-2xl 
+              ${currentColors.button.primary}
+              transition-all duration-300 
+              shadow-lg hover:shadow-xl
+            `}
           >
-            <Bell className="w-5 h-5 text-purple-600" />
+            <motion.div
+              animate={{ rotate: [0, 15, -15, 0] }}
+              transition={{ duration: 2, repeat: Infinity }}
+            >
+              <Bell className="w-5 h-5 text-emerald-600" />
+            </motion.div>
             {notifications > 0 && (
-              <motion.span
+              <motion.div
                 initial={{ scale: 0 }}
                 animate={{ scale: 1 }}
-                className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-pink-500 to-red-500 rounded-full text-xs text-white flex items-center justify-center font-bold shadow-lg"
+                className="absolute -top-1 -right-1 w-6 h-6 
+                          bg-gradient-to-r from-pink-500 to-red-500 
+                          rounded-full flex items-center justify-center
+                          text-xs text-white font-bold shadow-lg"
               >
-                {notifications}
-              </motion.span>
+                <motion.span
+                  animate={{ scale: [1, 1.2, 1] }}
+                  transition={{ duration: 1, repeat: Infinity }}
+                >
+                  {notifications}
+                </motion.span>
+              </motion.div>
             )}
           </motion.button>
 
-          {/* Profile Menu */}
+          {/* Profil utilisateur */}
           <div className="relative">
             <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               onClick={toggleProfileMenu}
-              className="flex items-center justify-center space-x-2 md:space-x-3 p-2 rounded-xl bg-gradient-to-r from-purple-100 to-pink-100 hover:from-purple-200 hover:to-pink-200 transition-all duration-300 shadow-sm"
+              className={`
+                hidden md:grid md:grid-cols-3 items-center space-x-3 
+                ${currentColors.card}
+                w-48 h-18 rounded-2xl 
+                ${currentColors.border} border-2
+                transition-all duration-300 
+                shadow-lg hover:shadow-xl
+              `}
             >
-              <div className="size-8 md:size-12 rounded-full flex items-center justify-center shadow-md">
-                {user && user.profile_picture ? (
+              <motion.div
+                whileHover={{ rotate: 5 }}
+                className="col-span-1 size-10 md:size-16 rounded-xl overflow-hidden 
+                          bg-gradient-to-br from-emerald-400 to-teal-400 
+                          flex items-center justify-center shadow-inner"
+              >
+                {user?.profile_picture ? (
                   <img
                     src={user.profile_picture}
-                    alt="Avatar"
-                    className="size-8 md:size-12 rounded-full object-cover border border-purple-200 shadow-sm hover:shadow-lg transition-shadow duration-300"
+                    alt={user.name}
+                    className="w-full h-full object-cover"
                   />
                 ) : (
-                  <User className="size-8 md:w-5 md:h-5 text-white" />
+                  <User className="w-5 h-5 text-white" />
                 )}
-              </div>
-              <div className="hidden md:block text-left tracking-wider">
-                <p className="font-medium text-purple-700 text-sm">
-                  {user ? String(user.name).toLowerCase() : "utilisateur"}
-                </p>
-                <p className="text-xs text-gray-600">
-                  {user ? String(user.role).replace("_", " ") : "PARENT"}
-                </p>
+              </motion.div>
+              <div className="md:col-span-2 flex flex-col justify-center items-center gap-y-1">
+                <div
+                  className={`text-base tracking-wider font-semibold ${currentColors.text.primary}`}
+                >
+                  {user?.name || "Utilisateur"}
+                </div>
+                <div
+                  className={`flex items-center gap-2 text-sm ${currentColors.text.accent}`}
+                >
+                  {getRoleIcon(user?.role)}
+                  <span className="tracking-wider">
+                    {user?.role?.replace("_", " ") || "PARENT"}
+                  </span>
+                </div>
               </div>
             </motion.button>
 
-            {/* Profile Dropdown */}
+            {/* Menu déroulant profil */}
             <AnimatePresence>
               {isProfileMenuOpen && (
                 <motion.div
-                  initial={{ opacity: 0, y: -10, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                  initial={{ opacity: 0, scale: 0.95, y: -10 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: -10 }}
                   transition={{ duration: 0.2 }}
-                  className="absolute right-0 mt-2 w-64 bg-white/90 backdrop-blur-xl rounded-xl shadow-xl border border-purple-100 py-2 z-50"
+                  className={`
+                    absolute right-0 mt-2 w-72 
+                    ${currentColors.dropdown.bg}
+                    rounded-2xl shadow-2xl 
+                    ${currentColors.dropdown.border} border-2
+                    py-2 z-50 overflow-hidden
+                  `}
                 >
-                  <div className="px-4 py-2 border-b border-purple-100">
-                    <p className="font-medium text-purple-700">
-                      {user
-                        ? String(user.familyName).toLowerCase() +
-                          " " +
-                          String(user.name).toLowerCase()
-                        : "Marie Dupont"}
-                    </p>
-                    <p className="text-sm text-gray-600">
-                      {user
-                        ? String(user.email).toLowerCase()
-                        : "marie@creche.fr"}
-                    </p>
+                  <div className="relative">
+                    {/* Bouton de fermeture */}
+                    {/* Close button */}
+                    <motion.button
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                      onClick={toggleProfileMenu}
+                      className={`
+                        absolute top-2 right-2 p-1.5 rounded-full
+                        ${theme === "dark" ? "bg-white" : "bg-gray-800/95"}
+                        transition-all duration-200
+                        z-10
+                      `}
+                    >
+                      <X
+                        className={`size-6 ${
+                          theme === "dark" ? "text-gray-800/95" : "text-white"
+                        }`}
+                      />
+                    </motion.button>
+                    <motion.div
+                      className={`px-4 py-3 ${currentColors.border} border-b`}
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.1 }}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-2">
+                          {getRoleIcon(user?.role)}
+                          <div
+                            className={`font-semibold ${currentColors.text.primary}`}
+                          >
+                            {user
+                              ? `${user.familyName} ${user.name}`
+                              : "Marie Dupont"}
+                          </div>
+                        </div>
+                      </div>
+                      <div
+                        className={`text-sm ${currentColors.text.secondary} mt-1`}
+                      >
+                        {user?.email || "marie@creche.fr"}
+                      </div>
+                    </motion.div>
+
+                    <motion.button
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.2 }}
+                      whileHover={{ x: 5 }}
+                      className={`
+                      w-full px-4 py-3 text-left 
+                      ${currentColors.dropdown.hover}
+                      transition-all duration-200 flex items-center space-x-3
+                      ${currentColors.text.primary}
+                    `}
+                    >
+                      <Settings
+                        className={`size-5 ${
+                          theme == "dark" ? "text-white" : "text-black"
+                        }`}
+                      />
+                      <span>Paramètres</span>
+                    </motion.button>
+
+                    <motion.button
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.3 }}
+                      whileHover={{ x: 5 }}
+                      onClick={async () => {
+                        await handleLogoClick();
+                      }}
+                      className={`
+                      w-full px-4 py-3 text-left 
+                      ${currentColors.dropdown.hoverLogout}
+                     hover:cursor-pointer  transition-all duration-200 flex items-center space-x-3
+                      text-red-600
+                    `}
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>Déconnexion</span>
+                    </motion.button>
                   </div>
-                  <button className="w-full px-4 py-2 text-left hover:bg-purple-50 transition-colors flex items-center space-x-2">
-                    <Settings className="w-4 h-4 text-purple-600" />
-                    <span className="text-sm text-purple-700">Paramètres</span>
-                  </button>
-                  <button className="w-full px-4 py-2 text-left hover:bg-red-50 transition-colors flex items-center space-x-2">
-                    <LogOut className="w-4 h-4 text-red-600" />
-                    <span className="text-sm text-red-700">Déconnexion</span>
-                  </button>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
-        </div>
+        </motion.div>
       </div>
 
-      {/* Mobile Menu */}
+      {/* Overlay pour fermer les menus */}
       <AnimatePresence>
-        {isMobileMenuOpen && (
+        {(isMobileMenuOpen || isProfileMenuOpen) && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "auto" }}
-            exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.3 }}
-            className="lg:hidden mt-4 z-40 bg-white/80 backdrop-blur-xl rounded-xl shadow-lg border border-purple-100 overflow-hidden"
-          >
-            <nav className="py-4">
-              <div className="px-6 py-3 border-t border-purple-100 mt-2">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-purple-700">
-                    Mode sombre
-                  </span>
-                  <button
-                    onClick={toggleTheme}
-                    className="p-1 rounded-lg bg-gradient-to-r from-purple-100 to-pink-100 transition-all duration-300"
-                  >
-                    {isDarkMode ? (
-                      <Sun className="w-4 h-4 text-orange-600" />
-                    ) : (
-                      <Moon className="w-4 h-4 text-purple-600" />
-                    )}
-                  </button>
-                </div>
-              </div>
-            </nav>
-          </motion.div>
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40"
+            onClick={() => {
+              setIsMobileMenuOpen(false);
+              setIsProfileMenuOpen(false);
+            }}
+          />
         )}
       </AnimatePresence>
-
-      {/* Click outside to close menus */}
-      {(isMobileMenuOpen || isProfileMenuOpen) && (
-        <div
-          className="fixed inset-0"
-          onClick={() => {
-            setIsMobileMenuOpen(false);
-            setIsProfileMenuOpen(false);
-          }}
-        />
-      )}
     </motion.header>
   );
 };
