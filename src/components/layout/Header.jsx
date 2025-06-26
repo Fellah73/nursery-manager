@@ -12,12 +12,12 @@ import {
   LogOut,
   Menu,
   Moon,
-  Settings,
   Sun,
   User,
   UserCheck,
-  X,
+  X
 } from "lucide-react";
+import { MdStroller } from "react-icons/md";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { PiStudentBold } from "react-icons/pi";
@@ -61,7 +61,7 @@ const NurseryHeader = () => {
   const colors = {
     light: {
       title: "bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500",
-      bg: "bg-gradient-to-r from-slate-50 via-white to-gray-50",
+      bg: "bg-pink-100",
       border: "border-gray-200",
       text: {
         primary: "text-gray-800",
@@ -211,7 +211,8 @@ const NurseryHeader = () => {
                   animate={{ rotate: [0, -30, 0, 30, 0] }}
                   transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
                 >
-                  <Baby
+                  <MdStroller
+                    style={{ transform: "scaleX(-1)" }}
                     className={`w-7 h-7 ${
                       theme === "dark" ? "text-white" : "text-white"
                     } drop-shadow-sm`}
@@ -533,7 +534,8 @@ const NurseryHeader = () => {
                       </div>
                     </motion.div>
 
-                    <motion.button
+                    <motion.a
+                      href="/dashboard/profile"
                       initial={{ opacity: 0, x: -20 }}
                       animate={{ opacity: 1, x: 0 }}
                       transition={{ delay: 0.2 }}
@@ -545,13 +547,13 @@ const NurseryHeader = () => {
                       ${currentColors.text.primary}
                     `}
                     >
-                      <Settings
-                        className={`size-5 ${
+                      <User
+                        className={`size-6 ${
                           theme == "dark" ? "text-white" : "text-black"
                         }`}
                       />
-                      <span>Paramètres</span>
-                    </motion.button>
+                      <span>Profile</span>
+                    </motion.a>
 
                     <motion.button
                       initial={{ opacity: 0, x: -20 }}

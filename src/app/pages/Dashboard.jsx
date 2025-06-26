@@ -6,8 +6,7 @@ import StatCard from "@/components/dashboard/StatCard";
 // Composants modaux
 import { children, globalActivities, globalAlerts } from "@/data/staticData";
 
-const Dashboard = ({ context }) => {
-  const {} = context;
+const Dashboard = () => {
 
   const stats = {
     enfantsPresents: children.filter((e) => e.statut === "present").length,

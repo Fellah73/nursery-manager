@@ -7,24 +7,26 @@ import {
   FileText,
   Home,
   MessageCircle,
+  Milk,
   Settings,
   UserCheck,
   Users,
   Utensils,
+  UtensilsCrossed,
 } from "lucide-react";
 
 export const sidebarItems = [
   {
     id: "dashboard",
-    label: "Tableau de bord",
+    label: "Aperçu",
     icon: Home,
     href: "/dashboard/overview",
   },
-  { 
-    id: "enfants", 
-    label: "Enfants", 
-    icon: Baby, 
-    href: "/dashboard/children" 
+  {
+    id: "enfants",
+    label: "Enfants",
+    icon: Baby,
+    href: "/dashboard/children",
   },
   {
     id: "presence",
@@ -79,6 +81,12 @@ export const sidebarItems = [
     label: "Paramètres",
     icon: Settings,
     href: "/dashboard/settings",
+  },
+  {
+    id: "Zid kass",
+    label: "Zid kass",
+    icon: Milk,
+    href: "/dashboard/milk-bank",
   },
 ];
 
@@ -188,3 +196,61 @@ export const globalAlerts = [
     traite: false,
   },
 ];
+
+// const renderActivePage = () => {
+//   switch (activeTab) {
+//     case "dashboard":
+//       return <Dashboard context={appContext} />;
+//     case "enfants":
+//       return <Enfants context={appContext} />;
+//     case "presence":
+//       return <Presence context={appContext} />;
+//     case "activites":
+//       return <Activites context={appContext} />;
+//     case "repas":
+//       return <Repas context={appContext} />;
+//     case "planning":
+//       return <Planning context={appContext} />;
+//     case "personnel":
+//       return <Personnel context={appContext} />;
+//     case "parents":
+//       return <Communication context={appContext} />;
+//     case "facturation":
+//       return <Facturation context={appContext} />;
+//     case "rapports":
+//       return <Rapports context={appContext} />;
+//     case "parametres":
+//       return <Parametres context={appContext} />;
+//     default:
+//       return <Dashboard context={appContext} />;
+//   }
+// };
+
+export const sections = [
+    {
+      id: "enfants",
+      label: "Enfants",
+      href: "#enfants",
+      icon: Baby,
+      count: 24,
+      color: "emerald",
+      description: "Gestion des enfants",
+    },
+    {
+      id: "menu",
+      label: "Menu",
+      href: "#menu",
+      icon: UtensilsCrossed,
+      color: "orange",
+      description: "Menus de la semaine",
+    },
+    {
+      id: "staff",
+      label: "Staff",
+      href: "#staff",
+      icon: Users,
+      count: 8,
+      color: "purple",
+      description: "Équipe éducative",
+    },
+  ];

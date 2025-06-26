@@ -30,7 +30,7 @@ const Sidebar = () => {
 
   const colors = {
     light: {
-      bg: "bg-gradient-to-b from-white via-slate-50 to-gray-50",
+      bg: "bg-pink-50",
       border: "border-gray-200",
       item: {
         default: "text-gray-600 hover:text-gray-900",
@@ -126,51 +126,53 @@ const Sidebar = () => {
             animate="visible"
             exit="exit"
             className={`
-            z-10 sticky left-0 w-64 
+            z-40 fixed left-0 top-24 bottom-0 w-64 
             ${currentColors.bg} 
             shadow-xl border-r-2 ${currentColors.border} 
-            transition-all duration-500 ease-in-out
+            transition-all duration-500 ease-in-out 
+            flex flex-col
         backdrop-blur-xl
       `}
           >
-            {/* Items de navigation */}
-            <div className="px-4 py-6 space-y-2">
-              <AnimatePresence>
-                {sidebarItems.map((item, index) => {
-                  const Icon = item.icon;
-                  const isActive = activeTab === item.id;
-                  const isHovered = hoveredItem === item.id;
+            <div className="flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar">
+              {/* Items de navigation */}
+              <div className="px-4 py-6 space-y-2">
+                <AnimatePresence>
+                  {sidebarItems.map((item, index) => {
+                    const Icon = item.icon;
+                    const isActive = activeTab === item.id;
+                    const isHovered = hoveredItem === item.id;
 
-                  return (
-                    <motion.div
-                      key={item.id}
-                      variants={itemVariants}
-                      initial="hidden"
-                      animate="visible"
-                      exit="exit"
-                      transition={{ delay: index * 0.05 }}
-                      onMouseEnter={() => setHoveredItem(item.id)}
-                      onMouseLeave={() => setHoveredItem(null)}
-                      className="relative"
-                    >
-                      {/* Indicateur actif */}
-                      {isActive && (
-                        <motion.div
-                          layoutId="activeIndicator"
-                          className={`absolute left-0 top-0 bottom-0 w-1 ${currentColors.accent} rounded-r-full`}
-                          transition={{
-                            type: "spring",
-                            stiffness: 300,
-                            damping: 30,
-                          }}
-                        />
-                      )}
+                    return (
+                      <motion.div
+                        key={item.id}
+                        variants={itemVariants}
+                        initial="hidden"
+                        animate="visible"
+                        exit="exit"
+                        transition={{ delay: index * 0.05 }}
+                        onMouseEnter={() => setHoveredItem(item.id)}
+                        onMouseLeave={() => setHoveredItem(null)}
+                        className="relative"
+                      >
+                        {/* Indicateur actif */}
+                        {isActive && (
+                          <motion.div
+                            layoutId="activeIndicator"
+                            className={`absolute left-0 top-0 bottom-0 w-1 ${currentColors.accent} rounded-r-full`}
+                            transition={{
+                              type: "spring",
+                              stiffness: 300,
+                              damping: 30,
+                            }}
+                          />
+                        )}
 
-                      <motion.a
-                        whileHover={{ x: 4, scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        onClick={() => handleNavigation(item.href)}
-                        className={`
+                        <motion.a
+                          whileHover={{ x: 4, scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => handleNavigation(item.href)}
+                          className={`
                     w-full flex items-center justify-between
                     px-4 py-3 ml-2 rounded-2xl 
                     transition-all duration-300 cursor-pointer
@@ -181,91 +183,90 @@ const Sidebar = () => {
                     }
                     group relative overflow-hidden
                   `}
-                      >
-                        <div className="flex items-center space-x-3 z-10">
-                          <motion.div
-                            animate={
-                              isActive
-                                ? {
-                                    rotate: [0, 10, -10, 0],
-                                    scale: [1, 1.1, 1],
-                                  }
-                                : {}
-                            }
-                            transition={{
-                              duration: 2,
-                              repeat: isActive ? Infinity : 0,
-                            }}
-                          >
-                            {Icon && <Icon className="w-5 h-5" />}
-                          </motion.div>
-                          <span className="font-medium tracking-wide">
-                            {item.label}
-                          </span>
-                        </div>
-
-                        {/* Flèche pour l'item actif */}
-                        <motion.div
-                          initial={{ opacity: 0, x: -10 }}
-                          animate={{
-                            opacity: isActive || isHovered ? 1 : 0,
-                            x: isActive || isHovered ? 0 : -10,
-                          }}
-                          transition={{ duration: 0.2 }}
                         >
-                          <ChevronRight className="w-4 h-4" />
-                        </motion.div>
-
-                        {/* Effet de brillance au hover */}
-                        <motion.div
-                          className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -skew-x-12"
-                          initial={{ x: "-100%" }}
-                          animate={{ x: isHovered ? "200%" : "-100%" }}
-                          transition={{ duration: 0.6 }}
-                        />
-
-                        {/* Particules pour l'item actif */}
-                        {isActive && (
-                          <>
+                          <div className="flex items-center space-x-3 z-10">
                             <motion.div
-                              className="absolute top-2 right-4 w-1 h-1 bg-emerald-400 rounded-full"
-                              animate={{
-                                scale: [0, 1, 0],
-                                opacity: [0, 1, 0],
-                              }}
+                              animate={
+                                isActive
+                                  ? {
+                                      rotate: [0, 10, -10, 0],
+                                      scale: [1, 1.1, 1],
+                                    }
+                                  : {}
+                              }
                               transition={{
                                 duration: 2,
-                                repeat: Infinity,
-                                delay: Math.random() * 2,
+                                repeat: isActive ? Infinity : 0,
                               }}
-                            />
-                            <motion.div
-                              className="absolute bottom-3 right-8 w-1.5 h-1.5 bg-teal-400 rounded-full"
-                              animate={{
-                                scale: [0, 1, 0],
-                                opacity: [0, 1, 0],
-                              }}
-                              transition={{
-                                duration: 2,
-                                repeat: Infinity,
-                                delay: Math.random() * 2,
-                              }}
-                            />
-                          </>
-                        )}
-                      </motion.a>
-                    </motion.div>
-                  );
-                })}
-              </AnimatePresence>
+                            >
+                              {Icon && <Icon className="w-5 h-5" />}
+                            </motion.div>
+                            <span className="font-medium tracking-wide">
+                              {item.label}
+                            </span>
+                          </div>
+
+                          {/* Flèche pour l'item actif */}
+                          <motion.div
+                            initial={{ opacity: 0, x: -10 }}
+                            animate={{
+                              opacity: isActive || isHovered ? 1 : 0,
+                              x: isActive || isHovered ? 0 : -10,
+                            }}
+                            transition={{ duration: 0.2 }}
+                          >
+                            <ChevronRight className="w-4 h-4" />
+                          </motion.div>
+
+                          {/* Effet de brillance au hover */}
+                          <motion.div
+                            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -skew-x-12"
+                            initial={{ x: "-100%" }}
+                            animate={{ x: isHovered ? "200%" : "-100%" }}
+                            transition={{ duration: 0.6 }}
+                          />
+
+                          {/* Particules pour l'item actif */}
+                          {isActive && (
+                            <>
+                              <motion.div
+                                className="absolute top-2 right-4 w-1 h-1 bg-emerald-400 rounded-full"
+                                animate={{
+                                  scale: [0, 1, 0],
+                                  opacity: [0, 1, 0],
+                                }}
+                                transition={{
+                                  duration: 2,
+                                  repeat: Infinity,
+                                  delay: Math.random() * 2,
+                                }}
+                              />
+                              <motion.div
+                                className="absolute bottom-3 right-8 w-1.5 h-1.5 bg-teal-400 rounded-full"
+                                animate={{
+                                  scale: [0, 1, 0],
+                                  opacity: [0, 1, 0],
+                                }}
+                                transition={{
+                                  duration: 2,
+                                  repeat: Infinity,
+                                  delay: Math.random() * 2,
+                                }}
+                              />
+                            </>
+                          )}
+                        </motion.a>
+                      </motion.div>
+                    );
+                  })}
+                </AnimatePresence>
+              </div>
             </div>
-
-            {/* Footer décoratif */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 1 }}
-              className="absolute bottom-4 left-4 right-4"
+              className="px-4 py-4"
             >
               <div
                 className={`h-px w-full ${currentColors.accent} rounded-full opacity-30`}

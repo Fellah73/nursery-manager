@@ -10,10 +10,10 @@ export default function ProfileLayout({ children }) {
       <SidebarProvider>
         <UserProvider>
           <Header />
-          <div className="min-h-screen bg-gradient-to-br from-blue-50 to-pink-50 dark:from-gray-900 dark:to-gray-800 flex transition-colors duration-300">
+          <div className="h-screen bg-gradient-to-br from-blue-50 to-pink-50 dark:from-gray-900 dark:to-gray-800 flex transition-colors duration-300">
             <Sidebar />
             <div className="flex-1 flex flex-col">
-              <main className="flex-1 p-6 space-y-6">{children}</main>
+              {children}
             </div>
           </div>
         </UserProvider>
