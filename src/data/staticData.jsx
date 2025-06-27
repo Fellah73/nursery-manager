@@ -1,4 +1,3 @@
-import { hr } from "date-fns/locale";
 import {
   Baby,
   BookOpen,
@@ -227,30 +226,52 @@ export const globalAlerts = [
 // };
 
 export const sections = [
-    {
-      id: "enfants",
-      label: "Enfants",
-      href: "#enfants",
-      icon: Baby,
-      count: 24,
-      color: "emerald",
-      description: "Gestion des enfants",
-    },
-    {
-      id: "menu",
-      label: "Menu",
-      href: "#menu",
-      icon: UtensilsCrossed,
-      color: "orange",
-      description: "Menus de la semaine",
-    },
-    {
-      id: "staff",
-      label: "Staff",
-      href: "#staff",
-      icon: Users,
-      count: 8,
-      color: "purple",
-      description: "Équipe éducative",
-    },
-  ];
+  {
+    id: "enfants",
+    label: "Enfants",
+    href: "#enfants",
+    icon: Baby,
+    color: "emerald",
+    description: "Gestion des enfants",
+  },
+  {
+    id: "menu",
+    label: "Menu",
+    href: "#menu",
+    icon: UtensilsCrossed,
+    color: "orange",
+    description: "Menus de la semaine",
+  },
+  {
+    id: "staff",
+    label: "Staff",
+    href: "#staff",
+    icon: Users,
+    color: "purple",
+    description: "Équipe éducative",
+  },
+];
+
+export const menuData = [
+  {
+    id: 1,
+    type: "Breakfast",
+  },
+  {
+    id: 2,
+    type: "Lunch",
+  },
+  {
+    id: 3,
+    type: "Gouter",
+  },
+];
+
+export const imagesArray = {
+  BREAKFAST:
+    "https://www.academiedugout.fr/images/7623/948-580/19_oignons_biscotte_emmental_0986.eps.jpg?poix=50&poiy=50",
+  LUNCH:
+    "https://cache.marieclaire.fr/data/photo/w1000_c17/cuisine/i13_ratrap_img1/35316117.jpg",
+  GOUTER:
+    "https://assets.afcdn.com/recipe/20161207/16495_w1024h768c1cx2808cy1872.jpg",
+};

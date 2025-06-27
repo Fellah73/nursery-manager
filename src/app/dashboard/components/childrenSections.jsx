@@ -39,7 +39,6 @@ const EnfantsCards = () => {
           return;
         }
         setChildrenData(data.data);
-        console.log("Children statistics fetched successfully:", data);
       } catch (error) {
         console.error("Error fetching children statistics:", error);
       }
@@ -49,10 +48,6 @@ const EnfantsCards = () => {
   }, [user]);
   const { theme } = useTheme();
 
-  useEffect(() => {
-    // Log the current theme whenever it changes
-    console.log("childrensData updated:", childrensData);
-  }, [childrensData]);
 
   const colors = {
     light: {

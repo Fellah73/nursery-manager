@@ -2,7 +2,6 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { sections } from "@/data/staticData";
 import { motion } from "framer-motion";
-import { useState } from "react";
 
 const NurseryNavbar = ({ activeSection, setActiveSection }) => {
   const { theme } = useTheme(); // Vous pouvez connecter ceci à votre contexte de thème
@@ -99,15 +98,14 @@ const NurseryNavbar = ({ activeSection, setActiveSection }) => {
           transition-all duration-500 ease-in-out
         `}
       >
-        <div className="flex items-center justify-center gap-4">
+        <div className="flex items-center justify-center gap-x-4">
           {sections.map((section, index) => {
             const Icon = section.icon;
             const isActive = activeSection === section.id;
             const sectionColor = sectionColors[section.color][theme];
 
             return (
-              <motion.a
-                href={section.href}
+              <motion.button
                 key={section.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -116,7 +114,7 @@ const NurseryNavbar = ({ activeSection, setActiveSection }) => {
                 whileTap={{ scale: 0.98 }}
                 onClick={() => setActiveSection(section.id)}
                 className={`
-                  relative px-6 py-4 rounded-2xl w-96 h-24
+                  relative flex flex-row items-center justify-center px-6 py-4 rounded-2xl w-96 h-24
                   transition-all duration-300 ease-in-out
                   ${
                     isActive
@@ -140,7 +138,7 @@ const NurseryNavbar = ({ activeSection, setActiveSection }) => {
                   />
                 )}
 
-                <div className="relative z-10 flex flex-row gap-x-8 items-center justify-center space-x-3">
+                <div className="relative z-10 flex flex-row md:gap-x-8 items-center justify-center md:space-x-3">
                   {/* Icône avec animation */}
                   <motion.div
                     className={`
@@ -231,7 +229,7 @@ const NurseryNavbar = ({ activeSection, setActiveSection }) => {
                     ease: "easeInOut",
                   }}
                 />
-              </motion.a>
+              </motion.button>
             );
           })}
         </div>

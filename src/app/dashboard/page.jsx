@@ -1,27 +1,26 @@
 "use client";
 import { useTheme } from "@/contexts/ThemeContext";
 import { AnimatePresence } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import EnfantsCards from "./components/childrenSections";
+import DailyMenu from "./components/menuSection";
 import NurseryOverviewNavbar from "./components/navbar";
+import StaffCards from "./components/staffSection";
 
 export default function page() {
   const { theme } = useTheme();
   const [activeSection, setActiveSection] = useState("enfants");
-  useEffect(() => {
-    console.log("Active section:", activeSection);
-  }, [activeSection]);
 
   const renderActiveSection = () => {
     switch (activeSection) {
       case "enfants":
         return <EnfantsCards />;
       case "menu":
-        return <EnfantsCards />;
+        return <DailyMenu />;
       case "staff":
-        return <EnfantsCards />;
+        return <StaffCards />;
       default:
-        return <EnfantsCards />;
+        return <DailyMenu />;
     }
   };
 
@@ -40,7 +39,7 @@ export default function page() {
       </div>
 
       {/* Container principal avec défilement horizontal */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1">
         <AnimatePresence mode="wait">{renderActiveSection()}</AnimatePresence>
       </div>
     </div>
