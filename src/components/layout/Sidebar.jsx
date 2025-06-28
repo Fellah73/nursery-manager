@@ -1,6 +1,7 @@
 "use client";
 import { useSidebar } from "@/contexts/SideBardContext";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useUser } from "@/contexts/UserContext";
 import { sidebarItems } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
@@ -13,12 +14,12 @@ const Sidebar = () => {
   const [hoveredItem, setHoveredItem] = useState(null);
   const pathname = usePathname();
   const { theme } = useTheme();
+  const { user, accessRoles } = useUser();
 
   useEffect(() => {
+    console.log("Current pathname:", pathname);
     const currentTab = sidebarItems.find(
-      (item) =>
-        item.href &&
-        (pathname === item.href || pathname.startsWith(`${item.href}/`))
+      (item) => item.href && pathname === item.href
     );
 
     if (currentTab) {
@@ -68,7 +69,7 @@ const Sidebar = () => {
     window.location.href = href;
   };
 
-  const { isSidebarOpen, closeSidebar, isMobile } = useSidebar();
+  const { isSidebarOpen } = useSidebar();
   const containerVariants = {
     hidden: {
       opacity: 0,
@@ -142,6 +143,8 @@ const Sidebar = () => {
                     const Icon = item.icon;
                     const isActive = activeTab === item.id;
                     const isHovered = hoveredItem === item.id;
+
+                    if (!accessRoles(item.id)) return null;
 
                     return (
                       <motion.div

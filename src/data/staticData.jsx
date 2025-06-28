@@ -19,7 +19,13 @@ export const sidebarItems = [
     id: "dashboard",
     label: "Aperçu",
     icon: Home,
-    href: "/dashboard/overview",
+    href: "/dashboard",
+  },
+  {
+    id: "users",
+    label: "Utilisateurs",
+    icon: Users,
+    href: "/dashboard/users",
   },
   {
     id: "enfants",
@@ -275,3 +281,56 @@ export const imagesArray = {
   GOUTER:
     "https://assets.afcdn.com/recipe/20161207/16495_w1024h768c1cx2808cy1872.jpg",
 };
+
+export const users = [
+  {
+    id: 2,
+    name: "Pierre",
+    familyName: "Martin",
+    email: "pierre.martin@creche.com",
+    role: "ADMIN",
+    isActive: true,
+    profile_picture:
+      "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face",
+  },
+  {
+    id: 3,
+    name: "Sophie",
+    familyName: "Moreau",
+    email: "sophie.moreau@creche.com",
+    role: "SUPER_ADMIN",
+    isActive: true,
+    profile_picture:
+      "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face",
+  },
+  {
+    id: 4,
+    name: "Jean",
+    familyName: "Dupont",
+    email: "jean.dupont@parent.com",
+    role: "ADMIN",
+    isActive: false,
+    profile_picture:
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face",
+  },
+  {
+    id: 5,
+    name: "Anne",
+    familyName: "Bernard",
+    email: "anne.bernard@creche.com",
+    role: "ADMIN",
+    isActive: false,
+    profile_picture:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&h=100&fit=crop&crop=face",
+  },
+  {
+    id: 6,
+    name: "Lucas",
+    familyName: "Petit",
+    email: "lucas.petit@parent.com",
+    role: "SUPER_ADMIN",
+    isActive: true,
+    profile_picture:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face",
+  },
+];
