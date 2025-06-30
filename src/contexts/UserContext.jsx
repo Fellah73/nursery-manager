@@ -36,7 +36,7 @@ export function UserProvider({ children }) {
 
         if (res.ok && data.success) {
           setUser(data.user);
-          console.log("User fetched successfully:", data);
+          console.log("User fetched successfully");
         } else {
           console.log("Failed to fetch user:", data.message || "Unknown error");
           setUser(null);

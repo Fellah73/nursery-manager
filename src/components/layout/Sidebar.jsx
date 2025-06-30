@@ -17,7 +17,6 @@ const Sidebar = () => {
   const { user, accessRoles } = useUser();
 
   useEffect(() => {
-    console.log("Current pathname:", pathname);
     const currentTab = sidebarItems.find(
       (item) => item.href && pathname === item.href
     );
