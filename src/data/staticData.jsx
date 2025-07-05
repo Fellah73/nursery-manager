@@ -1,7 +1,9 @@
+import { id } from "date-fns/locale";
 import {
   Baby,
   BookOpen,
   Calendar,
+  CircleUserRound,
   Euro,
   FileText,
   Home,
@@ -26,6 +28,12 @@ export const sidebarItems = [
     label: "Utilisateurs",
     icon: Users,
     href: "/dashboard/users",
+  },
+  {
+    id: "profil",
+    label: "Mon Profil",
+    icon: CircleUserRound,
+    href: "/dashboard/profile",
   },
   {
     id: "enfants",

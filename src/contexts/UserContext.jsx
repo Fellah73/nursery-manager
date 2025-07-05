@@ -1,5 +1,4 @@
 "use client";
-import { tr } from "date-fns/locale";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 const UserContext = createContext(null);
@@ -29,7 +28,7 @@ export function UserProvider({ children }) {
         const res = await fetch(`http://localhost:3001/auth/me`, {
           method: "GET",
           headers: { "Content-Type": "application/json" },
-          credentials: "include", // ✅ Envoie les cookies
+          credentials: "include",
         });
 
         const data = await res.json();
@@ -50,10 +49,36 @@ export function UserProvider({ children }) {
     };
 
     fetchUser();
-  }, []);
+  }, [isFetching]);
+
+  const revalidateUser = async () => {
+    try {
+      const res = await fetch(`http://localhost:3001/auth/me`, {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        setUser(data.user);
+        console.log("User revalidated successfully");
+      } else {
+        console.log(
+          "Failed to revalidate user:",
+          data.message || "Unknown error"
+        );
+      }
+    } catch (error) {
+      console.error("Error revalidating user:", error);
+    }
+  };
 
   return (
-    <UserContext.Provider value={{ user, setUser, loading, accessRoles }}>
+    <UserContext.Provider
+      value={{ user, setUser, revalidateUser, loading, accessRoles }}
+    >
       {children}
     </UserContext.Provider>
   );
