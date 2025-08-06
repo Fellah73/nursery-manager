@@ -27,9 +27,7 @@ const DailyMenu = () => {
         });
         const data = await response.json();
 
-        if (!data.success) {
-          console.error("Failed to fetch daily menu:", data.message);
-        } else {
+        if (data.success) {
           setMenuData(data.menus);
         }
       } catch (error) {

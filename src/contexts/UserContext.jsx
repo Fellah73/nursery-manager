@@ -13,7 +13,7 @@ export function UserProvider({ children }) {
       if (pageName === "dashboard" || pageName === "users") return false;
     }
     if (user.role !== "SUPER_ADMIN") {
-      if (pageName === "users") return false;
+      if (pageName === "users" || pageName === "children") return false;
     }
     return true;
   };

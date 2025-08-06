@@ -1,5 +1,5 @@
 import { EdgeStoreProvider } from "@/lib/edgestore";
 
-export default function AuthLayout({ children }) {
+export default function UsersLayout({ children }) {
   return <EdgeStoreProvider>{children}</EdgeStoreProvider>;
 }
