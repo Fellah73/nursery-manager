@@ -1,7 +1,6 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { AnimatePresence, motion } from "framer-motion";
-import CreateUserModal from "../../users/components/CreateUserModal";
 import {
   Baby,
   Cake,
@@ -16,6 +15,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
+import CreateChildModal from "./createChildModal";
 
 const ChildrenManagementPage = () => {
   const { theme } = useTheme();
@@ -598,7 +598,11 @@ const ChildrenManagementPage = () => {
                               <div className="flex items-center space-x-2">
                                 <span
                                   className={`px-3 py-1 rounded-full text-base tracking-wider font-medium border ${
-                                    currentColors.age[getAge(child.birth_date) <= 5 ? getAge(child.birth_date) : 5]
+                                    currentColors.age[
+                                      getAge(child.birth_date) <= 5
+                                        ? getAge(child.birth_date)
+                                        : 5
+                                    ]
                                   }`}
                                 >
                                   {getAge(child.birth_date ?? Date.now())} ans
@@ -709,7 +713,7 @@ const ChildrenManagementPage = () => {
       </motion.div>
 
       {showCreateModal && (
-        <CreateUserModal
+        <CreateChildModal
           isOpen={showCreateModal}
           onClose={() => setShowCreateModal(false)}
           setIsUpdated={setIsUpdated}
