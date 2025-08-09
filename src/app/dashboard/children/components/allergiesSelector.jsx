@@ -1,33 +1,12 @@
 import { useTheme } from "@/contexts/ThemeContext";
+import { allergyData } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
-  Apple,
-  Bean,
-  Bug,
-  Cat,
   ChevronDown,
-  Dog,
-  Droplets,
-  Egg,
-  Feather,
-  Fish,
-  Leaf,
-  Milk,
-  Nut,
-  PaintRoller,
-  Pill,
-  Shrimp,
-  SoapDispenserDroplet,
-  Stethoscope,
-  Tornado,
-  Wheat,
-  X,
-  Zap,
+  X
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { GiPollenDust } from "react-icons/gi";
-import { TbBrandPeanut } from "react-icons/tb";
 
 const AllergySelector = ({ setChildData }) => {
   const { theme } = useTheme();
@@ -86,60 +65,7 @@ const AllergySelector = ({ setChildData }) => {
 
   const currentColors = colors[theme];
 
-  const allergyData = {
-    alimentaires: {
-      label: "Allergies alimentaires",
-      icon: Apple,
-      color: "text-red-500",
-      allergies: [
-        { name: "Lait de vache", icon: Milk },
-        { name: "Œufs", icon: Egg },
-        { name: "Arachides", icon: TbBrandPeanut },
-        { name: "Fruits à coque", icon: Nut },
-        { name: "Poisson", icon: Fish },
-        { name: "Fruits de mer / crustacés", icon: Shrimp },
-        { name: "Soja", icon: Bean },
-        { name: "Blé / gluten", icon: Wheat },
-        { name: "Sésame", icon: Leaf },
-      ],
-    },
-    respiratoires: {
-      label: "Allergies respiratoires",
-      icon: Tornado,
-      color: "text-blue-500",
-      allergies: [
-        { name: "Pollen", icon: GiPollenDust },
-        { name: "Acariens", icon: Bug },
-        { name: "Moisissures", icon: Droplets },
-        { name: "Poils de chat", icon: Cat },
-        { name: "Poils de chien", icon: Dog },
-        { name: "Plumes", icon: Feather },
-      ],
-    },
-    medicamenteuses: {
-      label: "Allergies médicamenteuses",
-      icon: Pill,
-      color: "text-purple-500",
-      allergies: [
-        { name: "Pénicilline", icon: Stethoscope },
-        { name: "Amoxicilline", icon: Stethoscope },
-        { name: "Aspirine", icon: Pill },
-        { name: "Ibuprofène", icon: Pill },
-        { name: "Sulfamides", icon: Stethoscope },
-      ],
-    },
-    contact: {
-      label: "Allergies de contact / environnement",
-      icon: Droplets,
-      color: "text-green-500",
-      allergies: [
-        { name: "Latex", icon: Zap },
-        { name: "Nickel", icon: Zap },
-        { name: "Savons / gels douche parfumés", icon: SoapDispenserDroplet },
-        { name: "Peintures", icon: PaintRoller },
-      ],
-    },
-  };
+  
 
   const addAllergy = () => {
     if (selectedCategory && selectedAllergy) {

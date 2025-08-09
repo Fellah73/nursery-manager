@@ -1,20 +1,41 @@
-import { id } from "date-fns/locale";
 import {
+  Apple,
   Baby,
+  Bean,
   BookOpen,
+  Bug,
   Calendar,
+  Cat,
   CircleUserRound,
+  Dog,
+  Droplets,
+  Egg,
   Euro,
+  Feather,
   FileText,
+  Fish,
   Home,
+  Leaf,
   MessageCircle,
   Milk,
+  Nut,
+  PaintRoller,
+  Pill,
   Settings,
+  Shrimp,
+  SoapDispenserDroplet,
+  Stethoscope,
+  Tornado,
   UserCheck,
   Users,
   Utensils,
   UtensilsCrossed,
+  Wheat,
+  Zap,
 } from "lucide-react";
+
+import { GiPollenDust } from "react-icons/gi";
+import { TbBrandPeanut } from "react-icons/tb";
 
 export const sidebarItems = [
   {
@@ -342,3 +363,58 @@ export const users = [
       "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&h=100&fit=crop&crop=face",
   },
 ];
+
+export const allergyData = {
+  alimentaires: {
+    label: "Allergies alimentaires",
+    icon: Apple,
+    color: "text-red-500",
+    allergies: [
+      { name: "Lait de vache", icon: Milk },
+      { name: "Œufs", icon: Egg },
+      { name: "Arachides", icon: TbBrandPeanut },
+      { name: "Fruits à coque", icon: Nut },
+      { name: "Poisson", icon: Fish },
+      { name: "Fruits de mer / crustacés", icon: Shrimp },
+      { name: "Soja", icon: Bean },
+      { name: "Blé / gluten", icon: Wheat },
+      { name: "Sésame", icon: Leaf },
+    ],
+  },
+  respiratoires: {
+    label: "Allergies respiratoires",
+    icon: Tornado,
+    color: "text-blue-500",
+    allergies: [
+      { name: "Pollen", icon: GiPollenDust },
+      { name: "Acariens", icon: Bug },
+      { name: "Moisissures", icon: Droplets },
+      { name: "Poils de chat", icon: Cat },
+      { name: "Poils de chien", icon: Dog },
+      { name: "Plumes", icon: Feather },
+    ],
+  },
+  medicaments: {
+    label: "Allergies médicamenteuses",
+    icon: Pill,
+    color: "text-purple-500",
+    allergies: [
+      { name: "Pénicilline", icon: Stethoscope },
+      { name: "Amoxicilline", icon: Stethoscope },
+      { name: "Aspirine", icon: Pill },
+      { name: "Ibuprofène", icon: Pill },
+      { name: "Sulfamides", icon: Stethoscope },
+    ],
+  },
+  contact: {
+    label: "Allergies de contact / environnement",
+    icon: Droplets,
+    color: "text-green-500",
+    allergies: [
+      { name: "Latex", icon: Zap },
+      { name: "Nickel", icon: Zap },
+      { name: "Savons / gels douche parfumés", icon: SoapDispenserDroplet },
+      { name: "Peintures", icon: PaintRoller },
+    ],
+  },
+};
