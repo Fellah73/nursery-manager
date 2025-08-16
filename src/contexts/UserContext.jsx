@@ -35,7 +35,6 @@ export function UserProvider({ children }) {
 
         if (res.ok && data.success) {
           setUser(data.user);
-          console.log("User fetched successfully");
         } else {
           console.log("Failed to fetch user:", data.message || "Unknown error");
           setUser(null);
@@ -63,7 +62,6 @@ export function UserProvider({ children }) {
 
       if (res.ok && data.success) {
         setUser(data.user);
-        console.log("User revalidated successfully");
       } else {
         console.log(
           "Failed to revalidate user:",

@@ -4,10 +4,8 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { allergyData } from "@/data/staticData";
 import { motion } from "framer-motion";
 import {
-  ArrowLeft,
   Cake,
   Calendar,
-  Check,
   ClipboardList,
   Dot,
   Edit,
@@ -16,28 +14,26 @@ import {
   Home,
   MapPin,
   Mars,
-  MoreHorizontal,
   Notebook,
+  Pen,
   Phone,
+  Plus,
   Stethoscope,
-  Syringe,
   TowerControl,
   User,
   Venus,
-  X,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { FaAllergies, FaVirus } from "react-icons/fa";
+import EditContactModal from "../components/editContactModal";
+import EditMedicalModal from "../components/editMedicalModal";
+import VaccinationStatusSection from "../components/vaccinationStatusSelection";
 
 export default function ChildDetailPage({ params }) {
   // Unwrap params using React.use()
   const unwrappedParams = React.use(params);
   const { id } = unwrappedParams;
 
-  useEffect(() => {
-    console.log("Child ID:", id);
-  }, [id]);
-  // Mock data
   const mockChildData = {
     id: "1",
     full_name: "Child Child",
@@ -63,10 +59,36 @@ export default function ChildDetailPage({ params }) {
   const { theme } = useTheme();
   const [childData, setChildData] = useState(mockChildData);
   const [allergies, setAllergies] = useState([]);
+  const [editModal, setEditModal] = useState({
+    contactModals: {
+      address: false,
+      contact: false,
+    },
+    otherModals: {
+      special_needs: false,
+      medical: false,
+      notes: false,
+    },
+  });
+
+  const handleClose = () => {
+    setEditModal({
+      contactModals: {
+        ...editModal.contactModals,
+        address: false,
+        contact: false,
+      },
+      otherModals: {
+        ...editModal.otherModals,
+        medical: false,
+        special_needs: false,
+        notes: false,
+      },
+    });
+  };
 
   useEffect(() => {
     if (!id || id.length === 0) return;
-    // Simulate fetching child data
     const fetchChildData = async () => {
       try {
         const response = await fetch(`http://localhost:3001/children/${id}`);
@@ -96,7 +118,6 @@ export default function ChildDetailPage({ params }) {
           .map((item) => item.trim());
 
         allergiesArray.forEach((item) => {
-          // Check if the item follows category-name format
           if (item.includes("-")) {
             const [category, name] = item.split("-").map((part) => part.trim());
             if (!allergiesByCategory[category]) {
@@ -106,7 +127,6 @@ export default function ChildDetailPage({ params }) {
           }
         });
 
-        // Convert to format: category-name1.name2.name3,category2-name1.name2...
         const formattedAllergies = Object.entries(allergiesByCategory)
           .map(([category, names]) => {
             return `${category}-${names.join(".")}`;
@@ -117,11 +137,6 @@ export default function ChildDetailPage({ params }) {
       }
     }
   }, [childData]);
-
-  useEffect(() => {
-    if (!allergies) return;
-    console.log("Allergies data updated:", allergies);
-  }, [allergies]);
 
   const calculateAge = (birthDate) => {
     const today = new Date();
@@ -152,46 +167,9 @@ export default function ChildDetailPage({ params }) {
       className={`h-[4000px] transition-colors duration-300 ${
         theme === "dark"
           ? "bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900"
-          : "bg-gradient-to-br from-pink-50 via-white to-pink-100"
+          : "bg-gradient-to-br from-pink-100 via-pink-100 to-white"
       }`}
     >
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className={`top-0 border-b transition-colors ${
-          theme === "dark"
-            ? "bg-slate-900/80 border-slate-700"
-            : "bg-white/80 border-pink-200"
-        }`}
-      >
-        <div className="container mx-auto px-6 py-4 flex items-center justify-between">
-          <motion.a
-            href="/dashboard/children"
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            className={`flex items-center gap-3 px-4 py-2 rounded-lg transition-colors ${
-              theme === "dark"
-                ? "hover:bg-slate-800 text-slate-200"
-                : "hover:bg-pink-50 text-slate-700"
-            }`}
-          >
-            <ArrowLeft className="w-5 h-5" />
-            <span className="font-medium">Retour à la liste</span>
-          </motion.a>
-
-          <div className="flex items-center gap-3">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="p-2 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white transition-colors"
-            >
-              <Edit className="w-5 h-5" />
-            </motion.button>
-          </div>
-        </div>
-      </motion.div>
-
       {/* Main Content */}
       <div className="container mx-auto px-6 py-8">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -199,9 +177,9 @@ export default function ChildDetailPage({ params }) {
           <div className="lg:col-span-2">
             {/* Profile Header */}
             <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.1 }}
+              initial={{ opacity: 0, x: -60 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ delay: 0.3 ,duration: 0.5 }}
               className={`relative overflow-hidden rounded-2xl p-8 mb-8 ${
                 theme === "dark"
                   ? "bg-gradient-to-r from-slate-800/80 to-slate-700/80 border border-slate-600"
@@ -243,13 +221,13 @@ export default function ChildDetailPage({ params }) {
                   </motion.h1>
 
                   <motion.div
-                    initial={{ opacity: 0, x: -20 }}
+                    initial={{ opacity: 0, x: -30 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.3 }}
+                    transition={{ delay: 0.4 }}
                     className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 px-8 md:px-4 gap-x-8 gap-y-2 items-center mb-4"
                   >
                     <div
-                      className={`max-w-sm flex items-center gap-x-4 px-5 py-3 rounded-full text-sm font-medium ${
+                      className={`max-w-sm flex items-center gap-x-4 px-5 py-3 rounded-full text-sm lg:text-lg font-medium ${
                         childData.gender === "F"
                           ? "bg-pink-100 text-pink-700 border border-pink-200"
                           : "bg-blue-100 text-blue-700 border border-blue-200"
@@ -263,13 +241,13 @@ export default function ChildDetailPage({ params }) {
                       {childData.gender === "F" ? "Fille" : "Garçon"}
                     </div>
 
-                    <div className="flex items-center gap-x-4 px-5 py-3 rounded-full text-sm font-medium bg-purple-100 text-purple-700 border border-purple-200">
+                    <div className="flex items-center gap-x-4 px-5 py-3 rounded-full text-base font-medium bg-purple-100 text-purple-700 border border-purple-200">
                       <Cake className="size-6" />
                       {calculateAge(childData.birth_date)} ans
                     </div>
 
                     <div
-                      className={`flex items-center gap-x-4 px-5 py-3 rounded-full text-base font-medium ${
+                      className={`flex items-center gap-x-4 px-5 py-3 rounded-full text-base lg:text-lg font-medium ${
                         theme === "dark"
                           ? "bg-slate-700 text-slate-200 border border-slate-600"
                           : "bg-emerald-100 text-emerald-700 border border-emerald-200"
@@ -281,7 +259,7 @@ export default function ChildDetailPage({ params }) {
                   </motion.div>
 
                   <motion.div
-                    initial={{ opacity: 0, x: -20 }}
+                    initial={{ opacity: 0, x: -30 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: 0.4 }}
                     className={`flex items-center gap-2 text-base ${
@@ -302,9 +280,9 @@ export default function ChildDetailPage({ params }) {
                 {/* Contact Information */}
                 <div className="">
                   <motion.div
-                    initial={{ opacity: 0, y: 30 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5 }}
+                    initial={{ opacity: 0, x: -30 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: 0.4 ,duration: 0.5 }}
                     className={`col-span-2 rounded-2xl p-6 ${
                       theme === "dark"
                         ? "bg-slate-800/80 border border-slate-600"
@@ -326,6 +304,24 @@ export default function ChildDetailPage({ params }) {
                       >
                         Contacts d'urgence
                       </h2>
+                      <button
+                        onClick={() => {
+                          setEditModal({
+                            ...editModal,
+                            contactModals: {
+                              ...editModal.contactModals,
+                              contact: true,
+                            },
+                          });
+                        }}
+                        className="ml-auto text-sm text-blue-500 hover:underline hover:cursor-pointer "
+                      >
+                        <Pen
+                          className={`size-8 ${
+                            theme === "dark" ? "text-gray-200" : "text-pink-500"
+                          }`}
+                        />
+                      </button>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -446,9 +442,9 @@ export default function ChildDetailPage({ params }) {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Address Information */}
                   <motion.div
-                    initial={{ opacity: 0, y: 30 }}
+                    initial={{ opacity: 0, y: 60 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.6 }}
+                    transition={{ delay: 0.6 ,duration: 0.5 }}
                     className={`col-span-1 rounded-2xl p-6 ${
                       theme === "dark"
                         ? "bg-slate-800/80 border border-slate-600"
@@ -472,6 +468,26 @@ export default function ChildDetailPage({ params }) {
                       >
                         Adresse
                       </h2>
+                      <button
+                        className={`text-base ml-auto hover:underline hover:cursor-pointer`}
+                        onClick={() => {
+                          setEditModal({
+                            ...editModal,
+                            contactModals: {
+                              ...editModal.contactModals,
+                              address: true,
+                            },
+                          });
+                        }}
+                      >
+                        <Pen
+                          className={`size-6 ${
+                            theme === "dark"
+                              ? "text-green-100"
+                              : "text-emerald-500"
+                          }`}
+                        />
+                      </button>
                     </div>
 
                     <div
@@ -521,16 +537,16 @@ export default function ChildDetailPage({ params }) {
                   </motion.div>
                   {/* Notes */}
                   <motion.div
-                    initial={{ opacity: 0, y: 30 }}
+                    initial={{ opacity: 0, y: 60 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.9 }}
+                    transition={{ delay: 0.9 , duration: 0.5 }}
                     className={`rounded-2xl p-6 ${
                       theme === "dark"
                         ? "bg-slate-800/80 border border-slate-600"
                         : "bg-white border border-pink-200"
                     } backdrop-blur-sm shadow-lg`}
                   >
-                    <div className="flex items-center gap-3 mb-6">
+                    <div className="flex items-ce nter gap-3 mb-6">
                       <div className="p-2 rounded-lg">
                         <Notebook
                           className={`size-6 ${
@@ -555,10 +571,29 @@ export default function ChildDetailPage({ params }) {
                             .slice(1)
                             .toLowerCase()}
                       </h2>
+                      <button
+                        className={`text-base ml-auto hover:underline hover:cursor-pointer`}
+                        onClick={() => {
+                          setEditModal({
+                            ...editModal,
+                            otherModals: {
+                              ...editModal.otherModals,
+                              notes: true,
+                            },
+                          });
+                        }}
+                      >
+                        <Plus
+                          className={`size-8 ${
+                            theme === "dark" ? "text-white" : "text-fuchsia-400"
+                          }`}
+                        />
+                      </button>
                     </div>
 
                     <div className="space-y-3">
                       {childData.notes &&
+                      childData.notes.length > 0 &&
                       Array.isArray(childData.notes) &&
                       childData.notes.length > 0 ? (
                         childData.notes.map((note, index) => (
@@ -590,6 +625,7 @@ export default function ChildDetailPage({ params }) {
                           </motion.div>
                         ))
                       ) : typeof childData.notes === "string" ? (
+                        childData.notes.length > 0 &&
                         childData.notes.split(",").map((activity, index) => (
                           <motion.div
                             key={index}
@@ -639,9 +675,9 @@ export default function ChildDetailPage({ params }) {
           <div className="flex flex-col space-y-4">
             {/* Medical Information */}
             <motion.div
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 100 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7 }}
+              transition={{ delay: 0.7, duration: 0.5 }}
               className={`rounded-2xl p-6 ${
                 theme === "dark"
                   ? "bg-slate-800/80 border border-slate-600"
@@ -838,46 +874,11 @@ export default function ChildDetailPage({ params }) {
                       : "bg-slate-50"
                   }`}
                 >
-                  <div className="flex flex-row items-center gap-x-4 mb-1 px-4">
-                    <Syringe
-                      className={`size-6 ${
-                        theme === "dark" ? "text-slate-300" : "text-slate-500"
-                      }`}
-                    />
-                    <span
-                      className={`text-base tracking-wide font-medium ${
-                        theme === "dark" ? "text-slate-300" : "text-slate-500"
-                      }`}
-                    >
-                      VACCINATION
-                    </span>
-                  </div>
-                  <div className="flex flex-row items-center gap-x-2 px-6 pt-2">
-                    {childData.vaccination_status === "COMPLETE" ? (
-                      <Check
-                        className={`size-6 ${
-                          theme === "dark" ? "text-green-400" : "text-green-600"
-                        }`}
-                      />
-                    ) : childData.vaccination_status === "INCOMPLETE" ? (
-                      <X
-                        className={`size-6 ${
-                          theme === "dark" ? "text-red-400" : "text-red-600"
-                        }`}
-                      />
-                    ) : (
-                      <span className="text-xl font-semibold text-gray-500">
-                        ?
-                      </span>
-                    )}
-                    <span
-                      className={`font-semibold ${
-                        theme === "dark" ? "text-slate-200" : "text-slate-700"
-                      }`}
-                    >
-                      {childData.vaccination_status}
-                    </span>
-                  </div>
+                  <VaccinationStatusSection
+                    childData={childData}
+                    setChildData={setChildData}
+                    theme={theme}
+                  />
                 </div>
 
                 {/* Infos Médicales */}
@@ -899,6 +900,26 @@ export default function ChildDetailPage({ params }) {
                     >
                       Maladies et problèmes
                     </span>
+                    <button
+                      className="ml-auto text-sm text-violet-500 hover:underline hover:cursor-pointer"
+                      onClick={() => {
+                        setEditModal({
+                          ...editModal,
+                          otherModals: {
+                            ...editModal.otherModals,
+                            medical: true,
+                          },
+                        });
+                      }}
+                    >
+                      <Plus
+                        className={`size-8 font-bold ${
+                          theme === "dark"
+                            ? "text-violet-300"
+                            : "text-violet-500"
+                        }`}
+                      />
+                    </button>
                   </div>
                   <div>
                     {childData.medical_info &&
@@ -928,6 +949,7 @@ export default function ChildDetailPage({ params }) {
                         </motion.div>
                       ))
                     ) : typeof childData.medical_info === "string" ? (
+                      childData.medical_info.length > 0 &&
                       childData.medical_info.split(",").map((info, index) => (
                         <motion.div
                           key={index}
@@ -984,11 +1006,30 @@ export default function ChildDetailPage({ params }) {
                     >
                       Besoins médicaux
                     </span>
+                    <button
+                      className="ml-auto text-sm text-teal-500 hover:underline hover:cursor-pointer"
+                      onClick={() => {
+                        setEditModal({
+                          ...editModal,
+                          otherModals: {
+                            ...editModal.otherModals,
+                            special_needs: true,
+                          },
+                        });
+                      }}
+                    >
+                      <Plus
+                        className={`size-8 ${
+                          theme === "dark" ? "text-teal-300" : "text-teal-500"
+                        }`}
+                      />
+                    </button>
                   </div>
                   <div>
                     {childData.special_needs &&
                     Array.isArray(childData.special_needs) &&
                     childData.special_needs.length > 0 ? (
+                      childData.special_needs.length > 0 &&
                       childData.special_needs.map((need, index) => (
                         <motion.div
                           key={index}
@@ -1013,6 +1054,7 @@ export default function ChildDetailPage({ params }) {
                         </motion.div>
                       ))
                     ) : typeof childData.special_needs === "string" ? (
+                      childData.special_needs.length > 0 &&
                       childData.special_needs.split(",").map((need, index) => (
                         <motion.div
                           key={index}
@@ -1056,21 +1098,51 @@ export default function ChildDetailPage({ params }) {
         </div>
       </div>
 
-      {/* Floating Action Button */}
-      <motion.div
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ delay: 1.2, type: "spring", bounce: 0.5 }}
-        className="fixed bottom-8 right-8 z-50"
-      >
-        <motion.button
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
-          className="w-14 h-14 rounded-full bg-gradient-to-r from-emerald-500 to-teal-500 shadow-2xl flex items-center justify-center text-white hover:shadow-emerald-500/50 transition-all duration-300"
-        >
-          <Edit className="w-6 h-6" />
-        </motion.button>
-      </motion.div>
+      {editModal.contactModals.address && (
+        <EditContactModal
+          isOpen={true}
+          onClose={() => handleClose()}
+          childData={childData}
+          setChildData={setChildData}
+          type={"address"}
+        />
+      )}
+      {editModal.contactModals.contact && (
+        <EditContactModal
+          isOpen={true}
+          onClose={() => handleClose()}
+          childData={childData}
+          setChildData={setChildData}
+          type={"contact"}
+        />
+      )}
+      {editModal.otherModals.medical && (
+        <EditMedicalModal
+          isOpen={true}
+          onClose={() => handleClose()}
+          childData={childData}
+          setChildData={setChildData}
+          type={"medical_info"}
+        />
+      )}
+      {editModal.otherModals.special_needs && (
+        <EditMedicalModal
+          isOpen={true}
+          onClose={() => handleClose()}
+          childData={childData}
+          setChildData={setChildData}
+          type={"special_needs"}
+        />
+      )}
+      {editModal.otherModals.notes && (
+        <EditMedicalModal
+          isOpen={true}
+          onClose={() => handleClose()}
+          childData={childData}
+          setChildData={setChildData}
+          type={"notes"}
+        />
+      )}
     </div>
   );
 }

@@ -2,7 +2,9 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  BanIcon,
   CheckCircle,
+  CheckIcon,
   Crown,
   Edit3,
   Lock,
@@ -14,15 +16,12 @@ import {
   Users,
   X,
   XCircleIcon,
-  BanIcon,
-  CheckIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { MdBlock } from "react-icons/md";
+import CreateUserModal from "./CreateUserModal";
 import PasswordUpdateModal from "./UpdatePasswordModal";
 import UpdateProfileModal from "./UpdateProfileModal";
-import CreateUserModal from "./CreateUserModal";
-import { is } from "date-fns/locale";
 
 const UserManagementPage = () => {
   const { theme } = useTheme();
@@ -68,7 +67,7 @@ const UserManagementPage = () => {
             setUsers(data.users);
             setFilteredUsers(data.users);
             setTotalUsers(data.pagination.total);
-            if (data.users.length < userPerPage) {
+            if (data.users.length * currentPage >= data.pagination.total) {
               setMaxReached(true);
             }
           }
@@ -821,6 +820,7 @@ const UserManagementPage = () => {
       )}
       {showCreateModal && (
         <CreateUserModal
+          type={"users"}
           isOpen={showCreateModal}
           onClose={() => setShowCreateModal(false)}
           setIsUpdated={setIsUpdated}
