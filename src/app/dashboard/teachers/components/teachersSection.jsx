@@ -14,8 +14,7 @@ import {
   Puzzle,
   Search,
   Square,
-  Users,
-  X,
+  X
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { GiGraduateCap } from "react-icons/gi";
@@ -23,13 +22,12 @@ import { PiLego } from "react-icons/pi";
 import CreateUserModal from "../../users/components/CreateUserModal";
 import PasswordUpdateModal from "../../users/components/UpdatePasswordModal";
 import UpdateProfileModal from "../../users/components/UpdateProfileModal";
-import { CgBoy, CgGirl } from "react-icons/cg";
 
 const TeachersManagementPage = () => {
   const { theme } = useTheme();
   const [selectedFilter, setSelectedFilter] = useState("all");
   const [searchTerm, setSearchTerm] = useState("");
-  const [teacherPerPage, setteacherPerPage] = useState(5);
+  const [teacherPerPage, setteacherPerPage] = useState(4);
   const [currentPage, setCurrentPage] = useState(1);
   const [maxReached, setMaxReached] = useState(false);
   const [totalUsers, setTotalUsers] = useState(0);
@@ -68,7 +66,7 @@ const TeachersManagementPage = () => {
             setUsers(data.teachers);
             setFilteredUsers(data.teachers);
             setTotalUsers(data.pagination.total);
-            if (data.teachers.length * currentPage >= data.pagination.total) {
+            if (currentPage >= data.pagination.pages) {
               setMaxReached(true);
             }
           }

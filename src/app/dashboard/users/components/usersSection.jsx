@@ -67,7 +67,7 @@ const UserManagementPage = () => {
             setUsers(data.users);
             setFilteredUsers(data.users);
             setTotalUsers(data.pagination.total);
-            if (data.users.length * currentPage >= data.pagination.total) {
+            if (currentPage >= data.pagination.pages) {
               setMaxReached(true);
             }
           }

@@ -86,7 +86,7 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated, type }) => {
     gender: "",
     phone: "",
     address: "",
-    role: "",
+    role: "TEACHER",
   });
 
   const [showPasswords, setShowPasswords] = useState({
@@ -277,25 +277,28 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated, type }) => {
   const createUser = async (pictureLink) => {
     console.log(pictureLink);
     try {
-      const response = await fetch(`http://localhost:3001/${type.toLowerCase()}`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          admin_id: currentUser.id,
-          name: userData.name,
-          familyName: userData.familyName,
-          email: userData.email,
-          password: userData.password,
-          profilePicture: profilePicture,
-          role: type === "users" ? userData.role : "TEACHER",
-          gender: userData.gender,
-          phone: Number(userData.phone),
-          address: userData.address,
-          profile_picture: pictureLink,
-        }),
-      });
+      const response = await fetch(
+        `http://localhost:3001/${type.toLowerCase()}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            admin_id: currentUser.id,
+            name: userData.name,
+            familyName: userData.familyName,
+            email: userData.email,
+            password: userData.password,
+            profilePicture: profilePicture,
+            role: type === "users" ? userData.role : "TEACHER",
+            gender: userData.gender,
+            phone: Number(userData.phone),
+            address: userData.address,
+            profile_picture: pictureLink || null,
+          }),
+        }
+      );
 
       if (!response.ok) {
         throw new Error("Network response was not ok");
@@ -321,16 +324,14 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated, type }) => {
     console.log("Submitting user data:", userData);
     e.preventDefault();
 
+    console.log("Validating user data...");
     if (!validateUser()) return;
 
     setIsLoading(true);
 
     try {
       const profilePictureUrl = await uploadProfilePicture();
-      if (profilePictureUrl) {
-        console.log("Profile picture uploaded:", profilePictureUrl);
-        await createUser(profilePictureUrl);
-      }
+      await createUser(profilePictureUrl);
     } catch (error) {
       setErrors({ submit: "Erreur lors de la création de l'utilisateur" });
     } finally {
@@ -493,7 +494,8 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated, type }) => {
                       className={`w-5 h-5 ${currentColors.text.success}`}
                     />
                     <p className={`font-medium ${currentColors.text.success}`}>
-                      Utilisateur créé avec succès !
+                      {type === "users" ? "Utilisateur" : "Educateur"} créé avec
+                      succès !
                     </p>
                   </div>
                 </motion.div>

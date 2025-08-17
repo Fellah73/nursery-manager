@@ -17,6 +17,7 @@ import {
   Nut,
   PaintRoller,
   Pill,
+  School,
   Shrimp,
   SoapDispenserDroplet,
   Stethoscope,
@@ -61,6 +62,12 @@ export const sidebarItems = [
     icon: GraduationCap,
     href: "/dashboard/teachers",
   },
+  {
+    id: "classes",
+    label: "Classes",
+    icon: School,
+    href: "/dashboard/classes",
+  }
 ];
 
 export const children = [
