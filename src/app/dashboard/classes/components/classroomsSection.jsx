@@ -25,9 +25,8 @@ import {
 import { CgBoy } from "react-icons/cg";
 import { GiGraduateCap } from "react-icons/gi";
 import { PiLego } from "react-icons/pi";
-import PasswordUpdateModal from "../../users/components/UpdatePasswordModal";
-import UpdateProfileModal from "../../users/components/UpdateProfileModal";
-import CreateClassRoomModal from "./createClassRoomModal";
+import { default as ClassRoomModal } from "./createClassRoomModal";
+import DeleteClassRoomModal from "./deleteClassConfirmationModal";
 
 const ClassRoomManagementPage = () => {
   const { theme } = useTheme();
@@ -46,15 +45,16 @@ const ClassRoomManagementPage = () => {
   const [sortSense, setSortSense] = useState("+");
   const [searchedClassrooms, setSearchedClassrooms] = useState(null);
   const [search, setSearch] = useState(false);
-  const [showModal, setShowModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [selectedUser, setSelectedUser] = useState(null);
+  const [selectedClassRoom, setSelectedClassRoom] = useState(null);
   const [isUpdated, setIsUpdated] = useState(true);
   const { user } = useUser();
   // initial fetch
   useEffect(() => {
     if (!user) return;
+    if (!isUpdated) return;
     const fetchUsers = async () => {
       try {
         const response = await fetch(
@@ -82,9 +82,6 @@ const ClassRoomManagementPage = () => {
             if (currentPage >= data.pagination.pages) {
               setMaxReached(true);
             }
-          }
-          if (isUpdated === true) {
-            setIsUpdated(false);
           }
         }
       } catch (error) {
@@ -705,26 +702,43 @@ const ClassRoomManagementPage = () => {
                             {/* Actions */}
                             <td className="px-6 py-4">
                               <div className="grid grid-cols-1 gap-y-2 justify-center items-center lg:flex lg:flex-row lg:justify-end lg:space-x-4">
-                                {actionButtons.map((button, btnIndex) => (
-                                  <motion.button
-                                    key={btnIndex}
-                                    whileHover={{ scale: 1.1 }}
-                                    whileTap={{ scale: 0.9 }}
-                                    className={`p-2 rounded-lg flex items-center justify-center ${currentColors.button.secondary}`}
-                                    title={button.title}
-                                    onClick={async (e) => {
-                                      e.stopPropagation();
+                                {actionButtons.map(
+                                  (button, btnIndex) =>
+                                    !(
+                                      button.title === "Supprimer" &&
+                                      classRoom._count.assignments != 0
+                                    ) && (
+                                      <motion.button
+                                        key={btnIndex}
+                                        whileHover={{ scale: 1.1 }}
+                                        whileTap={{ scale: 0.9 }}
+                                        className={`p-2 rounded-lg flex items-center justify-center ${currentColors.button.secondary}`}
+                                        title={button.title}
+                                        onClick={async (e) => {
+                                          e.stopPropagation();
+                                          setIsUpdated(false);
+                                          setSelectedClassRoom(classRoom);
+                                          if (button.icon === Edit3) {
+                                            setShowUpdateModal(true);
+                                          } else if (
+                                            button.title === "Supprimer"
+                                          ) {
+                                            console.log(
+                                              "Delete action clicked"
+                                            );
 
-                                      setSelectedUser(user);
-                                      if (button.icon === Edit3) {
-                                        setIsUpdated(false);
-                                        setShowUpdateModal(true);
-                                      }
-                                    }}
-                                  >
-                                    <button.icon className="size-4 lg:size-5" />
-                                  </motion.button>
-                                ))}
+                                            setShowDeleteModal(true);
+                                          } else if (
+                                            button.icon === ChevronRight
+                                          ) {
+                                            window.location.href = `dashboard/classes/${classRoom.id}`;
+                                          }
+                                        }}
+                                      >
+                                        <button.icon className="size-4 lg:size-5" />
+                                      </motion.button>
+                                    )
+                                )}
                               </div>
                             </td>
                           </motion.tr>
@@ -787,25 +801,30 @@ const ClassRoomManagementPage = () => {
           </motion.div>
         </div>
       </motion.div>
-      {showModal && (
-        <PasswordUpdateModal
-          isOpen={showModal}
-          onClose={() => setShowModal(false)}
-          user={selectedUser}
-        />
-      )}
+
       {showUpdateModal && (
-        <UpdateProfileModal
+        <ClassRoomModal
+          type="update"
           isOpen={showUpdateModal}
           onClose={() => setShowUpdateModal(false)}
-          user={selectedUser}
+          classRoom={selectedClassRoom}
           setIsUpdated={setIsUpdated}
         />
       )}
       {showCreateModal && (
-        <CreateClassRoomModal
+        <ClassRoomModal
+          type="create"
           isOpen={showCreateModal}
+          classRoom={null}
           onClose={() => setShowCreateModal(false)}
+          setIsUpdated={setIsUpdated}
+        />
+      )}
+      {showDeleteModal && (
+        <DeleteClassRoomModal
+          isOpen={showDeleteModal}
+          onClose={() => setShowDeleteModal(false)}
+          classroom={selectedClassRoom}
           setIsUpdated={setIsUpdated}
         />
       )}
