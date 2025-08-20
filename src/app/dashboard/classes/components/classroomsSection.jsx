@@ -731,7 +731,7 @@ const ClassRoomManagementPage = () => {
                                           } else if (
                                             button.icon === ChevronRight
                                           ) {
-                                            window.location.href = `dashboard/classes/${classRoom.id}`;
+                                            window.location.href = `dashboard/classes/${classRoom.id}/assignments`;
                                           }
                                         }}
                                       >
