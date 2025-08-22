@@ -1,7 +1,17 @@
 import { useUser } from "@/contexts/UserContext";
-import { ArrowRight, Download, Plus, Search, Users, X } from "lucide-react";
+import {
+  ArrowRightLeft,
+  Download,
+  Plus,
+  Search,
+  Trash,
+  Users,
+  X
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { CgBoy } from "react-icons/cg";
+import { MdWarning } from "react-icons/md";
+import TransfertChildModal from "./TransfertModal";
 
 const ChildrenAssignmentsSection = ({
   classRoomInfo,
@@ -114,22 +124,48 @@ const ChildrenAssignmentsSection = ({
     await handleAddAssignment(child);
   };
 
-  const handleDeleteChild = (child) => {
-    setDeleteChild(child);
-    setShowDeleteModal(true);
+  const handleDeleteAssignment = async (assignment) => {
+    try {
+      const response = await fetch(
+        `http://localhost:3001/assignments/${assignment.id}?admin_id=${currentUser.id}`,
+        {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to delete assignment");
+      }
+
+      const data = await response.json();
+      if (data.success) {
+        setAssignedChildren(
+          assignedChildren.filter((c) => c.id !== assignment.child.id)
+        );
+        setAvailableChildren([...availableChildren, assignment.child]);
+        setIsUpdated(true);
+        setTimeout(() => {
+          setShowDeleteModal(false);
+        }, 200);
+      } else {
+        console.error("Error deleting assignment:", data.message);
+      }
+    } catch (error) {
+      console.error("Error deleting assignment:", error);
+    }
   };
 
   const handleTransferChild = (child) => {
     setTransferChild(child);
     setShowTransferModal(true);
+    setIsUpdated(false);
   };
 
-  const confirmDelete = () => {
-    setAssignedChildren(
-      assignedChildren.filter((child) => child.id !== deleteChild.id)
-    );
-    setShowDeleteModal(false);
-    setDeleteChild(null);
+  const confirmDelete = async () => {
+    await handleDeleteAssignment(deleteChild);
   };
 
   const getAge = (birthDate) => {
@@ -284,14 +320,20 @@ const ChildrenAssignmentsSection = ({
                             <td className="px-6 py-4">
                               <div className="flex items-center justify-end space-x-2">
                                 <button
-                                  onClick={() => handleTransferChild(child)}
+                                  onClick={() =>
+                                    handleTransferChild(child.child)
+                                  }
                                   className={`p-2 rounded-lg ${currentColors.button.secondary} transition-all duration-200 hover:scale-110`}
                                   title="Transférer"
                                 >
-                                  <ArrowRight className="w-4 h-4" />
+                                  <ArrowRightLeft className="w-4 h-4" />
                                 </button>
                                 <button
-                                  onClick={() => handleDeleteChild(child)}
+                                  onClick={() => {
+                                    setShowDeleteModal(true);
+                                    setDeleteChild(child);
+                                    setIsUpdated(false);
+                                  }}
                                   className="p-2 rounded-lg bg-red-100 hover:bg-red-200 text-red-600 dark:bg-red-900 dark:hover:bg-red-800 dark:text-red-300 transition-all duration-200 hover:scale-110"
                                   title="Retirer"
                                 >
@@ -413,99 +455,105 @@ const ChildrenAssignmentsSection = ({
       </div>
       {/* Modal de transfert */}
       {showTransferModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
-          <div
-            className={`${currentColors.card} rounded-2xl p-6 w-full max-w-md shadow-2xl`}
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h3
-                className={`text-lg font-semibold ${currentColors.text.primary}`}
-              >
-                Transférer {transferChild?.name}
-              </h3>
-              <button
-                onClick={() => setShowTransferModal(false)}
-                className={`p-2 rounded-lg ${currentColors.button.secondary}`}
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className={`${currentColors.text.secondary} mb-4`}>
-              Sélectionnez la classe de destination pour {transferChild?.name}{" "}
-              {transferChild?.familyName}.
-            </p>
-            <div className="space-y-3 mb-6">
-              {[
-                "Classe des Oursons",
-                "Classe des Moyens",
-                "Classe des Grands",
-              ].map((className) => (
-                <button
-                  key={className}
-                  className={`w-full p-3 text-left rounded-lg ${currentColors.button.secondary} hover:shadow-md transition-all duration-200`}
-                >
-                  {className}
-                </button>
-              ))}
-            </div>
-            <div className="flex space-x-3">
-              <button
-                onClick={() => setShowTransferModal(false)}
-                className={`flex-1 p-3 rounded-lg ${currentColors.button.secondary}`}
-              >
-                Annuler
-              </button>
-              <button
-                onClick={() => {
-                  // Logique de transfert ici
-                  setShowTransferModal(false);
-                  setTransferChild(null);
-                }}
-                className={`flex-1 p-3 rounded-lg ${currentColors.button.primary}`}
-              >
-                Transférer
-              </button>
-            </div>
-          </div>
-        </div>
+        <TransfertChildModal
+          isOpen={showTransferModal}
+          onClose={() => setShowTransferModal(false)}
+          setIsUpdated={setIsUpdated}
+          assignment={assignedChildren.find(
+            (c) => c.child.id === transferChild.id
+          )}
+          classRoomInfo={classRoomInfo}
+          setAssignedChildren={setAssignedChildren}
+        />
       )}
 
-      {/* Modal de suppression */}
+      {/* Modal de suppression amélioré */}
       {showDeleteModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          {/* Backdrop avec blur */}
           <div
-            className={`${currentColors.card} rounded-2xl p-6 w-full max-w-md shadow-2xl`}
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={() => setShowDeleteModal(false)}
+          />
+
+          {/* Contenu du modal */}
+          <div
+            className={`relative w-full max-w-md mx-4 ${currentColors.card} ${currentColors.border} border rounded-2xl shadow-2xl transform transition-all duration-300 ease-out scale-100`}
           >
-            <div className="flex items-center justify-between mb-4">
-              <h3
-                className={`text-lg font-semibold ${currentColors.text.primary}`}
-              >
-                Retirer {deleteChild?.name}
-              </h3>
+            /* En-tête avec icône d'alerte */
+            <div className="flex items-center gap-3 p-6 pb-4">
+              <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-r from-red-500 to-pink-500 rounded-full flex items-center justify-center">
+                <MdWarning
+                  className={`w-8 h-8 ${
+                    theme === "dark" ? "text-red-200" : "text-red-900"
+                  }`}
+                />
+              </div>
+              <div>
+                <h3
+                  className={`text-lg font-semibold ${currentColors.text.primary}`}
+                >
+                  {" "}
+                  Retier{" "}
+                  {deleteChild.child.full_name.includes("_")
+                    ? deleteChild.child.full_name.split("_").join(" ")
+                    : deleteChild.child.full_name}
+                </h3>
+                <p className={`text-sm ${currentColors.text.secondary} mt-1`}>
+                  Action réversible
+                </p>
+              </div>
+
+              {/* Bouton fermer */}
               <button
                 onClick={() => setShowDeleteModal(false)}
-                className={`p-2 rounded-lg ${currentColors.button.secondary}`}
+                className={`ml-auto p-2 rounded-lg ${currentColors.button.secondary} hover:scale-105 transition-transform`}
               >
-                <X className="w-4 h-4" />
+                <X className="w-6 h-6 text-red-600" />
               </button>
             </div>
-            <p className={`${currentColors.text.secondary} mb-6`}>
-              Êtes-vous sûr de vouloir retirer {deleteChild?.name}{" "}
-              {deleteChild?.familyName} de cette classe ? Cette action peut être
-              annulée en réassignant l'enfant.
-            </p>
-            <div className="flex space-x-3">
+            {/* Corps du message */}
+            <div className="px-6 pb-6 flex items-center justify-center">
+              <div
+                className={`p-4 rounded-lg ${currentColors.bg} ${currentColors.border} border`}
+              >
+                <p className={`${currentColors.text.primary} leading-relaxed`}>
+                  Êtes-vous sûr de vouloir retirer{" "}
+                  <span className="font-semibold text-red-600 dark:text-red-400">
+                    {deleteChild.child.full_name.includes("_")
+                      ? deleteChild.child.full_name.split("_").join(" ")
+                      : deleteChild.child.full_name}
+                    {"  "}
+                  </span>
+                  <br />
+                  de cette classe ?
+                </p>
+                <p className={`${currentColors.text.secondary} text-sm mt-2`}>
+                  Cette action peut être annulée en réassignant l'enfant à la
+                  classe.
+                </p>
+              </div>
+            </div>
+            {/* Actions */}
+            <div className="flex gap-3 p-6 pt-0">
               <button
                 onClick={() => setShowDeleteModal(false)}
-                className={`flex-1 p-3 rounded-lg ${currentColors.button.secondary}`}
+                className={`flex-1 p-3 rounded-xl font-medium ${currentColors.button.secondary} hover:scale-105 transform transition-all duration-200 ${currentColors.hover}`}
               >
-                Annuler
+                <span className="flex items-center justify-center gap-2">
+                  <X className="size-7 mr-3" />
+                  Annuler
+                </span>
               </button>
+
               <button
                 onClick={confirmDelete}
-                className={`flex-1 p-3 rounded-lg ${currentColors.button.danger}`}
+                className={`flex-1 p-3 rounded-xl font-medium ${currentColors.button.warning} hover:scale-105 transform transition-all duration-200 shadow-lg hover:shadow-xl`}
               >
-                Retirer
+                <span className="flex items-center justify-center gap-2">
+                  <Trash className="size-6 mr-3" />
+                  Retirer
+                </span>
               </button>
             </div>
           </div>
