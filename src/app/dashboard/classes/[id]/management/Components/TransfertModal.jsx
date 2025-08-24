@@ -12,6 +12,12 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import {
+  BiSolidCircle,
+  BiSolidCircleHalf,
+  BiSolidCircleQuarter,
+  BiSolidCircleThreeQuarter,
+} from "react-icons/bi";
 import { CgBoy } from "react-icons/cg";
 import { PiLego } from "react-icons/pi";
 
@@ -22,11 +28,36 @@ const ClassRoomSelect = ({
   disabled,
   theme,
   availableClassRooms,
+  currentColors,
+  classRoom,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const selectedClassRoom = availableClassRooms.find(
     (classRoom) => classRoom === value
   );
+  const getRationString = (assignments, capacity) => {
+    const ratio = assignments / capacity;
+    if (ratio == 0) return "EMPTY";
+    if (ratio <= 0.25) return "QUARTER";
+    if (ratio < 0.5 && ratio >= 0.25) return "HALF";
+    if (ratio < 0.75 && ratio >= 0.5) return "THREE_QUARTER";
+    if (ratio >= 0.75 && ratio <= 1) return "FULL";
+  };
+
+  const getCapacityIcon = (capacity) => {
+    if (capacity <= 5) return BiSolidCircleQuarter;
+    if (capacity <= 10 && capacity > 5) return BiSolidCircleHalf;
+    if (capacity <= 15 && capacity > 10) return BiSolidCircleThreeQuarter;
+    return BiSolidCircle;
+  };
+
+  const SelectedRatioIcon = getCapacityIcon(
+    classRoom?._count?.assignments || 0
+  );
+
+  useEffect(() => {
+    console.log("Available Classrooms:", classRoom);
+  }, [classRoom]);
 
   return (
     <div className="relative">
@@ -45,9 +76,30 @@ const ClassRoomSelect = ({
           <div className="flex items-center space-x-3">
             {selectedClassRoom ? (
               <>
-                <div>
+                <div className="flex flex-row items-center gap-x-2">
                   <div className="font-medium text-gray-800 dark:text-gray-200">
                     {selectedClassRoom.name}
+                  </div>
+                  <div className="flex items-center justify-start pl-8 space-x-5">
+                    <div
+                      className={`p-2 rounded-full ${
+                        currentColors.capacity[
+                          getRationString(
+                            selectedClassRoom._count.assignments,
+                            selectedClassRoom.capacity
+                          )
+                        ]
+                      } border`}
+                    >
+                      <SelectedRatioIcon className="size-6" />
+                    </div>
+                    <span
+                      className={`font-medium text-lg tracking-wide hidden lg:block text-black`}
+                    >
+                      {selectedClassRoom.capacity -
+                        selectedClassRoom._count.assignments - 1}
+                    </span>
+                    <CgBoy className="size-6 text-blue-500 dark:text-blue-400" />
                   </div>
                 </div>
               </>
@@ -70,34 +122,54 @@ const ClassRoomSelect = ({
             initial={{ opacity: 0, y: -10, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10, scale: 0.95 }}
-            className="absolute z-50 w-full mt-2 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-600 overflow-hidden max-h-60 overflow-y-auto"
+            className="max-h-[250px] overflow-y-auto   absolute z-50 w-full mt-2 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-600 overflow-hidden"
           >
             {availableClassRooms &&
               availableClassRooms.length > 0 &&
-              availableClassRooms.map((classRoom) => (
-                <motion.div
-                  key={classRoom.id}
-                  whileHover={{
-                    backgroundColor: theme === "dark" ? "#374151" : "#f9fafb",
-                  }}
-                  className="p-4 cursor-pointer border-b border-gray-100 dark:border-gray-700 last:border-b-0 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
-                  onClick={() => {
-                    onChange(classRoom);
-                    setIsOpen(false);
-                  }}
-                >
-                  <div className="flex px-4 items-center space-x-3">
-                    <div className="flex flex-col gap-y-2">
+              availableClassRooms.map((classRoom) => {
+                const CapacityIcon = getCapacityIcon(
+                  classRoom._count.assignments
+                );
+
+                return (
+                  <motion.div
+                    key={classRoom.id}
+                    whileHover={{
+                      backgroundColor: theme === "dark" ? "#374151" : "#f9fafb",
+                    }}
+                    className="p-4 cursor-pointer border-b border-gray-100 dark:border-gray-700 last:border-b-0 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
+                    onClick={() => {
+                      onChange(classRoom);
+                      setIsOpen(false);
+                    }}
+                  >
+                    <div className="flex flex-row px-4 justify-center items-center pl-8 gap-x-4">
                       <div className="font-semibold text-gray-800 dark:text-gray-200">
                         {classRoom.name}
                       </div>
-                      <div className="text-sm text-gray-500 dark:text-gray-400">
-                        {classRoom.capacity} places
+                      <div className="flex items-center justify-start pl-8 space-x-5">
+                        <div
+                          className={`p-2 rounded-full ${
+                            currentColors.capacity[
+                              getRationString(
+                                classRoom._count.assignments,
+                                classRoom.capacity
+                              )
+                            ]
+                          } border`}
+                        >
+                          <CapacityIcon className="size-6" />
+                        </div>
+                        <span
+                          className={`font-semibold text-lg text-blue-500 tracking-wide hidden lg:block `}
+                        >
+                          {classRoom.capacity - classRoom._count.assignments}
+                        </span>
                       </div>
                     </div>
-                  </div>
-                </motion.div>
-              ))}
+                  </motion.div>
+                );
+              })}
           </motion.div>
         )}
       </AnimatePresence>
@@ -112,6 +184,7 @@ const TransfertChildModal = ({
   classRoomInfo,
   assignment,
   setAssignedChildren,
+  currentColors,
 }) => {
   const { theme } = useTheme();
   const { user: currentUser } = useUser();
@@ -441,10 +514,12 @@ const TransfertChildModal = ({
                         <ClassRoomSelect
                           value={classRoom}
                           onChange={(classRoom) => setClassRoom(classRoom)}
+                          classRoom={classRoom}
                           error={errors.classRoom}
                           disabled={isLoading}
                           theme={theme}
                           availableClassRooms={availableClassRooms}
+                          currentColors={currentColors}
                         />
                       }
                     </motion.div>

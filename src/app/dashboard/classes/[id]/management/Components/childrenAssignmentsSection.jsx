@@ -1,23 +1,14 @@
 import { useUser } from "@/contexts/UserContext";
-import {
-  ArrowRightLeft,
-  Download,
-  Plus,
-  Search,
-  Trash,
-  Users,
-  X
-} from "lucide-react";
+import { ArrowRightLeft, Download, Plus, Trash, Users, X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { CgBoy } from "react-icons/cg";
+import { CgBoy, CgGirl } from "react-icons/cg";
 import { MdWarning } from "react-icons/md";
 import TransfertChildModal from "./TransfertModal";
+import { useChildrenListPDF } from "./ChildrenListPDF";
 
 const ChildrenAssignmentsSection = ({
   classRoomInfo,
   currentColors,
-  searchTerm,
-  setSearchTerm,
   theme,
   setIsUpdated,
 }) => {
@@ -28,6 +19,9 @@ const ChildrenAssignmentsSection = ({
   const [transferChild, setTransferChild] = useState(null);
   const [deleteChild, setDeleteChild] = useState(null);
   const [availableChildren, setAvailableChildren] = useState([]);
+  const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+
+  const { generatePDF } = useChildrenListPDF();
 
   const { user: currentUser } = useUser();
   useEffect(() => {
@@ -182,6 +176,31 @@ const ChildrenAssignmentsSection = ({
     return age;
   };
 
+  const handleDownloadPDF = async () => {
+    if (!classRoomInfo || !assignedChildren) {
+      alert("Aucune donnée disponible pour le téléchargement");
+      return;
+    }
+
+    setIsGeneratingPDF(true);
+
+    try {
+      const result = await generatePDF(classRoomInfo, assignedChildren);
+
+      if (result.success) {
+        // Optionnel : Afficher un message de succès
+        console.log(`PDF généré avec succès: ${result.fileName}`);
+      } else {
+        alert("Erreur lors de la génération du PDF: " + result.error);
+      }
+    } catch (error) {
+      console.error("Erreur:", error);
+      alert("Erreur lors de la génération du PDF");
+    } finally {
+      setIsGeneratingPDF(false);
+    }
+  };
+
   return (
     <>
       {/* Layout principal en 2 colonnes */}
@@ -191,8 +210,8 @@ const ChildrenAssignmentsSection = ({
           <div
             className={`${currentColors.card} ${currentColors.border} border rounded-2xl shadow-lg`}
           >
-            <div className="p-6 border-b border-gray-200 dark:border-gray-700">
-              <div className="flex items-center justify-between mb-4">
+            <div className="p-6">
+              <div className="flex items-center justify-between">
                 <h3
                   className={`text-xl font-semibold ${currentColors.text.primary} tracking-wider`}
                 >
@@ -201,23 +220,41 @@ const ChildrenAssignmentsSection = ({
                 </h3>
                 <div className="flex space-x-2">
                   <button
-                    className={`p-2 rounded-lg ${currentColors.button.secondary} transition-all duration-200 hover:scale-105`}
+                    onClick={handleDownloadPDF}
+                    disabled={
+                      isGeneratingPDF ||
+                      !assignedChildren ||
+                      assignedChildren.length === 0
+                    }
+                    className={`p-2 rounded-lg ${
+                      isGeneratingPDF
+                        ? "bg-gray-300 cursor-not-allowed"
+                        : currentColors.button.secondary
+                    } transition-all duration-200 hover:scale-105 disabled:hover:scale-100 relative group`}
+                    title={
+                      assignedChildren?.length === 0
+                        ? "Aucun enfant à exporter"
+                        : isGeneratingPDF
+                        ? "Génération en cours..."
+                        : "Télécharger la liste PDF"
+                    }
                   >
-                    <Download className="w-5 h-5" />
+                    {isGeneratingPDF ? (
+                      <div className="w-5 h-5 border-2 border-gray-400 border-t-blue-600 rounded-full animate-spin"></div>
+                    ) : (
+                      <Download className="w-5 h-5" />
+                    )}
+
+                    {/* Tooltip amélioré */}
+                    <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-1 text-xs text-white bg-gray-800 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap">
+                      {assignedChildren?.length === 0
+                        ? "Aucun enfant à exporter"
+                        : isGeneratingPDF
+                        ? "Génération PDF..."
+                        : "Exporter en PDF"}
+                    </div>
                   </button>
                 </div>
-              </div>
-
-              {/* Barre de recherche */}
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Rechercher un enfant..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className={`w-full pl-10 pr-4 py-3 rounded-xl ${currentColors.input} border focus:ring-2 focus:ring-opacity-50 transition-all duration-200`}
-                />
               </div>
             </div>
 
@@ -226,13 +263,11 @@ const ChildrenAssignmentsSection = ({
                 <div className="text-center py-12">
                   <Users className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                   <p className={`${currentColors.text.secondary} text-lg`}>
-                    {searchTerm
-                      ? "Aucun enfant trouvé"
-                      : "Aucun enfant assigné à cette classe"}
+                    Aucun enfant assigné à cette classe
                   </p>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto overflow-y-auto max-h-[420px]">
                   <table className="w-full">
                     <thead
                       className={`text-base tracking-wider ${
@@ -281,8 +316,22 @@ const ChildrenAssignmentsSection = ({
                                       className="w-12 h-12 rounded-full object-cover ring-2 ring-white shadow-lg"
                                     />
                                   ) : (
-                                    <div className="w-12 h-12 rounded-full bg-gray-300 flex items-center justify-center">
-                                      <CgBoy className="w-8 h-8 text-gray-500" />
+                                    <div
+                                      className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                                        child.child.gender === "H"
+                                          ? "bg-blue-400"
+                                          : "bg-pink-300"
+                                      } ring-2 ring-white shadow-lg`}
+                                    >
+                                      {child.child.gender === "H" ? (
+                                        <CgBoy
+                                          className={`w-6 h-6 text-white`}
+                                        />
+                                      ) : (
+                                        <CgGirl
+                                          className={`w-6 h-6 text-white`}
+                                        />
+                                      )}
                                     </div>
                                   )}
                                   <div
@@ -360,31 +409,15 @@ const ChildrenAssignmentsSection = ({
               <h3
                 className={`text-xl font-semibold ${currentColors.text.primary} tracking-wider mb-4`}
               >
-                Ajouter des enfants
+                {assignedChildren &&
+                assignedChildren.length >= classRoomInfo.capacity
+                  ? "Capacité Maximale Atteinte"
+                  : "Ajouter des enfants"}
               </h3>
-
-              {/* Barre de recherche pour enfants disponibles */}
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Rechercher un enfant disponible..."
-                  value={searchAvailable}
-                  onChange={(e) => setSearchAvailable(e.target.value)}
-                  className={`w-full pl-10 pr-4 py-3 rounded-xl ${currentColors.input} border focus:ring-2 focus:ring-opacity-50 transition-all duration-200`}
-                />
-              </div>
             </div>
 
             <div className="p-6">
-              {classRoomInfo._count.assignments >= classRoomInfo.capacity ? (
-                <div className="text-center py-8">
-                  <Users className="w-12 h-12 text-gray-300 mx-auto mb-3" />
-                  <p className={`${currentColors.text.secondary} text-sm`}>
-                    La classe est pleine. Vous ne pouvez pas ajouter
-                  </p>
-                </div>
-              ) : availableChildren.length === 0 ? (
+              {availableChildren.length === 0 ? (
                 <div className="text-center py-8">
                   <Users className="w-12 h-12 text-gray-300 mx-auto mb-3" />
                   <p className={`${currentColors.text.secondary} text-sm`}>
@@ -392,7 +425,7 @@ const ChildrenAssignmentsSection = ({
                   </p>
                 </div>
               ) : (
-                <div className="space-y-3">
+                <div className="space-y-3 max-h-[400px] overflow-y-auto">
                   {availableChildren.map((child) => (
                     <div
                       key={child.id}
@@ -410,8 +443,18 @@ const ChildrenAssignmentsSection = ({
                             className="w-10 h-10 rounded-full object-cover"
                           />
                         ) : (
-                          <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center">
-                            <Users className="w-6 h-6 text-gray-500" />
+                          <div
+                            className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                              child.gender === "H"
+                                ? "bg-blue-400"
+                                : "bg-pink-300"
+                            } ring-2 ring-white shadow-lg`}
+                          >
+                            {child.gender === "H" ? (
+                              <CgBoy className={`w-6 h-6 text-white`} />
+                            ) : (
+                              <CgGirl className={`w-6 h-6 text-white`} />
+                            )}
                           </div>
                         )}
                         <div
@@ -432,19 +475,22 @@ const ChildrenAssignmentsSection = ({
                           <span>{getAge(child.birth_date)} ans</span>
                         </div>
                       </div>
-                      <button
-                        onClick={() => {
-                          setIsUpdated(false);
-                          handleAddChild(child);
-                        }}
-                        disabled={
-                          (assignedChildren && assignedChildren.length) >=
-                          classRoomInfo.capacity
-                        }
-                        className={`p-2 rounded-lg ${currentColors.button.primary} disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 hover:scale-110 disabled:hover:scale-100`}
-                      >
-                        <Plus className="w-4 h-4" />
-                      </button>
+                      {assignedChildren &&
+                        assignedChildren.length < classRoomInfo.capacity && (
+                          <button
+                            onClick={() => {
+                              setIsUpdated(false);
+                              handleAddChild(child);
+                            }}
+                            disabled={
+                              (assignedChildren && assignedChildren.length) >=
+                              classRoomInfo.capacity
+                            }
+                            className={`p-2 rounded-lg ${currentColors.button.primary} disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 hover:scale-110 disabled:hover:scale-100`}
+                          >
+                            <Plus className="w-4 h-4" />
+                          </button>
+                        )}
                     </div>
                   ))}
                 </div>
@@ -464,6 +510,7 @@ const ChildrenAssignmentsSection = ({
           )}
           classRoomInfo={classRoomInfo}
           setAssignedChildren={setAssignedChildren}
+          currentColors={currentColors}
         />
       )}
 
@@ -480,7 +527,7 @@ const ChildrenAssignmentsSection = ({
           <div
             className={`relative w-full max-w-md mx-4 ${currentColors.card} ${currentColors.border} border rounded-2xl shadow-2xl transform transition-all duration-300 ease-out scale-100`}
           >
-            /* En-tête avec icône d'alerte */
+            {/* En-tête avec icône d'alerte */}
             <div className="flex items-center gap-3 p-6 pb-4">
               <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-r from-red-500 to-pink-500 rounded-full flex items-center justify-center">
                 <MdWarning

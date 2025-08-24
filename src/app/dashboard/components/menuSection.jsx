@@ -5,9 +5,9 @@ import { useEffect, useRef, useState } from "react";
 import MenuCard from "./menu/menuCard";
 import VerticalNavbar from "./menu/menuNavbar";
 import { imagesArray } from "@/data/staticData";
-import { tr } from "date-fns/locale";
 
 const DailyMenu = () => {
+  
   const [activeMenu, setActiveMenu] = useState("Breakfast");
   const [menuData, setMenuData] = useState({});
   const [currentMenu, setCurrentMenu] = useState(null);

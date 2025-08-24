@@ -8,6 +8,7 @@ import {
   Edit3,
   Landmark,
   Plus,
+  PlusCircle,
   SchoolIcon,
   Search,
   Trash,
@@ -27,6 +28,7 @@ import { GiGraduateCap } from "react-icons/gi";
 import { PiLego } from "react-icons/pi";
 import { default as ClassRoomModal } from "./createClassRoomModal";
 import DeleteClassRoomModal from "./deleteClassConfirmationModal";
+import { FaCircle, FaRegCircle } from "react-icons/fa";
 
 const ClassRoomManagementPage = () => {
   const { theme } = useTheme();
@@ -258,11 +260,13 @@ const ClassRoomManagementPage = () => {
     }
   };
 
-  const getCapacityIcon = (capacity) => {
-    if (capacity <= 5) return BiSolidCircleQuarter;
-    if (capacity <= 10 && capacity > 5) return BiSolidCircleHalf;
-    if (capacity <= 15 && capacity > 10) return BiSolidCircleThreeQuarter;
-    return BiSolidCircle;
+  const getRatioIcon = (assignments, capacity) => {
+    const ratio = assignments / capacity;
+    if (ratio == 0) return FaRegCircle;
+    if (ratio <= 0.25) return BiSolidCircleQuarter;
+    if (ratio < 0.5 && ratio >= 0.25) return BiSolidCircleHalf;
+    if (ratio < 0.75 && ratio >= 0.5) return BiSolidCircleThreeQuarter;
+    if (ratio >= 0.75 && ratio <= 1) return FaCircle;
   };
 
   const containerVariants = {
@@ -541,13 +545,13 @@ const ClassRoomManagementPage = () => {
                   <AnimatePresence>
                     {filteredClassrooms &&
                       filteredClassrooms.map((classRoom, index) => {
-                        const assignmentsNumber =
-                          Math.floor(Math.random() * classRoom.capacity) + 1;
-
                         const CategoryIcon = getCategoryIcon(
                           classRoom.category
                         );
-                        const CapacityIcon = getCapacityIcon(assignmentsNumber);
+                        const CapacityIcon = getRatioIcon(
+                          classRoom._count.assignments,
+                          classRoom.capacity
+                        );
 
                         const getRationString = (assignments, capacity) => {
                           const ratio = assignments / capacity;
@@ -668,7 +672,7 @@ const ClassRoomManagementPage = () => {
                                   className={`p-2 rounded-full ${
                                     currentColors.capacity[
                                       getRationString(
-                                        assignmentsNumber,
+                                        classRoom._count.assignments,
                                         classRoom.capacity
                                       )
                                     ]
@@ -679,7 +683,7 @@ const ClassRoomManagementPage = () => {
                                 <span
                                   className={`font-semibold text-lg tracking-wide hidden lg:block ${currentColors.text.primary}`}
                                 >
-                                  {assignmentsNumber}
+                                  {classRoom._count.assignments}
                                 </span>
                               </div>
                             </td>
@@ -731,7 +735,7 @@ const ClassRoomManagementPage = () => {
                                           } else if (
                                             button.icon === ChevronRight
                                           ) {
-                                            window.location.href = `/dashboard/classes/${classRoom.id}/assignments`;
+                                            window.location.href = `/dashboard/classes/${classRoom.id}/management`;
                                           }
                                         }}
                                       >

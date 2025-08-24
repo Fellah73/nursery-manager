@@ -1074,7 +1074,7 @@ const ClassRoomModal = ({ isOpen, onClose, setIsUpdated, type, classRoom }) => {
                       Annuler
                     </motion.button>
 
-                    {availableTeachers.length != 0 && (
+                    
                       <motion.button
                         type="submit"
                         whileHover={{ scale: 1.05 }}
@@ -1107,7 +1107,7 @@ const ClassRoomModal = ({ isOpen, onClose, setIsUpdated, type, classRoom }) => {
                           </>
                         )}
                       </motion.button>
-                    )}
+                    
                   </motion.div>
                 </>
               )}

@@ -1,22 +1,22 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import { classNamePerCategory } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Baby,
   BookMarked,
   Edit3,
+  Frown,
   GraduationCap,
-  Grid3X3,
   Lock,
   Pen,
   Plus,
   Puzzle,
   Search,
-  Square,
+  User,
   X
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { FaPeopleGroup, FaPeopleRobbery } from "react-icons/fa6";
 import { GiGraduateCap } from "react-icons/gi";
 import { PiLego } from "react-icons/pi";
 import CreateUserModal from "../../users/components/CreateUserModal";
@@ -155,8 +155,9 @@ const TeachersManagementPage = () => {
           "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white",
       },
       in_care: {
-        little: "bg-slate-200 text-slate-800 border-slate-500",
-        lot: "bg-blue-100 text-blue-800 border-blue-200",
+        little: "bg-yellow-200 text-yellow-800 border-yellow-500",
+        lot: "bg-green-100 text-green-800 border-green-200",
+        empty: "bg-slate-100 text-slate-800 border-slate-200",
       },
       spec: {
         BEBE: "bg-indigo-100 text-indigo-800 border-indigo-300",
@@ -188,8 +189,9 @@ const TeachersManagementPage = () => {
           "bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white",
       },
       in_care: {
-        little: "bg-slate-500/40 text-slate-300 border-slate-700",
-        lot: "bg-blue-700/40 text-blue-300 border-blue-600",
+        little: "bg-yellow-500/40 text-yellow-300 border-yellow-700",
+        lot: "bg-green-700/40 text-green-300 border-green-600",
+        empty: "bg-gray-700/40 text-gray-300 border-gray-600",
       },
       spec: {
         BEBE: "bg-indigo-900/40 text-indigo-300 border-indigo-700",
@@ -204,24 +206,6 @@ const TeachersManagementPage = () => {
   };
 
   const currentColors = colors[theme];
-
-  const specLabels = {
-    BEBE: classNamePerCategory.BEBE.classes[
-      Math.floor(Math.random() * classNamePerCategory.BEBE.classes.length)
-    ],
-    PETIT:
-      classNamePerCategory.PETIT.classes[
-        Math.floor(Math.random() * classNamePerCategory.PETIT.classes.length)
-      ],
-    MOYEN:
-      classNamePerCategory.MOYEN.classes[
-        Math.floor(Math.random() * classNamePerCategory.MOYEN.classes.length)
-      ],
-    GRAND:
-      classNamePerCategory.GRAND.classes[
-        Math.floor(Math.random() * classNamePerCategory.GRAND.classes.length)
-      ],
-  };
 
   const getClaassCategoryIcon = (spec) => {
     switch (spec) {
@@ -239,11 +223,13 @@ const TeachersManagementPage = () => {
   };
 
   const getInCareIcon = (childInCare) => {
-    switch (childInCare > 0 && childInCare < 5) {
-      case true:
-        return Square;
-      case false:
-        return Grid3X3;
+    if (childInCare === 0) return Frown;
+    if (childInCare > 0 && childInCare < 5) {
+      return User;
+    } else if (childInCare >= 5 && childInCare < 10) {
+      return FaPeopleRobbery;
+    } else {
+      return FaPeopleGroup;
     }
   };
 
@@ -571,8 +557,10 @@ const TeachersManagementPage = () => {
                   <AnimatePresence>
                     {filteredUsers &&
                       filteredUsers.map((user, index) => {
-                        const SpecIcon = getClaassCategoryIcon(user.speciality);
-                        const childInCare = Math.floor(Math.random() * 10 + 1);
+                        const SpecIcon = getClaassCategoryIcon(
+                          user.classroom.category
+                        );
+                        const childInCare = user.classroom._count.assignments;
                         const InCareIcon = getInCareIcon(childInCare);
 
                         const actionButtons = [
@@ -643,8 +631,7 @@ const TeachersManagementPage = () => {
                               <div className="flex items-center space-x-2">
                                 <div
                                   className={`p-2 rounded-lg ${
-                                    currentColors.spec[user.speciality] ??
-                                    "bg-slate-500"
+                                    currentColors.spec[user.classroom.category]
                                   } border`}
                                 >
                                   {SpecIcon ? (
@@ -656,8 +643,7 @@ const TeachersManagementPage = () => {
                                 <span
                                   className={`font-medium hidden lg:block ${currentColors.text.primary}`}
                                 >
-                                  {specLabels[user.speciality] ??
-                                    "Aucune affectation"}
+                                  {user.classroom.name}
                                 </span>
                               </div>
                             </td>
@@ -668,10 +654,10 @@ const TeachersManagementPage = () => {
                                 <InCareIcon
                                   className={`w-5 h-5 ${
                                     childInCare > 0 && childInCare < 5
-                                      ? "text-slate-500"
+                                      ? "text-yellow-500"
                                       : childInCare >= 5
-                                      ? "text-blue-500"
-                                      : "text-red-500"
+                                      ? "text-green-500"
+                                      : "text-slate-500"
                                   }`}
                                 />
                                 <span
@@ -679,7 +665,9 @@ const TeachersManagementPage = () => {
                                     currentColors.in_care[
                                       childInCare > 0 && childInCare < 5
                                         ? "little"
-                                        : "lot"
+                                        : childInCare >= 5
+                                        ? "lot"
+                                        : "empty"
                                     ]
                                   }`}
                                 >

@@ -4,7 +4,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { sidebarItems } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
 import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
@@ -12,6 +12,8 @@ import { useEffect, useState } from "react";
 const Sidebar = () => {
   const [activeTab, setActiveTab] = useState("dashboard");
   const [hoveredItem, setHoveredItem] = useState(null);
+  const [expandedItems, setExpandedItems] = useState(new Set());
+  const [hoveredSubItem, setHoveredSubItem] = useState(null);
   const pathname = usePathname();
   const { theme } = useTheme();
   const { user, accessRoles } = useUser();
@@ -21,8 +23,29 @@ const Sidebar = () => {
       (item) => item.href && pathname === item.href
     );
 
-    if (currentTab) {
-      setActiveTab(currentTab.id);
+    // Vérifier aussi les sous-éléments
+    let foundActiveTab = null;
+    let itemToExpand = null;
+
+    sidebarItems.forEach((item) => {
+      if (item.href && pathname === item.href) {
+        foundActiveTab = item.id;
+      } else if (item.subItems) {
+        const subItem = item.subItems.find(
+          (subItem) => subItem.href && pathname === subItem.href
+        );
+        if (subItem) {
+          foundActiveTab = subItem.id;
+          itemToExpand = item.id;
+        }
+      }
+    });
+
+    if (foundActiveTab) {
+      setActiveTab(foundActiveTab);
+      if (itemToExpand) {
+        setExpandedItems(prev => new Set([...prev, itemToExpand]));
+      }
     } else {
       setActiveTab("dashboard");
     }
@@ -41,6 +64,13 @@ const Sidebar = () => {
         activeBorder: "border-emerald-500",
         shadow: "shadow-emerald-100",
       },
+      subItem: {
+        default: "text-gray-500 hover:text-gray-700",
+        defaultBg: "hover:bg-gray-100/50",
+        active: "text-emerald-600",
+        activeBg: "bg-gradient-to-r from-emerald-100/50 to-teal-100/50",
+        border: "border-gray-200",
+      },
       accent: "bg-gradient-to-r from-emerald-400 to-teal-400",
       sparkle: "text-emerald-400",
     },
@@ -57,6 +87,13 @@ const Sidebar = () => {
         activeBorder: "border-emerald-400",
         shadow: "shadow-emerald-900/20",
       },
+      subItem: {
+        default: "text-gray-400 hover:text-gray-200",
+        defaultBg: "hover:bg-gray-800/30",
+        active: "text-emerald-400",
+        activeBg: "bg-gradient-to-r from-emerald-800/30 to-teal-800/30",
+        border: "border-gray-600",
+      },
       accent: "bg-gradient-to-r from-emerald-500 to-teal-500",
       sparkle: "text-emerald-400",
     },
@@ -66,6 +103,18 @@ const Sidebar = () => {
 
   const handleNavigation = (href) => {
     window.location.href = href;
+  };
+
+  const toggleExpanded = (itemId) => {
+    setExpandedItems(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(itemId)) {
+        newSet.delete(itemId);
+      } else {
+        newSet.add(itemId);
+      }
+      return newSet;
+    });
   };
 
   const { isSidebarOpen } = useSidebar();
@@ -115,6 +164,33 @@ const Sidebar = () => {
     },
   };
 
+  const subItemVariants = {
+    hidden: {
+      opacity: 0,
+      height: 0,
+      y: -10,
+    },
+    visible: {
+      opacity: 1,
+      height: "auto",
+      y: 0,
+      transition: {
+        duration: 0.4,
+        ease: "easeOut",
+        staggerChildren: 0.05,
+      },
+    },
+    exit: {
+      opacity: 0,
+      height: 0,
+      y: -10,
+      transition: {
+        duration: 0.3,
+        ease: "easeIn",
+      },
+    },
+  };
+
   return (
     <AnimatePresence mode="wait">
       {isSidebarOpen && (
@@ -142,6 +218,8 @@ const Sidebar = () => {
                     const Icon = item.icon;
                     const isActive = activeTab === item.id;
                     const isHovered = hoveredItem === item.id;
+                    const isExpanded = expandedItems.has(item.id);
+                    const hasActiveSubItem = item.subItems?.some(subItem => activeTab === subItem.id);
 
                     if (!accessRoles(item.id)) return null;
 
@@ -153,12 +231,10 @@ const Sidebar = () => {
                         animate="visible"
                         exit="exit"
                         transition={{ delay: index * 0.05 }}
-                        onMouseEnter={() => setHoveredItem(item.id)}
-                        onMouseLeave={() => setHoveredItem(null)}
                         className="relative"
                       >
                         {/* Indicateur actif */}
-                        {isActive && (
+                        {(isActive || hasActiveSubItem) && (
                           <motion.div
                             layoutId="activeIndicator"
                             className={`absolute left-0 top-0 bottom-0 w-1 ${currentColors.accent} rounded-r-full`}
@@ -170,16 +246,24 @@ const Sidebar = () => {
                           />
                         )}
 
-                        <motion.a
+                        <motion.div
+                          onMouseEnter={() => setHoveredItem(item.id)}
+                          onMouseLeave={() => setHoveredItem(null)}
                           whileHover={{ x: 4, scale: 1.02 }}
                           whileTap={{ scale: 0.98 }}
-                          onClick={() => handleNavigation(item.href)}
+                          onClick={() => {
+                            if (item.subItems) {
+                              toggleExpanded(item.id);
+                            } else {
+                              handleNavigation(item.href);
+                            }
+                          }}
                           className={`
                     w-full flex items-center justify-between
                     px-4 py-3 ml-2 rounded-2xl 
                     transition-all duration-300 cursor-pointer
                     ${
-                      isActive
+                      (isActive || hasActiveSubItem)
                         ? `${currentColors.item.activeBg} ${currentColors.item.active} border-l-4 ${currentColors.item.activeBorder} ${currentColors.item.shadow} shadow-lg`
                         : `${currentColors.item.default} ${currentColors.item.defaultBg}`
                     }
@@ -189,7 +273,7 @@ const Sidebar = () => {
                           <div className="flex items-center space-x-3 z-10">
                             <motion.div
                               animate={
-                                isActive
+                                (isActive || hasActiveSubItem)
                                   ? {
                                       rotate: [0, 10, -10, 0],
                                       scale: [1, 1.1, 1],
@@ -198,7 +282,7 @@ const Sidebar = () => {
                               }
                               transition={{
                                 duration: 2,
-                                repeat: isActive ? Infinity : 0,
+                                repeat: (isActive || hasActiveSubItem) ? Infinity : 0,
                               }}
                             >
                               {Icon && <Icon className="w-5 h-5" />}
@@ -208,16 +292,21 @@ const Sidebar = () => {
                             </span>
                           </div>
 
-                          {/* Flèche pour l'item actif */}
+                          {/* Flèche pour l'item actif ou avec sous-éléments */}
                           <motion.div
                             initial={{ opacity: 0, x: -10 }}
                             animate={{
-                              opacity: isActive || isHovered ? 1 : 0,
-                              x: isActive || isHovered ? 0 : -10,
+                              opacity: (isActive || isHovered || item.subItems) ? 1 : 0,
+                              x: (isActive || isHovered || item.subItems) ? 0 : -10,
+                              rotate: item.subItems && isExpanded ? 90 : 0,
                             }}
                             transition={{ duration: 0.2 }}
                           >
-                            <ChevronRight className="w-4 h-4" />
+                            {item.subItems ? (
+                              <ChevronDown className="w-4 h-4" />
+                            ) : (
+                              <ChevronRight className="w-4 h-4" />
+                            )}
                           </motion.div>
 
                           {/* Effet de brillance au hover */}
@@ -229,7 +318,7 @@ const Sidebar = () => {
                           />
 
                           {/* Particules pour l'item actif */}
-                          {isActive && (
+                          {(isActive || hasActiveSubItem) && (
                             <>
                               <motion.div
                                 className="absolute top-2 right-4 w-1 h-1 bg-emerald-400 rounded-full"
@@ -257,7 +346,114 @@ const Sidebar = () => {
                               />
                             </>
                           )}
-                        </motion.a>
+                        </motion.div>
+
+                        {/* Sous-éléments */}
+                        <AnimatePresence>
+                          {item.subItems && isExpanded && (
+                            <motion.div
+                              variants={subItemVariants}
+                              initial="hidden"
+                              animate="visible"
+                              exit="exit"
+                              className="ml-6 mt-2 space-y-1 overflow-hidden"
+                            >
+                              {item.subItems.map((subItem, subIndex) => {
+                                const SubIcon = subItem.icon;
+                                const isSubActive = activeTab === subItem.id;
+                                const isSubHovered = hoveredSubItem === subItem.id;
+
+                                return (
+                                  <motion.div
+                                    key={subItem.id}
+                                    variants={itemVariants}
+                                    transition={{ delay: subIndex * 0.05 }}
+                                    onMouseEnter={() => setHoveredSubItem(subItem.id)}
+                                    onMouseLeave={() => setHoveredSubItem(null)}
+                                    className="relative"
+                                  >
+                                    {/* Ligne de connexion */}
+                                    <div className={`absolute left-4 top-0 bottom-0 w-px ${currentColors.subItem.border}`} />
+                                    <div className={`absolute left-4 top-1/2 w-3 h-px ${currentColors.subItem.border}`} />
+
+                                    <motion.div
+                                      whileHover={{ x: 2, scale: 1.01 }}
+                                      whileTap={{ scale: 0.97 }}
+                                      onClick={() => handleNavigation(subItem.href)}
+                                      className={`
+                                        flex items-center space-x-3 pl-8 pr-4 py-2
+                                        rounded-xl cursor-pointer transition-all duration-200
+                                        relative overflow-hidden
+                                        ${
+                                          isSubActive
+                                            ? `${currentColors.subItem.activeBg} ${currentColors.subItem.active}`
+                                            : `${currentColors.subItem.default} ${currentColors.subItem.defaultBg}`
+                                        }
+                                      `}
+                                    >
+                                      {/* Indicateur mini pour sous-élément actif */}
+                                      {isSubActive && (
+                                        <motion.div
+                                          layoutId="activeSubIndicator"
+                                          className={`absolute left-2 top-1/2 w-2 h-2 ${currentColors.accent} rounded-full`}
+                                          style={{ transform: 'translateY(-50%)' }}
+                                          initial={{ scale: 0 }}
+                                          animate={{ scale: 1 }}
+                                          transition={{
+                                            type: "spring",
+                                            stiffness: 400,
+                                            damping: 20,
+                                          }}
+                                        />
+                                      )}
+
+                                      <motion.div
+                                        animate={
+                                          isSubActive
+                                            ? {
+                                                rotate: [0, 5, -5, 0],
+                                                scale: [1, 1.05, 1],
+                                              }
+                                            : {}
+                                        }
+                                        transition={{
+                                          duration: 1.5,
+                                          repeat: isSubActive ? Infinity : 0,
+                                        }}
+                                      >
+                                        {SubIcon && <SubIcon className="w-4 h-4" />}
+                                      </motion.div>
+                                      <span className="text-sm font-medium">
+                                        {subItem.label}
+                                      </span>
+
+                                      {/* Flèche pour sous-élément au hover */}
+                                      <motion.div
+                                        className="ml-auto"
+                                        initial={{ opacity: 0, scale: 0.8 }}
+                                        animate={{
+                                          opacity: (isSubActive || isSubHovered) ? 1 : 0,
+                                          scale: (isSubActive || isSubHovered) ? 1 : 0.8,
+                                        }}
+                                        transition={{ duration: 0.2 }}
+                                      >
+                                        <ChevronRight className="w-3 h-3" />
+                                      </motion.div>
+
+                                      {/* Effet de brillance pour sous-élément */}
+                                      <motion.div
+                                        className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -skew-x-12"
+                                        initial={{ x: "-100%" }}
+                                        animate={{ x: isSubHovered ? "200%" : "-100%" }}
+                                        transition={{ duration: 0.5 }}
+                                      />
+                                    </motion.div>
+                                  </motion.div>
+                                );
+                              })}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
                       </motion.div>
                     );
                   })}

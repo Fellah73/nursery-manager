@@ -3,6 +3,7 @@ import {
   Baby,
   Bean,
   Bug,
+  CalendarCheck,
   Cat,
   CircleUserRound,
   Dog,
@@ -21,13 +22,14 @@ import {
   Shrimp,
   SoapDispenserDroplet,
   Stethoscope,
+  Timer,
   Tornado,
   Users,
   UtensilsCrossed,
   Wheat,
   Zap,
 } from "lucide-react";
-
+import { BsCalendar3WeekFill } from "react-icons/bs";
 import { GiPollenDust } from "react-icons/gi";
 import { TbBrandPeanut } from "react-icons/tb";
 
@@ -67,7 +69,27 @@ export const sidebarItems = [
     label: "Classes",
     icon: School,
     href: "/dashboard/classes",
-  }
+  },
+  {
+    id: "planning",
+    label: "Planning",
+    icon: CalendarCheck,
+    href: "/dashboard/planning",
+    subItems: [
+      {
+        id: "daily",
+        label: "Hebdomadaire",
+        href: "/dashboard/planning",
+        icon: BsCalendar3WeekFill,
+      },
+      {
+        id: "programming",
+        label: "Programmation",
+        href: "/dashboard/planning/programming",
+        icon: Timer,
+      },
+    ],
+  },
 ];
 
 export const children = [
@@ -377,5 +399,80 @@ export const classNamePerCategory = {
   },
   GRAND: {
     classes: ["Les Aventuriers", "Les Étoiles", "Les Grands Sages"],
+  },
+};
+
+export const assignmentsColors = {
+  light: {
+    bg: "bg-gradient-to-br from-pink-100 via-pink-50 to-white",
+    card: "bg-white/80 backdrop-blur-xl",
+    border: "border-pink-200",
+    text: {
+      primary: "text-gray-800",
+      secondary: "text-gray-600",
+      accent: "text-emerald-700",
+    },
+    button: {
+      primary:
+        "bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white",
+      secondary:
+        "bg-pink-100 hover:bg-pink-200 text-gray-700 border border-pink-200",
+      danger:
+        "bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white",
+      warning:
+        "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white",
+    },
+    category: {
+      BEBE: "bg-indigo-100 text-indigo-800 border-indigo-300",
+      PETIT: "bg-amber-100 text-amber-800 border-amber-300",
+      MOYEN: "bg-emerald-100 text-emerald-800 border-emerald-300",
+      GRAND: "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-300",
+    },
+    capacity: {
+      EMPTY: " text-gray-800 border-gray-300",
+      QUARTER: " text-blue-800 border-blue-300",
+      HALF: " text-yellow-800 border-yellow-300",
+      THREE_QUARTER: " text-green-800 border-green-300",
+      FULL: " text-red-800 border-red-300",
+    },
+    hover: "hover:shadow-xl hover:shadow-emerald-100/50",
+    input:
+      "bg-white/70 border-pink-200 focus:border-emerald-500 focus:ring-emerald-500",
+  },
+  dark: {
+    bg: "bg-gradient-to-br from-gray-900 via-slate-900 to-gray-800",
+    card: "bg-gray-900/50 backdrop-blur-xl",
+    border: "border-gray-700",
+    text: {
+      primary: "text-gray-100",
+      secondary: "text-gray-300",
+      accent: "text-emerald-400",
+    },
+    button: {
+      primary:
+        "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white",
+      secondary:
+        "bg-gray-700 hover:bg-gray-600 text-gray-200 border border-gray-600",
+      danger:
+        "bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white",
+      warning:
+        "bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white",
+    },
+    category: {
+      BEBE: "bg-indigo-900/40 text-indigo-300 border-indigo-700",
+      PETIT: "bg-amber-900/40 text-amber-300 border-amber-700",
+      MOYEN: "bg-emerald-900/40 text-emerald-300 border-emerald-700",
+      GRAND: "bg-fuchsia-900/40 text-fuchsia-300 border-fuchsia-700",
+    },
+    capacity: {
+      EMPTY: " text-gray-400 border-gray-600",
+      QUARTER: " text-blue-300 border-blue-700",
+      HALF: " text-yellow-300 border-yellow-700",
+      THREE_QUARTER: " text-green-300 border-green-700",
+      FULL: " text-red-300 border-red-700",
+    },
+    hover: "hover:shadow-2xl hover:shadow-emerald-500/20",
+    input:
+      "bg-gray-700/50 border-gray-600 focus:border-emerald-500 focus:ring-emerald-500 text-gray-100",
   },
 };
