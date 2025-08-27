@@ -23,6 +23,8 @@ import { CgBoy } from "react-icons/cg";
 import { FaCircle, FaRegCircle } from "react-icons/fa";
 import { GiGraduateCap } from "react-icons/gi";
 import { PiLego } from "react-icons/pi";
+import ScheduleViewer from "./components/ViewSchedule";
+import ScheduleModal from "./components/ViewSchedule";
 
 const ScheduleManagementPage = () => {
   const { theme } = useTheme();
@@ -38,6 +40,7 @@ const ScheduleManagementPage = () => {
   const [sortSense, setSortSense] = useState("-");
   const [selectedSchedule, setSelectedSchedule] = useState(null);
   const [isUpdated, setIsUpdated] = useState(true);
+  const [showViewModal, setShowViewModal] = useState(false);
   const { user } = useUser();
   // initial fetch
   useEffect(() => {
@@ -640,7 +643,7 @@ const ScheduleManagementPage = () => {
                                   }  transition-all duration-500`}
                                   style={{
                                     width: `${
-                                      (schedule._count.schedules / 10) * 100
+                                      (schedule._count.schedules / 20) * 100
                                     }%`,
                                   }}
                                 />
@@ -670,6 +673,7 @@ const ScheduleManagementPage = () => {
                                             console.log("Edit action clicked");
                                           } else if (button.icon === Eye) {
                                             console.log("View action clicked");
+                                            setShowViewModal(true);
                                           }
                                         }}
                                       >
@@ -739,6 +743,14 @@ const ScheduleManagementPage = () => {
           </motion.div>
         </div>
       </motion.div>
+      {showViewModal && selectedSchedule && (
+        <ScheduleModal
+          currentColors={currentColors}
+          isOpen={showViewModal}
+          onClose={() => setShowViewModal(false)}
+          classroom={selectedSchedule.classroom}
+        />
+      )}
     </>
   );
 };
