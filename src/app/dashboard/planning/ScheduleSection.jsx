@@ -7,6 +7,7 @@ import {
   Calendar,
   CalendarArrowUp,
   CalendarCog,
+  Download,
   Edit3,
   Eye,
   GraduationCap,
@@ -23,11 +24,14 @@ import { CgBoy } from "react-icons/cg";
 import { FaCircle, FaRegCircle } from "react-icons/fa";
 import { GiGraduateCap } from "react-icons/gi";
 import { PiLego } from "react-icons/pi";
-import ScheduleViewer from "./components/ViewSchedule";
+import { useSchedulePDF } from "./components/SchedulePDF";
 import ScheduleModal from "./components/ViewSchedule";
+import UpdateScheduleModal from "./components/UpdateScheduleModal";
+import CreateScheduleModal from "./components/CreateSchedulePeriodModal";
 
 const ScheduleManagementPage = () => {
   const { theme } = useTheme();
+  const { generatePDF } = useSchedulePDF();
   const [schedulePerPage, setSchedulePerPage] = useState(5);
   const [currentPage, setCurrentPage] = useState(1);
   const [maxReached, setMaxReached] = useState(false);
@@ -41,11 +45,14 @@ const ScheduleManagementPage = () => {
   const [selectedSchedule, setSelectedSchedule] = useState(null);
   const [isUpdated, setIsUpdated] = useState(true);
   const [showViewModal, setShowViewModal] = useState(false);
+  const [showUpdateModal, setShowUpdateModal] = useState(false);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [selectedScheduleDetails, setSelectedScheduleDetails] = useState(null);
   const { user } = useUser();
   // initial fetch
   useEffect(() => {
     if (!user) return;
-    if (!isUpdated) return;
+    if (!isUpdated && schedules) return;
     const fetchSchedules = async () => {
       try {
         const response = await fetch(
@@ -111,6 +118,34 @@ const ScheduleManagementPage = () => {
     });
     setFilteredSchedules(sortedSchedules);
   }, [sortSense]);
+
+  // fetch selected schedule details
+  const fetchSelectedSchedule = async () => {
+    try {
+      const response = await fetch(
+        `http://localhost:3001/schedules/classroom/${selectedSchedule.classroom.id}/week?admin_id=${user.id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch schedule");
+      }
+
+      const data = await response.json();
+      if (!data.success) {
+        console.error("Failed to fetch schedule", data.message);
+      } else {
+        setSelectedScheduleDetails(data.weeklySchedule);
+      }
+    } catch (error) {
+      console.error("Error fetching schedule:", error);
+    }
+  };
 
   const colors = {
     light: {
@@ -233,6 +268,20 @@ const ScheduleManagementPage = () => {
     },
   };
 
+  // PDF export function
+  const handleExportPDF = async () => {
+    if (!selectedScheduleDetails) {
+      console.error("No schedule details available for PDF generation.");
+      return;
+    }
+    const result = await generatePDF(selectedScheduleDetails);
+    if (result.success) {
+      console.log(`PDF généré: ${result.fileName}`);
+    } else {
+      console.error("Erreur:", result.error);
+    }
+  };
+
   return (
     <>
       <motion.div
@@ -265,6 +314,7 @@ const ScheduleManagementPage = () => {
                 onClick={(e) => {
                   e.stopPropagation();
                   setIsUpdated(false);
+                  setShowCreateModal(true);
                 }}
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -340,8 +390,38 @@ const ScheduleManagementPage = () => {
           {/* Filters */}
           <motion.div
             variants={itemVariants}
-            className={`${currentColors.card} ${currentColors.border} border rounded-2xl p-6 shadow-lg mb-8`}
+            className={`${currentColors.card} ${currentColors.border} px-16 flex flex-row items-center justify-between border rounded-2xl p-6 shadow-lg mb-8`}
           >
+            {/* Progression */}
+            <div className="text-center">
+              <p
+                className={`text-lg tracking-widest ${currentColors.text.secondary} mb-2`}
+              >
+                Progression
+              </p>
+              <div
+                className={`w-full ${currentColors.category["MOYEN"]} rounded-full h-3`}
+              >
+                <div
+                  className={`${
+                    colors[theme === "light" ? "dark" : "light"].category[
+                      "MOYEN"
+                    ]
+                  } h-3 rounded-full transition-all duration-300`}
+                  style={{
+                    width: `${
+                      (totalSchedules / (globalClasses + totalSchedules)) * 100
+                    }%`,
+                  }}
+                />
+              </div>
+              <p
+                className={`text-base lg:text-lg tracking-wider ${currentColors.text.secondary} font-semibold mt-2`}
+              >
+                {totalSchedules}/{globalClasses + totalSchedules} emplois du
+                temps assignés
+              </p>
+            </div>
             <div className="flex flex-col lg:flex-row items-center lg:justify-between space-y-4 lg:space-y-0 lg:space-x-4">
               {/* Filters */}
               <div className="flex flex-wrap gap-x-4 items-center justify-center">
@@ -459,6 +539,7 @@ const ScheduleManagementPage = () => {
                         const actionButtons = [
                           { icon: Eye, title: "Voir" },
                           { icon: Edit3, title: "Modifier" },
+                          { icon: Download, title: "Exporter" },
                         ];
 
                         return (
@@ -656,8 +737,8 @@ const ScheduleManagementPage = () => {
                                 {actionButtons.map(
                                   (button, btnIndex) =>
                                     !(
-                                      button.title === "Supprimer" &&
-                                      schedule._count.assignments != 0
+                                      button.title === "Exporter" &&
+                                      schedule._count.schedules === 0
                                     ) && (
                                       <motion.button
                                         key={btnIndex}
@@ -670,10 +751,12 @@ const ScheduleManagementPage = () => {
                                           setIsUpdated(false);
                                           setSelectedSchedule(schedule);
                                           if (button.icon === Edit3) {
-                                            console.log("Edit action clicked");
+                                            setShowUpdateModal(true);
                                           } else if (button.icon === Eye) {
-                                            console.log("View action clicked");
                                             setShowViewModal(true);
+                                          } else if (button.icon === Download) {
+                                            await fetchSelectedSchedule();
+                                            await handleExportPDF();
                                           }
                                         }}
                                       >
@@ -749,6 +832,25 @@ const ScheduleManagementPage = () => {
           isOpen={showViewModal}
           onClose={() => setShowViewModal(false)}
           classroom={selectedSchedule.classroom}
+        />
+      )}
+      {showUpdateModal && selectedSchedule && (
+        <UpdateScheduleModal
+          currentColors={currentColors}
+          isOpen={showUpdateModal}
+          onClose={() => setShowUpdateModal(false)}
+          classroom={selectedSchedule.classroom}
+          schedule={selectedSchedule}
+          setIsUpdated={setIsUpdated}
+          type="update"
+        />
+      )}
+      {showCreateModal && (
+        <CreateScheduleModal
+          currentColors={currentColors}
+          isOpen={showCreateModal}
+          onClose={() => setShowCreateModal(false)}
+          setIsUpdated={setIsUpdated}
         />
       )}
     </>

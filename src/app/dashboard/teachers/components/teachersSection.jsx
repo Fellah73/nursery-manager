@@ -13,7 +13,7 @@ import {
   Puzzle,
   Search,
   User,
-  X
+  X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FaPeopleGroup, FaPeopleRobbery } from "react-icons/fa6";
@@ -207,7 +207,7 @@ const TeachersManagementPage = () => {
 
   const currentColors = colors[theme];
 
-  const getClaassCategoryIcon = (spec) => {
+  const getClassCategoryIcon = (spec) => {
     switch (spec) {
       case "BEBE":
         return Baby;
@@ -218,7 +218,7 @@ const TeachersManagementPage = () => {
       case "GRAND":
         return Pen;
       default:
-        return null;
+        return Pen;
     }
   };
 
@@ -557,11 +557,11 @@ const TeachersManagementPage = () => {
                   <AnimatePresence>
                     {filteredUsers &&
                       filteredUsers.map((user, index) => {
-                        const SpecIcon = getClaassCategoryIcon(
-                          user.classroom.category
+                        const SpecIcon = getClassCategoryIcon(
+                          user.classroom?.category
                         );
-                        const childInCare = user.classroom._count.assignments;
-                        const InCareIcon = getInCareIcon(childInCare);
+                        const childInCare = user.classroom?._count?.assignments;
+                        const InCareIcon = getInCareIcon(childInCare || 0);
 
                         const actionButtons = [
                           { icon: Edit3, title: "Modifier" },
@@ -631,7 +631,7 @@ const TeachersManagementPage = () => {
                               <div className="flex items-center space-x-2">
                                 <div
                                   className={`p-2 rounded-lg ${
-                                    currentColors.spec[user.classroom.category]
+                                    currentColors.spec[user.classroom?.category || "PETIT"]
                                   } border`}
                                 >
                                   {SpecIcon ? (
@@ -643,7 +643,7 @@ const TeachersManagementPage = () => {
                                 <span
                                   className={`font-medium hidden lg:block ${currentColors.text.primary}`}
                                 >
-                                  {user.classroom.name}
+                                  {user.classroom?.name || "Aucune classe"}
                                 </span>
                               </div>
                             </td>
@@ -671,7 +671,7 @@ const TeachersManagementPage = () => {
                                     ]
                                   }`}
                                 >
-                                  {childInCare} Enfants
+                                  {childInCare || 0} Enfants
                                 </span>
                               </div>
                             </td>

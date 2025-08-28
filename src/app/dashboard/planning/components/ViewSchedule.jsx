@@ -85,7 +85,7 @@ const ScheduleModal = ({ isOpen, onClose, currentColors, classroom }) => {
 
     // Map time ranges to slot numbers
     const timeSlots = {
-      "09:00-10:00": 1,
+      "08:30-10:00": 1,
       "10:15-11:45": 2,
       "14:00-15:30": 4,
       "15:45-17:15": 5,
