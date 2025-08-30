@@ -56,7 +56,7 @@ const ScheduleManagementPage = () => {
     const fetchSchedules = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/schedules/period?admin_id=${user.id}&perPage=${schedulePerPage}&page=${currentPage}`,
+          `http://localhost:3001/schedules/period?admin_id=${user.id}&perPage=${schedulePerPage}&page=${currentPage}&type=active`,
           {
             method: "GET",
             headers: {

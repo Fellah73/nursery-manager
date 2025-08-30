@@ -90,9 +90,9 @@ export const sidebarItems = [
         icon: BsCalendar3WeekFill,
       },
       {
-        id: "programming",
+        id: "programme",
         label: "Programmation",
-        href: "/dashboard/planning/programming",
+        href: "/dashboard/planning/programme",
         icon: Timer,
       },
     ],
