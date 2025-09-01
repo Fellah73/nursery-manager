@@ -22,7 +22,13 @@ import { GiGraduateCap } from "react-icons/gi";
 import { MdOutlineForest, MdStadium } from "react-icons/md";
 import { PiLego } from "react-icons/pi";
 
-const ScheduleModal = ({ isOpen, onClose, currentColors, classroom }) => {
+const ScheduleModal = ({
+  isOpen,
+  onClose,
+  currentColors,
+  classroom,
+  schedule,
+}) => {
   const { user } = useUser();
   const [slots, setSlots] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -40,7 +46,7 @@ const ScheduleModal = ({ isOpen, onClose, currentColors, classroom }) => {
       setLoading(true);
       try {
         const response = await fetch(
-          `http://localhost:3001/schedules/classroom/${classroom.id}/week?admin_id=${user.id}`,
+          `http://localhost:3001/schedules/period/${schedule.id}?admin_id=${user.id}`,
           {
             method: "GET",
             headers: {
@@ -254,6 +260,7 @@ const ScheduleModal = ({ isOpen, onClose, currentColors, classroom }) => {
                 <p
                   className={`text-xl ${currentColors.text.primary} opacity-90`}
                 >
+                  <span className={`${currentColors.text.primary} text-xl mr-2 tracking-wider font-bold`}>{scheduleInfo.name}</span>
                   {scheduleInfo.startDate || scheduleInfo.endDate ? (
                     <>
                       {generateNicerDate(scheduleInfo.startDate)} -{" "}

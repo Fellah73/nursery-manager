@@ -16,7 +16,7 @@ import {
   TreePine,
   Utensils,
   Volleyball,
-  X
+  X,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { MdOutlineForest, MdStadium } from "react-icons/md";
@@ -49,7 +49,7 @@ const UpdateScheduleModal = ({
       setLoading(true);
       try {
         const response = await fetch(
-          `http://localhost:3001/schedules/classroom/${classroom.id}/week?admin_id=${user.id}`,
+          `http://localhost:3001/schedules/period/${schedule.id}?admin_id=${user.id}`,
           {
             method: "GET",
             headers: {
@@ -139,6 +139,12 @@ const UpdateScheduleModal = ({
     if (!selectedSlot) return;
     console.log("Selected slot:", selectedSlot);
   }, [selectedSlot]);
+
+  const generateNicerDate = (dateString) => {
+    if (!dateString) return "Prochaine Année";
+    const options = { year: "numeric", month: "long", day: "numeric" };
+    return new Date(dateString).toLocaleDateString(undefined, options);
+  };
 
   const categoriesColors = {
     dark: {
@@ -378,13 +384,13 @@ const UpdateScheduleModal = ({
             >
               <div className="flex items-center gap-4">
                 <motion.div
-                  className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-2xl flex items-center justify-center shadow-lg"
+                  className="size-12 bg-gradient-to-br from-emerald-500 to-teal-500 rounded-2xl flex items-center justify-center shadow-lg"
                   whileHover={{ scale: 1.05 }}
                   whileTap={{ scale: 0.95 }}
                 >
                   <Pen className="w-6 h-6 text-white" />
                 </motion.div>
-                <div>
+                <div className="flex flex-col space-y-1">
                   <h2
                     className={`text-2xl font-bold ${currentColors.text.primary} mb-1`}
                   >
@@ -393,7 +399,19 @@ const UpdateScheduleModal = ({
                       : "Modifier l'emploi du temps"}
                   </h2>
                   <p className={`text-lg ${currentColors.text.secondary}`}>
-                    {classroom.name} - {classroom.category}
+                    <span
+                      className={`${currentColors.text.primary} text-xl mr-2 tracking-wider font-bold`}
+                    >
+                      {schedule.name}
+                    </span>
+                    {schedule.startDate || schedule.endDate ? (
+                      <>
+                        {generateNicerDate(schedule.startDate)} -{" "}
+                        {generateNicerDate(schedule.endDate)}
+                      </>
+                    ) : (
+                      "Dates non spécifiées"
+                    )}
                   </p>
                 </div>
               </div>

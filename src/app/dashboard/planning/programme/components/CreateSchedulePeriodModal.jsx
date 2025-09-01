@@ -5,17 +5,20 @@ import {
   AlertCircle,
   Baby,
   Calendar,
+  CalendarCheck2,
+  CalendarSync,
   CheckCircle,
   ChevronDown,
   Frown,
   GraduationCap,
   School,
-  Sparkles,
+  Timer,
   User,
-  X,
+  X
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { CgBoy } from "react-icons/cg";
+import { FaHourglassEnd, FaHourglassStart } from "react-icons/fa";
 import { FaPeopleGroup, FaPeopleRobbery } from "react-icons/fa6";
 import { PiLego } from "react-icons/pi";
 import { z } from "zod";
@@ -38,33 +41,6 @@ const convertDateFormat = (dateString) => {
 
   return dateString; // Return original if format is not recognized
 };
-
-const createScheduleSchema = z.object({
-  endDate: z
-    .string()
-    .min(1, "La date de fin est requise")
-    .refine(
-      (value) => {
-        const date = new Date(value);
-        return !isNaN(date.getTime());
-      },
-      {
-        message: "La date de fin doit être une date valide",
-      }
-    )
-    .refine(
-      (value) => {
-        const date = new Date(value);
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        return date >= today;
-      },
-      {
-        message: "La date de fin ne peut pas être dans le passé",
-      }
-    ),
-  classroomId: z.number().min(1, "Une classe doit être sélectionnée"),
-});
 
 const createProgrammedScheduleSchema = z.object({
   startDate: z
@@ -110,7 +86,7 @@ const createProgrammedScheduleSchema = z.object({
     ),
   name: z
     .string()
-    .min(1, "Le nom du programme est requis")
+    .min(5, "minimum 5 caractères")
     .max(100, "Le nom du programme ne peut pas dépasser 100 caractères"),
 
   classroomId: z.number().min(1, "Une classe doit être sélectionnée"),
@@ -435,7 +411,6 @@ const CreateScheduleModal = ({
   onClose,
   setIsUpdated,
   currentColors,
-  type,
 }) => {
   const { theme } = useTheme();
   const { user: currentUser } = useUser();
@@ -457,7 +432,7 @@ const CreateScheduleModal = ({
     const getAvailableClassRooms = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/schedules/classroom/unscheduled?admin_id=${currentUser.id}`,
+          `http://localhost:3001/classes?admin_id=${currentUser.id}`,
           {
             method: "GET",
             headers: {
@@ -495,7 +470,7 @@ const CreateScheduleModal = ({
 
   const validateSchedule = () => {
     try {
-      createScheduleSchema.parse(scheduleData);
+      createProgrammedScheduleSchema.parse(scheduleData);
       setErrors({});
       return true;
     } catch (error) {
@@ -521,14 +496,16 @@ const CreateScheduleModal = ({
   const handleSchedule = async () => {
     try {
       const response = await fetch(
-        `http://localhost:3001/schedules/classroom/${scheduleData.classroomId}/period?type=current`,
+        `http://localhost:3001/schedules/classroom/${scheduleData.classroomId}/period?type=programmed`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
+            name: scheduleData.name,
             adminId: currentUser.id,
+            startDate: convertDateFormat(scheduleData.startDate),
             endDate: convertDateFormat(scheduleData.endDate),
           }),
         }
@@ -637,11 +614,11 @@ const CreateScheduleModal = ({
                       transition={{ duration: 0.6 }}
                       className={`p-4 rounded-2xl ${
                         theme === "dark"
-                          ? "bg-emerald-500 text-white"
-                          : "bg-emerald-700 text-gray-800"
+                          ? "bg-yellow-500 text-white"
+                          : "bg-yellow-600 text-gray-800"
                       } shadow-lg`}
                     >
-                      <Calendar className="w-8 h-8 text-white" />
+                      <Timer className="w-8 h-8 text-white" />
                     </motion.div>
                     <div>
                       <h2
@@ -649,8 +626,7 @@ const CreateScheduleModal = ({
                           theme === "dark" ? "text-white" : "text-gray-900"
                         } flex items-center gap-2`}
                       >
-                        <Sparkles className="w-6 h-6 text-yellow-500" />
-                        Créer un nouvel emploi du temps
+                        Programmé un nouvel emploi du temps
                       </h2>
                       <p
                         className={`text-lg ${
@@ -713,53 +689,51 @@ const CreateScheduleModal = ({
                 {!success && (
                   <>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-4">
-                      {/* Date de Fin */}
-                      <motion.div
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.1 }}
-                      >
+                      {/* Nom du Programme */}
+                      <div>
                         <label
                           className={`block text-base font-bold tracking-wide mb-3 ${
                             theme === "dark" ? "text-gray-200" : "text-gray-700"
                           } flex items-center gap-2`}
                         >
-                          <Calendar className="size-6" />
-                          Date de Fin
+                          <CalendarSync className="size-6" />
+                          Nom du Programme
                         </label>
                         <div className="relative">
-                          <Calendar className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                          <CalendarCheck2 className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                           <motion.input
                             whileFocus={{ scale: 1.02 }}
-                            type="date"
-                            value={scheduleData.endDate}
+                            type="text"
+                            value={scheduleData.name}
                             onChange={(e) =>
                               setScheduleData((prev) => ({
                                 ...prev,
-                                endDate: e.target.value,
+                                name: e.target.value,
                               }))
                             }
                             className={`w-full pl-12 pr-4 py-4 rounded-2xl border-2 transition-all duration-300 font-medium ${
-                              errors.endDate
+                              errors.name
                                 ? "border-red-400 bg-red-50 dark:bg-red-900/20"
                                 : "border-gray-200 dark:border-gray-600 bg-white/80 dark:bg-gray-700/50 focus:border-emerald-400 dark:focus:border-emerald-500"
                             } ${
                               theme === "dark" ? "text-black" : "text-gray-800"
                             } placeholder-gray-400`}
                             disabled={isLoading}
+                            placeholder="Ex: Programme Ramadan 2026"
                           />
                         </div>
-                        {errors.endDate && (
+                        {errors.name && (
                           <motion.p
                             initial={{ opacity: 0, y: -10 }}
                             animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -10 }}
                             className="text-red-500 text-sm mt-2 flex items-center gap-2"
                           >
                             <AlertCircle className="w-4 h-4" />
-                            {errors.endDate}
+                            {errors.name}
                           </motion.p>
                         )}
-                      </motion.div>
+                      </div>
 
                       {/* Classroom Selector */}
                       <motion.div
@@ -799,6 +773,102 @@ const CreateScheduleModal = ({
                           >
                             <AlertCircle className="w-4 h-4" />
                             {errors.classroomId}
+                          </motion.p>
+                        )}
+                      </motion.div>
+
+                      {/* Date de Début */}
+                      <motion.div
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.1 }}
+                      >
+                        <label
+                          className={`block text-base font-bold tracking-wide mb-3 ${
+                            theme === "dark" ? "text-gray-200" : "text-gray-700"
+                          } flex items-center gap-2`}
+                        >
+                          <FaHourglassStart className="size-6 mr-4" />
+                          Date de Début
+                        </label>
+                        <div className="relative">
+                          <Calendar className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                          <motion.input
+                            whileFocus={{ scale: 1.02 }}
+                            type="date"
+                            value={scheduleData.startDate}
+                            onChange={(e) =>
+                              setScheduleData((prev) => ({
+                                ...prev,
+                                startDate: e.target.value,
+                              }))
+                            }
+                            className={`w-full pl-12 pr-4 py-4 rounded-2xl border-2 transition-all duration-300 font-medium ${
+                              errors.startDate
+                                ? "border-red-400 bg-red-50 dark:bg-red-900/20"
+                                : "border-gray-200 dark:border-gray-600 bg-white/80 dark:bg-gray-700/50 focus:border-emerald-400 dark:focus:border-emerald-500"
+                            } ${
+                              theme === "dark" ? "text-black" : "text-gray-800"
+                            } placeholder-gray-400`}
+                            disabled={isLoading}
+                          />
+                        </div>
+                        {errors.startDate && (
+                          <motion.p
+                            initial={{ opacity: 0, y: -10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="text-red-500 text-sm mt-2 flex items-center gap-2"
+                          >
+                            <AlertCircle className="w-4 h-4" />
+                            {errors.startDate}
+                          </motion.p>
+                        )}
+                      </motion.div>
+
+                      {/* Date de Fin */}
+                      <motion.div
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.1 }}
+                      >
+                        <label
+                          className={`block text-base font-bold tracking-wide mb-3 ${
+                            theme === "dark" ? "text-gray-200" : "text-gray-700"
+                          } flex items-center gap-2`}
+                        >
+                          <FaHourglassEnd className="size-6 mr-4" />
+                          Date de Fin
+                        </label>
+                        <div className="relative">
+                          <Calendar className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
+                          <motion.input
+                            whileFocus={{ scale: 1.02 }}
+                            type="date"
+                            value={scheduleData.endDate}
+                            onChange={(e) =>
+                              setScheduleData((prev) => ({
+                                ...prev,
+                                endDate: e.target.value,
+                              }))
+                            }
+                            className={`w-full pl-12 pr-4 py-4 rounded-2xl border-2 transition-all duration-300 font-medium ${
+                              errors.endDate
+                                ? "border-red-400 bg-red-50 dark:bg-red-900/20"
+                                : "border-gray-200 dark:border-gray-600 bg-white/80 dark:bg-gray-700/50 focus:border-emerald-400 dark:focus:border-emerald-500"
+                            } ${
+                              theme === "dark" ? "text-black" : "text-gray-800"
+                            } placeholder-gray-400`}
+                            disabled={isLoading}
+                          />
+                        </div>
+                        {errors.endDate && (
+                          <motion.p
+                            initial={{ opacity: 0, y: -10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="text-red-500 text-sm mt-2 flex items-center gap-2"
+                          >
+                            <AlertCircle className="w-4 h-4" />
+                            {errors.endDate}
                           </motion.p>
                         )}
                       </motion.div>
@@ -877,6 +947,7 @@ const CreateScheduleModal = ({
               </form>
             </motion.div>
           </motion.div>
+          {/* Modal de création de créneaux */}
           {showCreateSlotsModal && (
             <UpdateScheduleModal
               isOpen={showCreateSlotsModal}

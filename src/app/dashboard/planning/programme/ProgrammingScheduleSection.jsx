@@ -24,6 +24,7 @@ import { FaCircle, FaRegCircle } from "react-icons/fa";
 import { GiGraduateCap } from "react-icons/gi";
 import { PiLego } from "react-icons/pi";
 import CreateScheduleModal from "./components/CreateSchedulePeriodModal";
+import ScheduleManagementModal from "./components/SchedulesManagmentModel";
 
 const ProgrammingScheduleManagementPage = () => {
   const { theme } = useTheme();
@@ -43,7 +44,7 @@ const ProgrammingScheduleManagementPage = () => {
   const [isUpdated, setIsUpdated] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showManageModal, setShowManageModal] = useState(false);
-  const [selectedScheduleDetails, setSelectedScheduleDetails] = useState(null); 
+  const [selectedScheduleDetails, setSelectedScheduleDetails] = useState(null);
   const { user } = useUser();
   // initial fetch
   useEffect(() => {
@@ -118,11 +119,11 @@ const ProgrammingScheduleManagementPage = () => {
   }, [sortSense]);
 
   // fetch selected schedules details
-  const fetchSelectedSchedules = async () => {
+  const fetchSelectedSchedules = async (scheduleId) => {
     if (!selectedSchedule || !user) return;
     try {
       const response = await fetch(
-        `http://localhost:3001/schedules/classroom/${selectedSchedule.id}?admin_id=${user.id}`,
+        `http://localhost:3001/schedules/classroom/${scheduleId}?admin_id=${user.id}`,
         {
           method: "GET",
           headers: {
@@ -648,7 +649,7 @@ const ProgrammingScheduleManagementPage = () => {
                                     onClick={async (e) => {
                                       e.stopPropagation();
                                       setSelectedSchedule(schedule);
-                                      await fetchSelectedSchedules();
+                                      await fetchSelectedSchedules(schedule.id);
                                     }}
                                   >
                                     <button.icon className="size-4 lg:size-5" />
@@ -722,6 +723,19 @@ const ProgrammingScheduleManagementPage = () => {
           currentColors={currentColors}
           isOpen={showCreateModal}
           onClose={() => setShowCreateModal(false)}
+          setIsUpdated={setIsUpdated}
+        />
+      )}
+      {/* Show Manage Schedule Modal */}
+      {showManageModal && selectedScheduleDetails && (
+        <ScheduleManagementModal
+          isOpen={showManageModal}
+          onClose={() => {
+            setShowManageModal(false);
+          }}
+          classroom={selectedSchedule}
+          currentColors={currentColors}
+          scheduleItems={selectedScheduleDetails}
           setIsUpdated={setIsUpdated}
         />
       )}
