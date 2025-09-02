@@ -253,7 +253,7 @@ const NurseryNavbar = ({ activeSection, setActiveSection }) => {
             `}
             initial={{ width: 0, x: 0 }}
             animate={{
-              width: "33.333%",
+              width: "50%",
               x: `${sections.findIndex((s) => s.id === activeSection) * 100}%`,
             }}
             transition={{ duration: 0.3, ease: "easeInOut" }}

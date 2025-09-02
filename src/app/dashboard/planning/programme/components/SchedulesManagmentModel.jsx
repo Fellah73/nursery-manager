@@ -180,7 +180,6 @@ const ScheduleManagementModal = ({
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showViewModal, setShowViewModal] = useState(false);
   const [selectedSchedule, setSelectedSchedule] = useState(null);
-  const [selectedScheduleDetails, setSelectedScheduleDetails] = useState(null);
 
   const fetchSelectedSchedule = async (scheduleId) => {
     if (!scheduleId || !user) return;
@@ -204,26 +203,27 @@ const ScheduleManagementModal = ({
       if (!data.success) {
         console.error("Failed to fetch schedule", data.message);
       } else {
-        setSelectedScheduleDetails(data.weeklySchedule);
+        if (data.weeklySchedule) {
+          await handleExportPDF(data.weeklySchedule);
+        }
       }
     } catch (error) {
       console.error("Error fetching schedule:", error);
     }
   };
 
-  const handleExportPDF = async (scheduleId) => {
-    if (!selectedScheduleDetails || selectedScheduleDetails.id !== scheduleId) {
+  const handleExportPDF = async (weeklySchedule) => {
+    if (!weeklySchedule) {
       console.error("No schedule details available for PDF generation.");
       return;
     }
-    const result = await generatePDF(selectedScheduleDetails);
+    const result = await generatePDF(weeklySchedule);
     if (result.success) {
       console.log(`PDF généré: ${result.fileName}`);
     } else {
       console.error("Erreur:", result.error);
     }
   };
-
 
   const handleClose = () => {
     setError(null);
@@ -433,7 +433,6 @@ const ScheduleManagementModal = ({
                         }}
                         onExport={async () => {
                           await fetchSelectedSchedule(schedule.id);
-                          setTimeout(() => handleExportPDF(schedule.id), 500);
                         }}
                         index={index}
                       />

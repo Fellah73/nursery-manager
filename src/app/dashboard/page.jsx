@@ -3,7 +3,6 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import EnfantsCards from "./components/childrenSections";
-import DailyMenu from "./components/menuSection";
 import NurseryOverviewNavbar from "./components/navbar";
 import StaffCards from "./components/staffSection";
 
@@ -15,12 +14,10 @@ export default function page() {
     switch (activeSection) {
       case "enfants":
         return <EnfantsCards />;
-      case "menu":
-        return <DailyMenu />;
       case "staff":
         return <StaffCards />;
       default:
-        return <DailyMenu />;
+        return <EnfantsCards />;
     }
   };
 

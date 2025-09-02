@@ -19,32 +19,33 @@ const Sidebar = () => {
   const { user, accessRoles } = useUser();
 
   useEffect(() => {
-    const currentTab = sidebarItems.find(
-      (item) => item.href && pathname === item.href
-    );
-
     // Vérifier aussi les sous-éléments
     let foundActiveTab = null;
     let itemToExpand = null;
 
     sidebarItems.forEach((item) => {
-      if (item.href && pathname === item.href) {
-        foundActiveTab = item.id;
-      } else if (item.subItems) {
+      // D'abord vérifier les sous-éléments (priorité aux éléments les plus spécifiques)
+      if (item.subItems && !foundActiveTab) {
         const subItem = item.subItems.find(
           (subItem) => subItem.href && pathname === subItem.href
         );
         if (subItem) {
           foundActiveTab = subItem.id;
           itemToExpand = item.id;
+          return; // Sortir de cette itération si trouvé
         }
+      }
+
+      // Ensuite vérifier l'élément de niveau supérieur seulement si rien n'a été trouvé
+      if (!foundActiveTab && item.href && pathname === item.href) {
+        foundActiveTab = item.id;
       }
     });
 
     if (foundActiveTab) {
       setActiveTab(foundActiveTab);
       if (itemToExpand) {
-        setExpandedItems(prev => new Set([...prev, itemToExpand]));
+        setExpandedItems((prev) => new Set([...prev, itemToExpand]));
       }
     } else {
       setActiveTab("dashboard");
@@ -106,7 +107,7 @@ const Sidebar = () => {
   };
 
   const toggleExpanded = (itemId) => {
-    setExpandedItems(prev => {
+    setExpandedItems((prev) => {
       const newSet = new Set(prev);
       if (newSet.has(itemId)) {
         newSet.delete(itemId);
@@ -219,7 +220,9 @@ const Sidebar = () => {
                     const isActive = activeTab === item.id;
                     const isHovered = hoveredItem === item.id;
                     const isExpanded = expandedItems.has(item.id);
-                    const hasActiveSubItem = item.subItems?.some(subItem => activeTab === subItem.id);
+                    const hasActiveSubItem = item.subItems?.some(
+                      (subItem) => activeTab === subItem.id
+                    );
 
                     if (!accessRoles(item.id)) return null;
 
@@ -263,7 +266,7 @@ const Sidebar = () => {
                     px-4 py-3 ml-2 rounded-2xl 
                     transition-all duration-300 cursor-pointer
                     ${
-                      (isActive || hasActiveSubItem)
+                      isActive || hasActiveSubItem
                         ? `${currentColors.item.activeBg} ${currentColors.item.active} border-l-4 ${currentColors.item.activeBorder} ${currentColors.item.shadow} shadow-lg`
                         : `${currentColors.item.default} ${currentColors.item.defaultBg}`
                     }
@@ -273,7 +276,7 @@ const Sidebar = () => {
                           <div className="flex items-center space-x-3 z-10">
                             <motion.div
                               animate={
-                                (isActive || hasActiveSubItem)
+                                isActive || hasActiveSubItem
                                   ? {
                                       rotate: [0, 10, -10, 0],
                                       scale: [1, 1.1, 1],
@@ -282,7 +285,8 @@ const Sidebar = () => {
                               }
                               transition={{
                                 duration: 2,
-                                repeat: (isActive || hasActiveSubItem) ? Infinity : 0,
+                                repeat:
+                                  isActive || hasActiveSubItem ? Infinity : 0,
                               }}
                             >
                               {Icon && <Icon className="w-5 h-5" />}
@@ -296,8 +300,12 @@ const Sidebar = () => {
                           <motion.div
                             initial={{ opacity: 0, x: -10 }}
                             animate={{
-                              opacity: (isActive || isHovered || item.subItems) ? 1 : 0,
-                              x: (isActive || isHovered || item.subItems) ? 0 : -10,
+                              opacity:
+                                isActive || isHovered || item.subItems ? 1 : 0,
+                              x:
+                                isActive || isHovered || item.subItems
+                                  ? 0
+                                  : -10,
                               rotate: item.subItems && isExpanded ? 90 : 0,
                             }}
                             transition={{ duration: 0.2 }}
@@ -361,25 +369,34 @@ const Sidebar = () => {
                               {item.subItems.map((subItem, subIndex) => {
                                 const SubIcon = subItem.icon;
                                 const isSubActive = activeTab === subItem.id;
-                                const isSubHovered = hoveredSubItem === subItem.id;
+                                const isSubHovered =
+                                  hoveredSubItem === subItem.id;
 
                                 return (
                                   <motion.div
                                     key={subItem.id}
                                     variants={itemVariants}
                                     transition={{ delay: subIndex * 0.05 }}
-                                    onMouseEnter={() => setHoveredSubItem(subItem.id)}
+                                    onMouseEnter={() =>
+                                      setHoveredSubItem(subItem.id)
+                                    }
                                     onMouseLeave={() => setHoveredSubItem(null)}
                                     className="relative"
                                   >
                                     {/* Ligne de connexion */}
-                                    <div className={`absolute left-4 top-0 bottom-0 w-px ${currentColors.subItem.border}`} />
-                                    <div className={`absolute left-4 top-1/2 w-3 h-px ${currentColors.subItem.border}`} />
+                                    <div
+                                      className={`absolute left-4 top-0 bottom-0 w-px ${currentColors.subItem.border}`}
+                                    />
+                                    <div
+                                      className={`absolute left-4 top-1/2 w-3 h-px ${currentColors.subItem.border}`}
+                                    />
 
                                     <motion.div
                                       whileHover={{ x: 2, scale: 1.01 }}
                                       whileTap={{ scale: 0.97 }}
-                                      onClick={() => handleNavigation(subItem.href)}
+                                      onClick={() =>
+                                        handleNavigation(subItem.href)
+                                      }
                                       className={`
                                         flex items-center space-x-3 pl-8 pr-4 py-2
                                         rounded-xl cursor-pointer transition-all duration-200
@@ -396,7 +413,9 @@ const Sidebar = () => {
                                         <motion.div
                                           layoutId="activeSubIndicator"
                                           className={`absolute left-2 top-1/2 w-2 h-2 ${currentColors.accent} rounded-full`}
-                                          style={{ transform: 'translateY(-50%)' }}
+                                          style={{
+                                            transform: "translateY(-50%)",
+                                          }}
                                           initial={{ scale: 0 }}
                                           animate={{ scale: 1 }}
                                           transition={{
@@ -421,7 +440,9 @@ const Sidebar = () => {
                                           repeat: isSubActive ? Infinity : 0,
                                         }}
                                       >
-                                        {SubIcon && <SubIcon className="w-4 h-4" />}
+                                        {SubIcon && (
+                                          <SubIcon className="w-4 h-4" />
+                                        )}
                                       </motion.div>
                                       <span className="text-sm font-medium">
                                         {subItem.label}
@@ -432,8 +453,12 @@ const Sidebar = () => {
                                         className="ml-auto"
                                         initial={{ opacity: 0, scale: 0.8 }}
                                         animate={{
-                                          opacity: (isSubActive || isSubHovered) ? 1 : 0,
-                                          scale: (isSubActive || isSubHovered) ? 1 : 0.8,
+                                          opacity:
+                                            isSubActive || isSubHovered ? 1 : 0,
+                                          scale:
+                                            isSubActive || isSubHovered
+                                              ? 1
+                                              : 0.8,
                                         }}
                                         transition={{ duration: 0.2 }}
                                       >
@@ -444,7 +469,9 @@ const Sidebar = () => {
                                       <motion.div
                                         className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent -skew-x-12"
                                         initial={{ x: "-100%" }}
-                                        animate={{ x: isSubHovered ? "200%" : "-100%" }}
+                                        animate={{
+                                          x: isSubHovered ? "200%" : "-100%",
+                                        }}
                                         transition={{ duration: 0.5 }}
                                       />
                                     </motion.div>
