@@ -2,6 +2,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { motion } from "framer-motion";
 import {
+  AlertTriangle,
   Baby,
   Coffee,
   Edit3,
@@ -12,12 +13,11 @@ import {
   Trash2,
   UtensilsCrossed,
   X,
-  AlertTriangle,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { PiLego } from "react-icons/pi";
 
-const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type }) => {
+const UpdateMenuModal = ({ isOpen, onClose, currentColors, category }) => {
   const { user } = useUser();
   const { theme } = useTheme();
   const [menuData, setMenuData] = useState([]);
@@ -30,38 +30,38 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
       id: 1,
       name: "Emma Dubois",
       allergies: ["Arachides", "Lactose"],
-      category: "BEBE"
+      category: "BEBE",
     },
     {
       id: 2,
       name: "Lucas Martin",
-      allergies: ["Gluten", "Œufs"],
-      category: "PETIT"
+      allergies: ["Gluten", "Å'ufs"],
+      category: "PETIT",
     },
     {
       id: 3,
-      name: "Chloé Bernard",
+      name: "ChloÃ© Bernard",
       allergies: ["Fruits de mer"],
-      category: "MOYEN"
+      category: "MOYEN",
     },
     {
       id: 4,
       name: "Noah Petit",
-      allergies: ["Soja", "Fruits à coque"],
-      category: "GRAND"
+      allergies: ["Soja", "Fruits Ã  coque"],
+      category: "GRAND",
     },
     {
       id: 5,
       name: "Sophie Moreau",
       allergies: ["Lait de vache"],
-      category: "BEBE"
+      category: "BEBE",
     },
     {
       id: 6,
       name: "Thomas Durand",
-      allergies: ["Poisson", "Sésame"],
-      category: "PETIT"
-    }
+      allergies: ["Poisson", "SÃ©same"],
+      category: "PETIT",
+    },
   ];
 
   const mockMeals = [
@@ -72,32 +72,33 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
       description: "Porridge d'avoine avec compote de pommes et bananes",
       dayOfWeek: "MONDAY",
       mealType: 1,
-      category: "BEBE"
+      category: "BEBE",
     },
     {
       id: 2,
-      name: "Purée de légumes",
-      description: "Purée de courgettes et carottes avec un peu de viande hachée",
+      name: "PurÃ©e de lÃ©gumes",
+      description:
+        "PurÃ©e de courgettes et carottes avec un peu de viande hachÃ©e",
       dayOfWeek: "MONDAY",
       mealType: 2,
-      category: "BEBE"
+      category: "BEBE",
     },
     {
       id: 3,
       name: "Compote de poires",
-      description: "Compote maison sans sucre ajouté",
+      description: "Compote maison sans sucre ajoutÃ©",
       dayOfWeek: "MONDAY",
       mealType: 3,
-      category: "BEBE"
+      category: "BEBE",
     },
     // Mardi
     {
       id: 4,
-      name: "Céréales au lait",
-      description: "Céréales enrichies avec lait maternel ou infantile",
+      name: "CÃ©rÃ©ales au lait",
+      description: "CÃ©rÃ©ales enrichies avec lait maternel ou infantile",
       dayOfWeek: "TUESDAY",
       mealType: 1,
-      category: "BEBE"
+      category: "BEBE",
     },
     {
       id: 5,
@@ -105,15 +106,16 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
       description: "Pain complet avec fromage frais et concombre",
       dayOfWeek: "TUESDAY",
       mealType: 1,
-      category: "PETIT"
+      category: "PETIT",
     },
     {
       id: 6,
       name: "Spaghetti bolognaise",
-      description: "Pâtes avec sauce tomate et viande hachée, légumes cachés",
+      description:
+        "PÃ¢tes avec sauce tomate et viande hachÃ©e, lÃ©gumes cachÃ©s",
       dayOfWeek: "TUESDAY",
       mealType: 2,
-      category: "PETIT"
+      category: "PETIT",
     },
     // Mercredi
     {
@@ -122,15 +124,15 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
       description: "Pain perdu aux œufs avec sirop d'érable",
       dayOfWeek: "WEDNESDAY",
       mealType: 1,
-      category: "MOYEN"
+      category: "MOYEN",
     },
     {
       id: 8,
-      name: "Gratin de légumes",
-      description: "Gratin de courgettes, aubergines et béchamel légère",
+      name: "Gratin de lÃ©gumes",
+      description: "Gratin de courgettes, aubergines et bÃ©chamel lÃ©gÃ¨re",
       dayOfWeek: "WEDNESDAY",
       mealType: 2,
-      category: "MOYEN"
+      category: "MOYEN",
     },
     {
       id: 9,
@@ -138,58 +140,58 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
       description: "Yaourt nature avec morceaux de fruits frais",
       dayOfWeek: "WEDNESDAY",
       mealType: 3,
-      category: "MOYEN"
+      category: "MOYEN",
     },
     // Jeudi
     {
       id: 10,
       name: "Smoothie bowl",
-      description: "Smoothie à la banane et baies avec granola",
+      description: "Smoothie Ã  la banane et baies avec granola",
       dayOfWeek: "THURSDAY",
       mealType: 1,
-      category: "GRAND"
+      category: "GRAND",
     },
     {
       id: 11,
-      name: "Curry de légumes",
-      description: "Curry doux avec riz basmati et légumes de saison",
+      name: "Curry de lÃ©gumes",
+      description: "Curry doux avec riz basmati et lÃ©gumes de saison",
       dayOfWeek: "THURSDAY",
       mealType: 2,
-      category: "GRAND"
+      category: "GRAND",
     },
     {
       id: 12,
       name: "Muffins maison",
-      description: "Muffins aux myrtilles fait maison, peu sucrés",
+      description: "Muffins aux myrtilles fait maison, peu sucrÃ©s",
       dayOfWeek: "THURSDAY",
       mealType: 3,
-      category: "GRAND"
+      category: "GRAND",
     },
-    // Vendredi - quelques repas pour d'autres catégories
+    // Vendredi - quelques repas pour d'autres catÃ©gories
     {
       id: 13,
       name: "Croissant au jambon",
       description: "Mini croissant avec jambon de dinde et salade",
       dayOfWeek: "FRIDAY",
       mealType: 1,
-      category: "MOYEN"
+      category: "MOYEN",
     },
     {
       id: 14,
       name: "Fish & chips maison",
-      description: "Poisson pané au four avec frites de patates douces",
+      description: "Poisson panÃ© au four avec frites de patates douces",
       dayOfWeek: "FRIDAY",
       mealType: 2,
-      category: "GRAND"
+      category: "GRAND",
     },
     {
       id: 15,
       name: "Biberon lait",
-      description: "Lait maternel ou lait infantile adapté",
+      description: "Lait maternel ou lait infantile adaptÃ©",
       dayOfWeek: "SUNDAY",
       mealType: 1,
-      category: "BEBE"
-    }
+      category: "BEBE",
+    },
   ];
 
   // Jours de la semaine
@@ -209,7 +211,6 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
     { id: 3, name: "Goûter", icon: Coffee, time: "17:30-17:45" },
   ];
 
-  // Icônes des catégories
   const getCategoryIcon = (categoryName) => {
     switch (categoryName) {
       case "BEBE":
@@ -316,17 +317,21 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
     const fetchMenuData = async () => {
       setLoading(true);
       try {
-        // Simuler un délai d'API
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        // Simuler un dÃ©lai d'API
+        await new Promise((resolve) => setTimeout(resolve, 1000));
 
-        // Utiliser les données mock filtrées par catégorie
-        const filteredMeals = mockMeals.filter(meal => meal.category === category);
-        const filteredChildren = mockAllergicChildren.filter(child => child.category === category);
+        // Utiliser les donnÃ©es mock filtrÃ©es par catÃ©gorie
+        const filteredMeals = mockMeals.filter(
+          (meal) => meal.category === category
+        );
+        const filteredChildren = mockAllergicChildren.filter(
+          (child) => child.category === category
+        );
 
         setMenuData(filteredMeals);
         setAllergicChildren(filteredChildren);
 
-        // Code API réel commenté pour les tests
+        // Code API rÃ©el commentÃ© pour les tests
         /*
         const menuResponse = await fetch(
           `http://localhost:3001/menu/category/${category}?admin_id=${user.id}`,
@@ -372,55 +377,30 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
     fetchMenuData();
   }, [isOpen, category]);
 
-  // Get meal data for specific day and meal type
   const getMealData = (day, mealType) => {
     return menuData.find(
       (meal) => meal.dayOfWeek === day && meal.mealType === mealType
     );
   };
 
-  // Color schemes for meal types
   const mealColors = {
     1: {
-      // Petit-déjeuner
-      light: "bg-gradient-to-br from-amber-400 via-yellow-400 to-orange-500",
-      dark: "bg-gradient-to-br from-amber-500 via-yellow-500 to-orange-600",
+      light: "bg-gradient-to-tl from-orange-300 via-amber-300 to-yellow-300",
+      dark: "bg-gradient-to-tl from-orange-500 via-amber-500 to-yellow-500",
     },
     2: {
-      // Déjeuner
-      light: "bg-gradient-to-br from-emerald-400 via-green-400 to-teal-500",
-      dark: "bg-gradient-to-br from-emerald-500 via-green-500 to-teal-600",
+      light: "bg-gradient-to-br from-cyan-400 via-teal-400 to-emerald-400",
+      dark: "bg-gradient-to-br from-cyan-500 via-teal-500 to-emerald-500",
     },
     3: {
-      // Goûter
-      light: "bg-gradient-to-br from-purple-400 via-pink-400 to-rose-500",
-      dark: "bg-gradient-to-br from-purple-500 via-pink-500 to-rose-600",
+      light: "bg-gradient-to-br from-violet-400 via-purple-400 to-pink-400",
+      dark: "bg-gradient-to-br from-violet-500 via-purple-500 to-pink-500",
     },
   };
 
   const getMealColor = (mealType) => {
     const isDark = theme === "dark";
     return mealColors[mealType]?.[isDark ? "dark" : "light"] || "bg-gray-400";
-  };
-
-  const handleAddMeal = (day, mealType) => {
-    // Logic to add meal
-    console.log(`Add meal for ${day}, meal type ${mealType}`);
-  };
-
-  const handleEditMeal = (mealId) => {
-    // Logic to edit meal
-    console.log(`Edit meal ${mealId}`);
-  };
-
-  const handleDeleteMeal = (mealId) => {
-    // Logic to delete meal
-    console.log(`Delete meal ${mealId}`);
-  };
-
-  const handleViewMeal = (mealId) => {
-    // Logic to view meal details
-    console.log(`View meal ${mealId}`);
   };
 
   if (!isOpen) return null;
@@ -444,57 +424,105 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
           exit={{ opacity: 0, scale: 0.9, y: 20 }}
           transition={{ duration: 0.3 }}
           className={`relative rounded-3xl shadow-2xl max-w-[95vw] w-full`}
-          style={{ height: '90vh' }} // Hauteur fixe
+          style={{ height: "90vh" }}
         >
-          {/* Flex Container au lieu de Grid */}
+          {/* Flex Container */}
           <div className="flex h-full gap-x-8">
-            {/* Section principale */}
-            <div className={`flex-1 flex flex-col min-w-0 ${currentColors.bg} rounded-3xl shadow-2xl  ${currentColors.border} border-2`}>
+            {/* Section principale avec animations */}
+            <motion.div
+              initial={{ opacity: 0, x: -100 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 1.5, delay: 0.1 }}
+              className={`flex-1 flex flex-col min-w-0 ${currentColors.bg} rounded-3xl shadow-2xl ${currentColors.border} border-2`}
+            >
               {/* Header */}
-              <div
+              <motion.div
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: 0.2 }}
                 className={`flex items-center justify-between p-6 border-b ${currentColors.border} ${currentColors.card} backdrop-blur-sm flex-shrink-0`}
               >
                 <div className="flex items-center gap-4">
-                  <div className={`w-12 h-12 ${colors.iconBg} rounded-2xl flex items-center justify-center shadow-lg`}>
+                  <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ duration: 0.3, delay: 0.3 }}
+                    className={`w-12 h-12 ${colors.iconBg} rounded-2xl flex items-center justify-center shadow-lg`}
+                  >
                     <CategoryIcon className={`size-6 ${colors.iconColor}`} />
-                  </div>
+                  </motion.div>
                   <div>
-                    <h2
+                    <motion.h2
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.3, delay: 0.4 }}
                       className={`text-2xl font-bold ${currentColors.text.primary} mb-1`}
                     >
-                      Menus - Catégorie {category}
-                    </h2>
-                    <p className={`text-lg ${currentColors.text.secondary}`}>
+                      Menu - Catégorie {category}
+                    </motion.h2>
+                    <motion.p
+                      initial={{ opacity: 0, x: -20 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.3, delay: 0.5 }}
+                      className={`text-lg ${currentColors.text.secondary}`}
+                    >
                       Planning hebdomadaire des repas
-                    </p>
+                    </motion.p>
                   </div>
                 </div>
-                <button
+                <motion.button
+                  initial={{ scale: 0, rotate: -180 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ duration: 0.3, delay: 0.6 }}
                   onClick={onClose}
                   className={`w-10 h-10 ${currentColors.button.secondary} rounded-xl flex items-center justify-center transition-all duration-200 hover:scale-105`}
                 >
                   <X className="w-5 h-5" />
-                </button>
-              </div>
+                </motion.button>
+              </motion.div>
 
-              {/* Content - Menu Table avec hauteur définie */}
+              {/* Content - Menu Table */}
               <div className="flex-1 overflow-hidden">
                 {loading ? (
                   <div className="flex items-center justify-center h-full">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-500"></div>
+                    <motion.div
+                      animate={{ rotate: 360 }}
+                      transition={{
+                        duration: 1,
+                        repeat: Infinity,
+                        ease: "linear",
+                      }}
+                      className="rounded-full h-12 w-12 border-b-2 border-emerald-500"
+                    />
                   </div>
                 ) : (
-                  <div className="h-full overflow-auto p-6">
+                  <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: 0.3 }}
+                    className="h-full overflow-auto p-6"
+                  >
+                    {/* Table des repas */}
                     <table className="w-full border-collapse min-w-[800px]">
+                      {/* Table Header */}
                       <thead className={currentColors.text.secondary}>
                         <tr>
-                          <th className="w-32 p-4 text-left  top-0 bg-inherit">
+                          <th className="w-32 p-4 text-left top-0 bg-inherit">
                             <div className="font-semibold text-sm uppercase tracking-wide">
                               Jour
                             </div>
                           </th>
-                          {mealTypes.map((mealType) => (
-                            <th key={mealType.id} className="p-4 min-w-60 sticky top-0 bg-inherit">
+                          {mealTypes.map((mealType, index) => (
+                            <motion.th
+                              key={mealType.id}
+                              initial={{ opacity: 0, y: -10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{
+                                duration: 0.3,
+                                delay: 0.4 + index * 0.1,
+                              }}
+                              className="p-4 min-w-60 sticky top-0 bg-inherit"
+                            >
                               <div className="flex flex-row justify-between items-center px-4">
                                 <div className="flex items-center gap-2 mb-2">
                                   <mealType.icon className="w-5 h-5" />
@@ -506,17 +534,18 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
                                   {mealType.time}
                                 </span>
                               </div>
-                            </th>
+                            </motion.th>
                           ))}
                         </tr>
                       </thead>
+                      {/* Table Body */}
                       <tbody>
                         {days.map((day, dayIndex) => (
                           <motion.tr
                             key={dayIndex}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: dayIndex * 0.1 }}
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.5 + dayIndex * 0.1 }}
                             className={`border-t ${currentColors.border}/30`}
                           >
                             {/* Day Label */}
@@ -529,7 +558,7 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
                             </td>
 
                             {/* Meal Slots */}
-                            {mealTypes.map((mealType) => {
+                            {mealTypes.map((mealType, mealIndex) => {
                               const mealData = getMealData(day, mealType.id);
 
                               return (
@@ -538,8 +567,16 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
                                   className="p-2"
                                 >
                                   {mealData ? (
-                                    // Meal exists
+                                    // Meal exists - Show only buttons
                                     <motion.div
+                                      initial={{ opacity: 0, scale: 0.8 }}
+                                      animate={{ opacity: 1, scale: 1 }}
+                                      transition={{
+                                        delay:
+                                          0.6 +
+                                          dayIndex * 0.1 +
+                                          mealIndex * 0.05,
+                                      }}
                                       whileHover={{ scale: 1.02 }}
                                       className={`${getMealColor(
                                         mealType.id
@@ -547,56 +584,49 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
                                         theme === "dark"
                                           ? "text-white"
                                           : "text-white"
-                                      } shadow-lg relative group`}
+                                      } shadow-lg relative group h-24 flex flex-row items-center justify-center px-8 gap-x-4`}
                                     >
-                                      <div className="flex items-start justify-between mb-2">
-                                        <div className="flex-1 min-w-0">
-                                          <h3 className="font-bold text-base mb-1 truncate">
-                                            {mealData.name || "Menu du jour"}
-                                          </h3>
-                                          <p className="text-sm opacity-90 line-clamp-2">
-                                            {mealData.description ||
-                                              "Description du repas"}
-                                          </p>
-                                        </div>
-                                      </div>
-
-                                      {/* Action buttons */}
-                                      <div className="flex gap-1 mt-3 opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <button
-                                          onClick={() =>
-                                            handleViewMeal(mealData.id)
-                                          }
-                                          className="p-1.5 bg-white/20 rounded-lg hover:bg-white/30 transition-colors"
+                                      {/* Action buttons - Always visible */}
+                                      <div className="flex flex-row justify-between gap-x-4 gap-2">
+                                        <motion.button
+                                          whileHover={{ scale: 1.1 }}
+                                          whileTap={{ scale: 0.95 }}
+                                          className="p-2 border-2 border-white/20 rounded-lg hover:bg-white/30 transition-colors backdrop-blur-sm"
+                                          title="Voir le repas"
                                         >
-                                          <Eye className="w-3 h-3" />
-                                        </button>
-                                        <button
-                                          onClick={() =>
-                                            handleEditMeal(mealData.id)
-                                          }
-                                          className="p-1.5 bg-white/20 rounded-lg hover:bg-white/30 transition-colors"
+                                          <Eye className="size-5" />
+                                        </motion.button>
+                                        <motion.button
+                                          whileHover={{ scale: 1.1 }}
+                                          whileTap={{ scale: 0.95 }}
+                                          className="p-2 border-2 border-white/20 rounded-lg hover:bg-white/30 transition-colors backdrop-blur-sm"
+                                          title="Modifier le repas"
                                         >
-                                          <Edit3 className="w-3 h-3" />
-                                        </button>
-                                        <button
-                                          onClick={() =>
-                                            handleDeleteMeal(mealData.id)
-                                          }
-                                          className="p-1.5 bg-red-500/30 rounded-lg hover:bg-red-500/50 transition-colors"
+                                          <Edit3 className="size-5" />
+                                        </motion.button>
+                                        <motion.button
+                                          whileHover={{ scale: 1.1 }}
+                                          whileTap={{ scale: 0.95 }}
+                                          className="p-2 bg-red-500/30 border border-white rounded-lg hover:bg-red-500/50 transition-colors backdrop-blur-sm"
+                                          title="Supprimer le repas"
                                         >
-                                          <Trash2 className="w-3 h-3" />
-                                        </button>
+                                          <Trash2 className="size-5" />
+                                        </motion.button>
                                       </div>
                                     </motion.div>
                                   ) : (
                                     // Empty slot
                                     <motion.button
+                                      initial={{ opacity: 0, scale: 0.8 }}
+                                      animate={{ opacity: 1, scale: 1 }}
+                                      transition={{
+                                        delay:
+                                          0.6 +
+                                          dayIndex * 0.1 +
+                                          mealIndex * 0.05,
+                                      }}
                                       whileHover={{ scale: 1.02 }}
                                       whileTap={{ scale: 0.98 }}
-                                      onClick={() =>
-                                        handleAddMeal(day, mealType.id)
-                                      }
                                       className={`w-full h-24 ${currentColors.card} border-2 border-dashed ${currentColors.border} rounded-xl flex flex-col items-center justify-center gap-2 transition-all duration-200 hover:border-emerald-400 group`}
                                     >
                                       <Plus
@@ -616,19 +646,33 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
                         ))}
                       </tbody>
                     </table>
-                  </div>
+                  </motion.div>
                 )}
               </div>
-            </div>
+            </motion.div>
 
-            {/* Allergies Sidebar */}
-            <div
-              className={`w-80 flex-shrink-0 ${currentColors.bg} rounded-3xl shadow-2xl ${currentColors.border} border-2 ${currentColors.border} flex flex-col`}
+            {/* Allergies Sidebar avec animations */}
+            <motion.div
+              initial={{ opacity: 0, x: 50 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.4, delay: 0.2 }}
+              className={`w-80 flex-shrink-0 ${currentColors.bg} rounded-3xl shadow-2xl ${currentColors.border} border-2 flex flex-col`}
             >
               {/* Header des allergies */}
-              <div className="p-4 border-b border-gray-600/30 flex-shrink-0">
+              <motion.div
+                initial={{ opacity: 0, y: -20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.3, delay: 0.4 }}
+                className="p-4 border-b border-gray-600/30 flex-shrink-0"
+              >
                 <div className="flex items-center gap-2 mb-2">
-                  <AlertTriangle className="w-5 h-5 text-orange-400" />
+                  <motion.div
+                    initial={{ scale: 0, rotate: -180 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{ duration: 0.3, delay: 0.5 }}
+                  >
+                    <AlertTriangle className={`w-5 h-5 ${currentColors.text.primary}`} />
+                  </motion.div>
                   <h3
                     className={`font-bold text-lg ${currentColors.text.primary}`}
                   >
@@ -638,13 +682,23 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
                 <p className={`text-sm ${currentColors.text.secondary}`}>
                   Enfants avec restrictions alimentaires
                 </p>
-              </div>
+              </motion.div>
 
               {/* Content des allergies */}
-              <div className="flex-1 p-4 overflow-y-auto">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4, delay: 0.5 }}
+                className="flex-1 p-4 overflow-y-auto"
+              >
                 <div className="space-y-3">
                   {allergicChildren.length === 0 ? (
-                    <div className="text-center py-8">
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      transition={{ duration: 0.3, delay: 0.6 }}
+                      className="text-center py-8"
+                    >
                       <div
                         className={`w-16 h-16 rounded-full ${currentColors.card} flex items-center justify-center mx-auto mb-3`}
                       >
@@ -653,52 +707,76 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
                         />
                       </div>
                       <p className={`text-sm ${currentColors.text.secondary}`}>
-                        Aucune allergie signalée pour cette catégorie
+                        Aucune allergie signalÃ©e pour cette catÃ©gorie
                       </p>
-                    </div>
+                    </motion.div>
                   ) : (
                     allergicChildren.map((child, index) => (
                       <motion.div
                         key={child.id}
-                        initial={{ opacity: 0, x: 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: index * 0.05 }}
-                        className={`${currentColors.card} rounded-xl p-3 border ${currentColors.border} shadow-sm`}
+                        initial={{ opacity: 0, x: 20, scale: 0.9 }}
+                        animate={{ opacity: 1, x: 0, scale: 1 }}
+                        transition={{ delay: 0.6 + index * 0.1 }}
+                        whileHover={{ scale: 1.02 }}
+                        className={`${currentColors.card} rounded-xl p-3 border ${currentColors.border} shadow-sm hover:shadow-md transition-all duration-200`}
                       >
                         <div className="flex items-start gap-3">
-                          <div className="w-8 h-8 bg-gradient-to-br from-red-400 to-orange-500 rounded-full flex items-center justify-center flex-shrink-0">
+                          <motion.div
+                            initial={{ scale: 0 }}
+                            animate={{ scale: 1 }}
+                            transition={{ delay: 0.7 + index * 0.1 }}
+                            className="w-8 h-8 bg-gradient-to-br from-red-400 to-orange-500 rounded-full flex items-center justify-center flex-shrink-0"
+                          >
                             <span className="text-white text-xs font-bold">
                               {child.name?.charAt(0) || "E"}
                             </span>
-                          </div>
+                          </motion.div>
                           <div className="flex-1 min-w-0">
-                            <h4
+                            <motion.h4
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: 1 }}
+                              transition={{ delay: 0.8 + index * 0.1 }}
                               className={`font-semibold ${currentColors.text.primary} text-sm mb-1`}
                             >
                               {child.name}
-                            </h4>
-                            <div className="flex flex-wrap gap-1">
+                            </motion.h4>
+                            <motion.div
+                              initial={{ opacity: 0, y: 10 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: 0.9 + index * 0.1 }}
+                              className="flex flex-wrap gap-1"
+                            >
                               {child.allergies?.map((allergy, idx) => (
-                                <span
+                                <motion.span
                                   key={idx}
+                                  initial={{ opacity: 0, scale: 0.8 }}
+                                  animate={{ opacity: 1, scale: 1 }}
+                                  transition={{
+                                    delay: 1 + index * 0.1 + idx * 0.05,
+                                  }}
                                   className="px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-xs rounded-full"
                                 >
                                   {allergy}
-                                </span>
+                                </motion.span>
                               )) || (
-                                <span className="px-2 py-1 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 text-xs rounded-full">
-                                  Non spécifié
-                                </span>
+                                <motion.span
+                                  initial={{ opacity: 0, scale: 0.8 }}
+                                  animate={{ opacity: 1, scale: 1 }}
+                                  transition={{ delay: 1 + index * 0.1 }}
+                                  className="px-2 py-1 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 text-xs rounded-full"
+                                >
+                                  Non spÃ©cifiÃ©
+                                </motion.span>
                               )}
-                            </div>
+                            </motion.div>
                           </div>
                         </div>
                       </motion.div>
                     ))
                   )}
                 </div>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
           </div>
         </motion.div>
       </div>
@@ -706,4 +784,4 @@ const HandleMenuModal = ({ isOpen, onClose, currentColors, category, data , type
   );
 };
 
-export default HandleMenuModal;
+export default UpdateMenuModal;

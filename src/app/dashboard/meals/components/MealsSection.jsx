@@ -6,7 +6,8 @@ import { useEffect, useState } from "react";
 import { GiMeal } from "react-icons/gi";
 import { PiLego } from "react-icons/pi";
 import CategoryMenuCard from "./categoryMenuCard";
-import HandleMenuModal from "./menuViewModal";
+import UpdateMenuModal from "./UpdateMenuModal";
+import ViewMenuModal from "./ViewMenuModal";
 
 const MealsManagmentPage = () => {
   const { theme } = useTheme();
@@ -234,8 +235,16 @@ const MealsManagmentPage = () => {
         </div>
       </motion.div>
       {/* Modals */}
+      {showEditModal && selectedCategory && (
+        <UpdateMenuModal
+          isOpen={showEditModal}
+          onClose={() => setShowEditModal(false)}
+          currentColors={currentColors}
+          category={selectedCategory}
+        />
+      )}
       {showViewModal && selectedCategory && (
-        <HandleMenuModal
+        <ViewMenuModal
           isOpen={showViewModal}
           onClose={() => setShowViewModal(false)}
           currentColors={currentColors}
