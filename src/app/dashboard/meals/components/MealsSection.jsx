@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { GiMeal } from "react-icons/gi";
 import { PiLego } from "react-icons/pi";
 import CategoryMenuCard from "./categoryMenuCard";
-import UpdateMenuModal from "./UpdateMenuModal";
+import UpdateMenuModal from "./HandleMenuModal";
 import ViewMenuModal from "./ViewMenuModal";
 
 const MealsManagmentPage = () => {
@@ -17,9 +17,11 @@ const MealsManagmentPage = () => {
   const [showViewModal, setShowViewModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [isUpdated, setIsUpdated] = useState(true);
 
   useEffect(() => {
     if (!user) return;
+    if (!isUpdated && menuData) return;
     const fetchMenuData = async () => {
       try {
         const response = await fetch(
@@ -27,7 +29,7 @@ const MealsManagmentPage = () => {
           {
             method: "GET",
             headers: {
-              Authorization: `Bearer ${user.token}`,
+              "Content-Type": "application/json",
             },
           }
         );
@@ -47,7 +49,7 @@ const MealsManagmentPage = () => {
     if (user) {
       fetchMenuData();
     }
-  }, [user]);
+  }, [user, isUpdated]);
 
   const colors = {
     light: {
@@ -224,7 +226,10 @@ const MealsManagmentPage = () => {
                         theme={theme}
                         getClassCategoryIcon={getClassCategoryIcon}
                         onView={() => setShowViewModal(true)}
-                        onEdit={() => setShowEditModal(true)}
+                        onEdit={() => {
+                          setIsUpdated(false);
+                          setShowEditModal(true);
+                        }}
                         onSelect={() => setSelectedCategory(category)}
                       />
                     </motion.div>
@@ -237,8 +242,12 @@ const MealsManagmentPage = () => {
       {/* Modals */}
       {showEditModal && selectedCategory && (
         <UpdateMenuModal
+          periodId={
+            menuData[selectedCategory] ? menuData[selectedCategory][0].id : 'new'
+          }
           isOpen={showEditModal}
           onClose={() => setShowEditModal(false)}
+          onSave={() => setIsUpdated(true)}
           currentColors={currentColors}
           category={selectedCategory}
         />

@@ -1,32 +1,25 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
+import {
+  allergyIcons,
+  categoryColors,
+  dayLabels,
+  days,
+  getCategoryIcon,
+  mealColors,
+  mealTypes,
+} from "@/data/staticData";
 import { motion } from "framer-motion";
 import {
   AlertTriangle,
   Apple,
-  Baby,
-  Bean,
-  Coffee,
-  Egg,
   Eye,
-  FishSymbol,
-  GraduationCap,
-  Leaf,
   LoaderCircle,
-  Milk,
-  Nut,
-  Puzzle,
-  Shrimp,
-  UtensilsCrossed,
-  Wheat,
-  X,
-  Cookie,
+  X
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
-import { PiLego } from "react-icons/pi";
-import { TbBrandPeanut } from "react-icons/tb";
-import ViewMealModal from "./ViewMealModal"; // Import du nouveau modal
+import ViewMealModal from "./ViewMealModal";
 
 const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
   const { user } = useUser();
@@ -37,152 +30,15 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
   const [selectedMeal, setSelectedMeal] = useState(null);
   const [isMealModalOpen, setIsMealModalOpen] = useState(false);
 
-  // Mapping des allergies alimentaires avec leurs icônes
-  const allergyIcons = {
-    "Lait de vache": Milk,
-    Œufs: Egg,
-    Arachides: TbBrandPeanut,
-    "Fruits à coque": Nut,
-    Poisson: FishSymbol,
-    "Fruits de mer / crustacés": Shrimp,
-    Soja: Bean,
-    "Blé / gluten": Wheat,
-    Sésame: Leaf,
-  };
-
   // Fonction pour obtenir l'icône d'une allergie
   const getAllergyIcon = (allergyName) => {
     return allergyIcons[allergyName] || AlertTriangle;
   };
 
-  // Jours de la semaine
-  const days = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY"];
-  const dayLabels = {
-    SUNDAY: "Dimanche",
-    MONDAY: "Lundi",
-    TUESDAY: "Mardi",
-    WEDNESDAY: "Mercredi",
-    THURSDAY: "Jeudi",
-  };
-
-  // Types de repas avec mapping vers les types du serveur
-  const mealTypes = [
-    {
-      id: "Breakfast",
-      name: "Petit-déjeuner",
-      icon: Coffee,
-      time: "08:00-08:30",
-    },
-    {
-      id: "Lunch",
-      name: "Déjeuner",
-      icon: UtensilsCrossed,
-      time: "12:00-13:30",
-    },
-    { id: "Gouter", name: "Goûter", icon: Cookie, time: "17:30-17:45" },
-  ];
-
-  const getCategoryIcon = (categoryName) => {
-    switch (categoryName) {
-      case "BEBE":
-        return Baby;
-      case "PETIT":
-        return Puzzle;
-      case "MOYEN":
-        return PiLego;
-      case "GRAND":
-        return GraduationCap;
-      default:
-        return Baby;
-    }
-  };
-
   const CategoryIcon = getCategoryIcon(category);
-
-  const categoryColors = {
-    BEBE: {
-      light: {
-        gradient:
-          "bg-gradient-to-br from-yellow-400 via-amber-300 to-orange-500",
-        progress: "bg-yellow-200/50",
-        progressFill: "bg-gradient-to-r from-yellow-500 to-amber-600",
-        iconBg: "bg-yellow-500/20",
-        iconColor: "text-yellow-700",
-        nameColor: "text-yellow-800",
-      },
-      dark: {
-        gradient:
-          "bg-gradient-to-br from-yellow-500 via-amber-600 to-orange-600",
-        progress: "bg-yellow-800/30",
-        progressFill: "bg-gradient-to-r from-yellow-400 to-amber-500",
-        iconBg: "bg-yellow-500/30",
-        iconColor: "text-yellow-300",
-        nameColor: "text-yellow-200",
-      },
-    },
-    PETIT: {
-      light: {
-        gradient: "bg-gradient-to-br from-blue-400 via-indigo-400 to-blue-600",
-        progress: "bg-blue-200/50",
-        progressFill: "bg-gradient-to-r from-blue-500 to-indigo-600",
-        iconBg: "bg-blue-500/20",
-        iconColor: "text-blue-700",
-        nameColor: "text-blue-800",
-      },
-      dark: {
-        gradient: "bg-gradient-to-br from-blue-500 via-indigo-500 to-blue-600",
-        progress: "bg-blue-800/30",
-        progressFill: "bg-gradient-to-r from-blue-400 to-indigo-500",
-        iconBg: "bg-blue-500/30",
-        iconColor: "text-blue-300",
-        nameColor: "text-blue-200",
-      },
-    },
-    MOYEN: {
-      light: {
-        gradient:
-          "bg-gradient-to-br from-green-400 via-emerald-400 to-teal-500",
-        progress: "bg-green-200/50",
-        progressFill: "bg-gradient-to-r from-green-500 to-emerald-600",
-        iconBg: "bg-green-500/20",
-        iconColor: "text-green-700",
-        nameColor: "text-green-800",
-      },
-      dark: {
-        gradient:
-          "bg-gradient-to-br from-green-500 via-emerald-500 to-teal-600",
-        progress: "bg-green-800/30",
-        progressFill: "bg-gradient-to-r from-green-400 to-emerald-500",
-        iconBg: "bg-green-500/30",
-        iconColor: "text-green-300",
-        nameColor: "text-green-200",
-      },
-    },
-    GRAND: {
-      light: {
-        gradient:
-          "bg-gradient-to-br from-pink-400 via-fuchsia-400 to-purple-500",
-        progress: "bg-pink-200/50",
-        progressFill: "bg-gradient-to-r from-pink-500 to-purple-600",
-        iconBg: "bg-pink-500/20",
-        iconColor: "text-pink-700",
-        nameColor: "text-pink-800",
-      },
-      dark: {
-        gradient:
-          "bg-gradient-to-br from-pink-500 via-fuchsia-500 to-purple-600",
-        progress: "bg-pink-800/30",
-        progressFill: "bg-gradient-to-r from-pink-400 to-purple-500",
-        iconBg: "bg-pink-500/30",
-        iconColor: "text-pink-300",
-        nameColor: "text-pink-200",
-      },
-    },
-  };
 
   const colors = categoryColors[category][theme];
 
-  // Fetch menu data when modal opens
   useEffect(() => {
     if (!isOpen || !category) return;
 
@@ -256,13 +112,11 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
     fetchMenuData();
   }, [isOpen, category, user?.id]);
 
-  // Fonction pour obtenir les repas d'un jour spécifique
   const getMealData = (day, mealType) => {
     const dayMeals = menuData[day] || [];
     return dayMeals.find((meal) => meal.mealType === mealType);
   };
 
-  // Fonction pour obtenir les éléments à afficher dans la cellule
   const getMealItems = (meal) => {
     if (!meal) return [];
 
@@ -279,33 +133,16 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
     return items;
   };
 
-  const mealColors = {
-    Breakfast: {
-      light: "bg-gradient-to-tl from-orange-300 via-amber-300 to-yellow-300",
-      dark: "bg-gradient-to-tl from-orange-500 via-amber-500 to-yellow-500",
-    },
-    Lunch: {
-      light: "bg-gradient-to-br from-cyan-400 via-teal-400 to-emerald-400",
-      dark: "bg-gradient-to-br from-cyan-500 via-teal-500 to-emerald-500",
-    },
-    Gouter: {
-      light: "bg-gradient-to-br from-violet-400 via-purple-400 to-pink-400",
-      dark: "bg-gradient-to-br from-violet-500 via-purple-500 to-pink-500",
-    },
-  };
-
   const getMealColor = (mealType) => {
     const isDark = theme === "dark";
     return mealColors[mealType]?.[isDark ? "dark" : "light"] || "bg-gray-400";
   };
 
-  // Fonction pour ouvrir le modal de détail d'un repas
   const handleViewMeal = (meal) => {
     setSelectedMeal(meal);
     setIsMealModalOpen(true);
   };
 
-  // Fonction pour fermer le modal de détail d'un repas
   const handleCloseMealModal = () => {
     setIsMealModalOpen(false);
     setSelectedMeal(null);

@@ -9,11 +9,13 @@ import {
   Cat,
   CircleUserRound,
   Coffee,
+  CookieIcon,
   Dog,
   Droplets,
   Egg,
   Feather,
   Fish,
+  FishSymbol,
   Gamepad2,
   GraduationCap,
   Heart,
@@ -25,6 +27,7 @@ import {
   PaintRoller,
   Palette,
   Pill,
+  Puzzle,
   School,
   Shrimp,
   SoapDispenserDroplet,
@@ -40,6 +43,7 @@ import {
 } from "lucide-react";
 import { BsCalendar3WeekFill } from "react-icons/bs";
 import { GiPollenDust } from "react-icons/gi";
+import { PiLego } from "react-icons/pi";
 import { TbBrandPeanut } from "react-icons/tb";
 
 export const sidebarItems = [
@@ -662,3 +666,207 @@ export const mockSchedule = [
 ];
 
 export const days = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY"];
+
+export const allergyIcons = {
+  "Lait de vache": Milk,
+  Œufs: Egg,
+  Arachides: TbBrandPeanut,
+  "Fruits à coque": Nut,
+  Poisson: FishSymbol,
+  "Fruits de mer / crustacés": Shrimp,
+  Soja: Bean,
+  "Blé / gluten": Wheat,
+  Sésame: Leaf,
+};
+
+export const dayLabels = {
+  SUNDAY: "Dimanche",
+  MONDAY: "Lundi",
+  TUESDAY: "Mardi",
+  WEDNESDAY: "Mercredi",
+  THURSDAY: "Jeudi",
+};
+
+export const categoryColors = {
+  BEBE: {
+    light: {
+      gradient: "bg-gradient-to-br from-yellow-400 via-amber-300 to-orange-500",
+      progress: "bg-yellow-200/50",
+      progressFill: "bg-gradient-to-r from-yellow-500 to-amber-600",
+      iconBg: "bg-yellow-500/20",
+      iconColor: "text-yellow-700",
+      nameColor: "text-yellow-800",
+    },
+    dark: {
+      gradient: "bg-gradient-to-br from-yellow-500 via-amber-600 to-orange-600",
+      progress: "bg-yellow-800/30",
+      progressFill: "bg-gradient-to-r from-yellow-400 to-amber-500",
+      iconBg: "bg-yellow-500/30",
+      iconColor: "text-yellow-300",
+      nameColor: "text-yellow-200",
+    },
+  },
+  PETIT: {
+    light: {
+      gradient: "bg-gradient-to-br from-blue-400 via-indigo-400 to-blue-600",
+      progress: "bg-blue-200/50",
+      progressFill: "bg-gradient-to-r from-blue-500 to-indigo-600",
+      iconBg: "bg-blue-500/20",
+      iconColor: "text-blue-700",
+      nameColor: "text-blue-800",
+    },
+    dark: {
+      gradient: "bg-gradient-to-br from-blue-500 via-indigo-500 to-blue-600",
+      progress: "bg-blue-800/30",
+      progressFill: "bg-gradient-to-r from-blue-400 to-indigo-500",
+      iconBg: "bg-blue-500/30",
+      iconColor: "text-blue-300",
+      nameColor: "text-blue-200",
+    },
+  },
+  MOYEN: {
+    light: {
+      gradient: "bg-gradient-to-br from-green-400 via-emerald-400 to-teal-500",
+      progress: "bg-green-200/50",
+      progressFill: "bg-gradient-to-r from-green-500 to-emerald-600",
+      iconBg: "bg-green-500/20",
+      iconColor: "text-green-700",
+      nameColor: "text-green-800",
+    },
+    dark: {
+      gradient: "bg-gradient-to-br from-green-500 via-emerald-500 to-teal-600",
+      progress: "bg-green-800/30",
+      progressFill: "bg-gradient-to-r from-green-400 to-emerald-500",
+      iconBg: "bg-green-500/30",
+      iconColor: "text-green-300",
+      nameColor: "text-green-200",
+    },
+  },
+  GRAND: {
+    light: {
+      gradient: "bg-gradient-to-br from-pink-400 via-fuchsia-400 to-purple-500",
+      progress: "bg-pink-200/50",
+      progressFill: "bg-gradient-to-r from-pink-500 to-purple-600",
+      iconBg: "bg-pink-500/20",
+      iconColor: "text-pink-700",
+      nameColor: "text-pink-800",
+    },
+    dark: {
+      gradient: "bg-gradient-to-br from-pink-500 via-fuchsia-500 to-purple-600",
+      progress: "bg-pink-800/30",
+      progressFill: "bg-gradient-to-r from-pink-400 to-purple-500",
+      iconBg: "bg-pink-500/30",
+      iconColor: "text-pink-300",
+      nameColor: "text-pink-200",
+    },
+  },
+};
+
+export const mealTypes = [
+  {
+    id: "Breakfast",
+    name: "Petit-déjeuner",
+    icon: Coffee,
+    time: "08:00-08:30",
+  },
+  {
+    id: "Lunch",
+    name: "Déjeuner",
+    icon: UtensilsCrossed,
+    time: "12:00-13:30",
+  },
+  { id: "Gouter", name: "Goûter", icon: CookieIcon, time: "17:30-17:45" },
+];
+
+export const mealColors = {
+  Breakfast: {
+    light: "bg-gradient-to-tl from-orange-300 via-amber-300 to-yellow-300",
+    dark: "bg-gradient-to-tl from-orange-500 via-amber-500 to-yellow-500",
+  },
+  Lunch: {
+    light: "bg-gradient-to-br from-cyan-400 via-teal-400 to-emerald-400",
+    dark: "bg-gradient-to-br from-cyan-500 via-teal-500 to-emerald-500",
+  },
+  Gouter: {
+    light: "bg-gradient-to-br from-violet-400 via-purple-400 to-pink-400",
+    dark: "bg-gradient-to-br from-violet-500 via-purple-500 to-pink-500",
+  },
+};
+
+export const getCategoryIcon = (categoryName) => {
+  switch (categoryName) {
+    case "BEBE":
+      return Baby;
+    case "PETIT":
+      return Puzzle;
+    case "MOYEN":
+      return PiLego;
+    case "GRAND":
+      return GraduationCap;
+    default:
+      return Baby;
+  }
+};
+
+export const suggestions = {
+  drink: [
+    "Eau plate",
+    "Jus d'orange frais",
+    "Lait entier",
+    "Tisane de camomille",
+    "Jus de pomme",
+    "Eau pétillante",
+    "Lait d'amande",
+    "Chocolat chaud",
+  ],
+  snack: [
+    "Biscuits maison",
+    "Fruits de saison",
+    "Yaourt nature",
+    "Pain grillé",
+    "Compote de pommes",
+    "Madeleine",
+    "Crackers",
+    "Fromage blanc",
+  ],
+  starter: [
+    "Salade verte",
+    "Velouté de légumes",
+    "Crudités variées",
+    "Potage de carottes",
+    "Salade de tomates",
+    "Soupe de courge",
+    "Radis beurre",
+    "Gaspacho",
+  ],
+  main_course: [
+    "Poulet rôti",
+    "Poisson grillé",
+    "Bœuf bourguignon",
+    "Pâtes bolognaise",
+    "Riz aux légumes",
+    "Omelette nature",
+    "Saumon vapeur",
+    "Curry de légumes",
+  ],
+  side_dish: [
+    "Haricots verts",
+    "Purée de pommes de terre",
+    "Riz basmati",
+    "Ratatouille",
+    "Épinards à la crème",
+    "Carottes Vichy",
+    "Courgettes sautées",
+    "Brocolis vapeur",
+  ],
+  dessert: [
+    "Compote de poires",
+    "Yaourt aux fruits",
+    "Flan vanille",
+    "Fruit frais",
+    "Gâteau au chocolat",
+    "Mousse au chocolat",
+    "Tarte aux pommes",
+    "Crème caramel",
+  ],
+};
