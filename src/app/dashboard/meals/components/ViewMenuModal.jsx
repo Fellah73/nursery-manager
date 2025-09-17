@@ -71,7 +71,7 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
       id: "Breakfast",
       name: "Petit-déjeuner",
       icon: Coffee,
-      time: "08:00-09:00",
+      time: "08:00-08:30",
     },
     {
       id: "Lunch",
@@ -349,7 +349,7 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
                   initial={{ opacity: 0, y: -20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.3, delay: 0.2 }}
-                  className={`flex items-center justify-between p-6 border-b ${currentColors.border} ${currentColors.card} backdrop-blur-sm flex-shrink-0`}
+                  className={`flex items-center justify-between p-6 border-b ${currentColors.border} ${currentColors.card} backdrop-blur-sm flex-shrink-0 rounded-t-3xl`}
                 >
                   <div className="flex items-center gap-4">
                     <motion.div
@@ -508,7 +508,7 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
                                                   <span className="text-white/80 text-xs mt-1">
                                                     •
                                                   </span>
-                                                  <span className="text-sm opacity-95 leading-tight">
+                                                  <span className="text-sm tracking-wider font-medium opacity-95 leading-tight">
                                                     {item.length > 15
                                                       ? `${item.substring(
                                                           0,
