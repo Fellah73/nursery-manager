@@ -1,19 +1,16 @@
 import { useUser } from "@/contexts/UserContext";
+import { getCategoryIcon } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
-  Baby,
   Calendar,
   Download,
   Eye,
   Pen,
   Trash,
-  Users,
-  X,
+  X
 } from "lucide-react";
 import { useState } from "react";
-import { CgBoy } from "react-icons/cg";
-import { PiLego } from "react-icons/pi";
 import { useSchedulePDF } from "../../components/SchedulePDF";
 import UpdateScheduleModal from "./UpdateScheduleModal";
 import ScheduleModal from "./ViewSchedule";
@@ -261,20 +258,6 @@ const ScheduleManagementModal = ({
     }
   };
 
-  const getCategoryIcon = (category) => {
-    switch (category) {
-      case "BEBE":
-        return Baby;
-      case "PETIT":
-        return PiLego;
-      case "MOYEN":
-        return CgBoy;
-      case "GRAND":
-        return GiGraduateCap;
-      default:
-        return Users;
-    }
-  };
 
   const CategoryIcon = getCategoryIcon(classroom?.category);
 

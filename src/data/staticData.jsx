@@ -116,9 +116,9 @@ export const sidebarItems = [
         icon: UtensilsCrossed,
       },
       {
-        id: "programme",
+        id: "programmed",
         label: "Programmation",
-        href: "/dashboard/meals/programme",
+        href: "/dashboard/meals/programmed",
         icon: CalendarClock,
       },
     ],

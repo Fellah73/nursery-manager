@@ -1,0 +1,948 @@
+import { useTheme } from "@/contexts/ThemeContext";
+import { useUser } from "@/contexts/UserContext";
+import {
+  allergyIcons,
+  categoryColors,
+  dayLabels,
+  days,
+  getCategoryIcon,
+  mealColors,
+  mealTypes,
+} from "@/data/staticData";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  AlertTriangle,
+  Apple,
+  Check,
+  Edit3,
+  Eye,
+  Plus,
+  Save,
+  Trash2,
+  X,
+} from "lucide-react";
+import { useEffect, useState } from "react";
+import { CgBoy, CgGirl } from "react-icons/cg";
+import UpdateMealModal from "../../components/UpdateMealModal";
+import ViewMealModal from "../../components/ViewMealModal";
+
+const UpdateMenuModal = ({
+  isOpen,
+  onClose,
+  currentColors,
+  category,
+  periodId,
+}) => {
+  const { user } = useUser();
+  const { theme } = useTheme();
+  const [meals, setMeals] = useState({});
+  const [allergicChildren, setAllergicChildren] = useState({});
+  const [updatedMeals, setUpdatedMeals] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveSuccess, setSaveSuccess] = useState(false);
+  const [selectedMeal, setSelectedMeal] = useState(null);
+  const [isMealModalOpen, setIsMealModalOpen] = useState(false);
+  const [showUpdateMealModal, setShowUpdateMealModal] = useState(false);
+
+  const getAllergyIcon = (allergyName) => {
+    return allergyIcons[allergyName] || AlertTriangle;
+  };
+
+  const CategoryIcon = getCategoryIcon(category);
+
+  const colors = categoryColors[category][theme];
+
+  useEffect(() => {
+    if (!isOpen || !category) return;
+
+    const fetchMenuData = async () => {
+      setLoading(true);
+      try {
+        const response = await fetch(
+          `http://localhost:3001/menu/meals/${periodId}?admin_id=${user.id}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch menu data");
+        }
+
+        const data = await response.json();
+        if (!data.success) {
+          throw new Error(data.message || "Failed to fetch menu data");
+        } else {
+          setMeals(data.meals || {});
+        }
+
+        // Fetch children with allergies
+        const fetchChildrenWithAllergies = async () => {
+          try {
+            const response = await fetch(
+              `http://localhost:3001/children/allergies?admin_id=${user.id}&category=${category}`,
+              {
+                method: "GET",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+              }
+            );
+
+            if (!response.ok) {
+              throw new Error("Failed to fetch children with allergies");
+            }
+
+            const data = await response.json();
+            if (!data.success) {
+              throw new Error(
+                data.message || "Failed to fetch children with allergies"
+              );
+            } else {
+              setAllergicChildren(data.childrenWithAllergies || {});
+            }
+          } catch (error) {
+            console.error("Error fetching children with allergies:", error);
+          }
+        };
+
+        fetchChildrenWithAllergies();
+      } catch (error) {
+        console.error("Error fetching menu data:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMenuData();
+  }, [isOpen, category, user?.id]);
+
+  const getMealData = (day, mealType) => {
+    const dayMeals = meals[day] || [];
+    return dayMeals.find((meal) => meal.mealType === mealType);
+  };
+
+  const getMealColor = (mealType) => {
+    const isDark = theme === "dark";
+    return mealColors[mealType]?.[isDark ? "dark" : "light"] || "bg-gray-400";
+  };
+
+  const getMealItems = (meal) => {
+    if (!meal) return [];
+
+    const items = [];
+
+    if (meal.mealType === "Breakfast" || meal.mealType === "Gouter") {
+      if (meal.drink) items.push(meal.drink);
+      if (meal.snack) items.push(meal.snack);
+    } else if (meal.mealType === "Lunch") {
+      if (meal.starter) items.push(meal.starter);
+      if (meal.main_course) items.push(meal.main_course);
+    }
+
+    return items;
+  };
+
+  const isMealUpdated = (day, mealType) => {
+    return updatedMeals.some(
+      (updatedMeal) =>
+        updatedMeal.day === day && updatedMeal.mealType === mealType
+    );
+  };
+
+  const handleViewMeal = (meal) => {
+    setSelectedMeal(meal);
+    setIsMealModalOpen(true);
+  };
+
+  const handleUpdateMeal = (updatedMeal) => {
+    setMeals((prevMeals) => {
+      const updatedMeals = { ...prevMeals };
+      const dayMeals = updatedMeals[updatedMeal.dayOfWeek] || [];
+
+      if (updatedMeal.id) {
+        updatedMeals[updatedMeal.dayOfWeek] = dayMeals.map((meal) =>
+          meal.id === updatedMeal.id ? updatedMeal : meal
+        );
+      } else {
+        updatedMeals[updatedMeal.dayOfWeek] = [...dayMeals, updatedMeal];
+      }
+
+      return updatedMeals;
+    });
+
+    // Also add the meal to updatedMeals tracking
+    setUpdatedMeals((prev) => [
+      ...prev.filter(
+        (meal) =>
+          !(
+            meal.day === updatedMeal.dayOfWeek &&
+            meal.mealType === updatedMeal.mealType
+          )
+      ),
+      { day: updatedMeal.dayOfWeek, mealType: updatedMeal.mealType },
+    ]);
+  };
+
+  const handleCloseMealModal = () => {
+    setIsMealModalOpen(false);
+    setSelectedMeal(null);
+  };
+
+  const handleDeleteMeal = (day, mealTypeId) => {
+    // remove it from the updatedMeals state
+    setUpdatedMeals((prev) =>
+      prev.filter((meal) => meal.day !== day || meal.mealType !== mealTypeId)
+    );
+
+    // remove it from the meals state
+    setMeals((prevMeals) => {
+      const dayMeals = prevMeals[day] || [];
+      const updatedDayMeals = dayMeals.filter((meal) => {
+        return meal.mealType !== mealTypeId;
+      });
+
+      const newMealsState = {
+        ...prevMeals,
+        [day]: updatedDayMeals,
+      };
+
+      return newMealsState;
+    });
+
+    setSelectedMeal(null);
+  };
+
+  const handleSaveMenu = async () => {
+    setSaving(true);
+    try {
+      const payload = {
+        meals: Object.values(meals).flat(),
+        category: category,
+      };
+
+      console.log("period id", periodId);
+
+      console.log("Payload to be sent:", payload);
+
+      const response = await fetch(
+        `http://localhost:3001/menu/period/${periodId}/meals/bulk?admin_id=${user.id}`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to update menu");
+      }
+
+      const data = await response.json();
+
+      if (!data.success) {
+        console.error("Failed to update menu", data.message);
+        alert("Erreur lors de la mise à jour");
+      } else {
+        console.log("Menu updated successfully:", data);
+
+        setSaveSuccess(true);
+
+        setTimeout(() => {
+          setSaveSuccess(false);
+          setUpdatedMeals([]);
+          onClose();
+        }, 2000);
+      }
+    } catch (error) {
+      console.error("Error updating menu:", error);
+      alert("Erreur lors de la mise à jour du menu");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <>
+      <motion.div
+        className="fixed inset-0 z-50 overflow-hidden"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.3 }}
+      >
+        {/* Overlay */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-all duration-300"
+          onClick={onClose}
+        />
+
+        {/* Modal Container */}
+        <div className="flex items-center justify-center min-h-screen p-4">
+          <motion.div
+            initial={{ scale: 0.8, opacity: 0, y: 50 }}
+            animate={{ scale: 1, opacity: 1, y: 0 }}
+            exit={{ scale: 0.8, opacity: 0, y: 50 }}
+            transition={{
+              duration: 0.4,
+              type: "spring",
+              damping: 25,
+              stiffness: 300,
+            }}
+            className={`relative rounded-3xl shadow-2xl max-w-[95vw] w-full`}
+            style={{ height: "90vh" }}
+          >
+            {/* Animation de succès overlay */}
+            <AnimatePresence>
+              {saveSuccess && (
+                <motion.div
+                  className="absolute inset-0 bg-emerald-500/20 backdrop-blur-sm z-10 flex items-center justify-center rounded-3xl"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <motion.div
+                    className="bg-white/10 rounded-full p-8"
+                    initial={{ scale: 0, rotate: -180 }}
+                    animate={{ scale: 1, rotate: 0 }}
+                    transition={{
+                      delay: 0.2,
+                      duration: 1.5,
+                      type: "spring",
+                      damping: 15,
+                    }}
+                  >
+                    <Check
+                      className="w-16 h-16 text-emerald-400"
+                      strokeWidth={3}
+                    />
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* Flex Container */}
+            <div className="flex h-full gap-x-8">
+              {/* Section principale avec animations */}
+              <motion.div
+                initial={{ opacity: 0, x: -100 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 1.5, delay: 0.1 }}
+                className={`flex-1 flex flex-col min-w-0 ${currentColors.bg} rounded-3xl shadow-2xl ${currentColors.border} border-2`}
+              >
+                {/* Header */}
+                <motion.div
+                  initial={{ opacity: 0, y: -20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.2 }}
+                  className={`flex items-center justify-between p-6 border-b ${currentColors.border} ${currentColors.card} backdrop-blur-sm flex-shrink-0 rounded-t-3xl`}
+                >
+                  <div className="flex items-center gap-4">
+                    <motion.div
+                      initial={{ scale: 0 }}
+                      animate={{ scale: 1 }}
+                      transition={{ duration: 0.3, delay: 0.3 }}
+                      className={`w-12 h-12 ${colors.iconBg} rounded-2xl flex items-center justify-center shadow-lg`}
+                    >
+                      <CategoryIcon className={`size-6 ${colors.iconColor}`} />
+                    </motion.div>
+                    <div>
+                      <motion.h2
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.3, delay: 0.4 }}
+                        className={`text-2xl font-bold ${currentColors.text.primary} mb-1`}
+                      >
+                        Modifier Menu - Catégorie {category}
+                      </motion.h2>
+                      <motion.p
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.3, delay: 0.5 }}
+                        className={`text-lg ${currentColors.text.secondary}`}
+                      >
+                        Planning hebdomadaire des repas
+                      </motion.p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <motion.button
+                      onClick={handleSaveMenu}
+                      disabled={saving || saveSuccess}
+                      className="px-4 py-2 bg-gradient-to-r from-emerald-500 to-teal-600 text-white rounded-xl font-semibold hover:from-emerald-600 hover:to-teal-700 transition-all duration-200 flex items-center gap-2 disabled:opacity-50 relative overflow-hidden"
+                      whileHover={{ scale: saving || saveSuccess ? 1 : 1.02 }}
+                      whileTap={{ scale: saving || saveSuccess ? 1 : 0.98 }}
+                    >
+                      <AnimatePresence mode="wait">
+                        {saving ? (
+                          <motion.div
+                            key="saving"
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: -20 }}
+                            className="flex items-center gap-2"
+                          >
+                            <motion.div
+                              animate={{ rotate: 360 }}
+                              transition={{
+                                duration: 1,
+                                repeat: Infinity,
+                                ease: "linear",
+                              }}
+                            >
+                              <Save className="w-4 h-4" />
+                            </motion.div>
+                            Sauvegarde...
+                          </motion.div>
+                        ) : saveSuccess ? (
+                          <motion.div
+                            key="success"
+                            initial={{ opacity: 0, scale: 0.5 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.5 }}
+                            className="flex items-center gap-2"
+                          >
+                            <Check className="w-4 h-4" />
+                            Sauvegardé!
+                          </motion.div>
+                        ) : (
+                          <motion.div
+                            key="save"
+                            initial={{ opacity: 0, x: -20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            exit={{ opacity: 0, x: 20 }}
+                            className="flex items-center gap-2"
+                          >
+                            <Save className="w-4 h-4" />
+                            Sauvegarder
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.button>
+                    <motion.button
+                      initial={{ scale: 0, rotate: -180 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{ duration: 0.3, delay: 0.6 }}
+                      onClick={onClose}
+                      className={`w-10 h-10 ${currentColors.button.secondary} rounded-xl flex items-center justify-center transition-all duration-200 hover:scale-105`}
+                    >
+                      <X className="w-5 h-5" />
+                    </motion.button>
+                  </div>
+                </motion.div>
+
+                {/* Content - Menu Table */}
+                <div className="flex-1 overflow-hidden">
+                  {loading ? (
+                    <div className="flex items-center justify-center h-full">
+                      <motion.div
+                        animate={{ rotate: 360 }}
+                        transition={{
+                          duration: 1,
+                          repeat: Infinity,
+                          ease: "linear",
+                        }}
+                        className="rounded-full h-12 w-12 border-b-2 border-emerald-500"
+                      />
+                    </div>
+                  ) : (
+                    <motion.div
+                      initial={{ opacity: 0, y: 20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.4, delay: 0.3 }}
+                      className="h-full overflow-auto p-6"
+                    >
+                      {/* Table des repas */}
+                      <table className="w-full border-collapse min-w-[800px]">
+                        {/* Table Header */}
+                        <thead className={currentColors.text.secondary}>
+                          <tr>
+                            <th className="w-32 p-4 text-left top-0 bg-inherit">
+                              <div className="font-semibold text-sm uppercase tracking-wide">
+                                Jour
+                              </div>
+                            </th>
+                            {mealTypes.map((mealType, index) => (
+                              <motion.th
+                                key={mealType.id}
+                                initial={{ opacity: 0, y: -10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{
+                                  duration: 0.3,
+                                  delay: 0.4 + index * 0.1,
+                                }}
+                                className="p-4 min-w-60 sticky top-0 bg-inherit"
+                              >
+                                <div className="flex flex-row justify-between items-center px-4">
+                                  <div className="flex items-center gap-2 mb-2">
+                                    <mealType.icon className="w-5 h-5" />
+                                    <span className="font-semibold text-lg">
+                                      {mealType.name}
+                                    </span>
+                                  </div>
+                                  <span className="text-base opacity-75">
+                                    {mealType.time}
+                                  </span>
+                                </div>
+                              </motion.th>
+                            ))}
+                          </tr>
+                        </thead>
+                        {/* Table Body */}
+                        <tbody>
+                          {days.map((day, dayIndex) => (
+                            <motion.tr
+                              key={dayIndex}
+                              initial={{ opacity: 0, x: -20 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              transition={{ delay: 0.5 + dayIndex * 0.1 }}
+                              className={`border-t ${currentColors.border}/30`}
+                            >
+                              {/* Day Label */}
+                              <td className="p-4">
+                                <div
+                                  className={`font-medium ${currentColors.text.primary} text-lg`}
+                                >
+                                  {dayLabels[day]}
+                                </div>
+                              </td>
+
+                              {/* Meal Slots */}
+                              {mealTypes.map((mealType, mealIndex) => {
+                                const mealData = getMealData(day, mealType.id);
+
+                                return (
+                                  <td
+                                    key={`${day}-${mealType.id}`}
+                                    className="p-2"
+                                  >
+                                    {mealData ? (
+                                      // Meal exists - Show meal card with content and buttons
+                                      <motion.div
+                                        initial={{ opacity: 0, scale: 0.8 }}
+                                        animate={{
+                                          opacity: 1,
+                                          scale: 1,
+                                          boxShadow: isMealUpdated(
+                                            day,
+                                            mealType.id
+                                          )
+                                            ? "0 0 20px rgba(34, 197, 94, 0.6)"
+                                            : "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                                        }}
+                                        transition={{
+                                          delay:
+                                            0.6 +
+                                            dayIndex * 0.1 +
+                                            mealIndex * 0.05,
+                                          boxShadow: {
+                                            duration: 0.8,
+                                            repeat: isMealUpdated(
+                                              day,
+                                              mealType.id
+                                            )
+                                              ? 3
+                                              : 0,
+                                          },
+                                        }}
+                                        whileHover={{ scale: 1.02 }}
+                                        className={`${getMealColor(
+                                          mealType.id
+                                        )} rounded-xl p-4 ${
+                                          theme === "dark"
+                                            ? "text-white"
+                                            : "text-white"
+                                        } shadow-lg relative group min-h-32`}
+                                      >
+                                        {/* Updated indicator */}
+                                        <AnimatePresence>
+                                          {isMealUpdated(day, mealType.id) && (
+                                            <motion.div
+                                              className="absolute -top-1 -right-1 size-5 bg-emerald-500 rounded-full flex items-center justify-center"
+                                              initial={{ scale: 0, opacity: 0 }}
+                                              animate={{ scale: 1, opacity: 1 }}
+                                              exit={{ scale: 0, opacity: 0 }}
+                                              transition={{ duration: 0.3 }}
+                                            >
+                                              <Check
+                                                className="size-3 text-white"
+                                                strokeWidth={3}
+                                              />
+                                            </motion.div>
+                                          )}
+                                        </AnimatePresence>
+
+                                        {/* Meal content */}
+                                        <div className="flex flex-col h-full justify-between">
+                                          {/* Liste des éléments avec points */}
+                                          <div className="flex-1 space-y-1 mb-3">
+                                            {getMealItems(mealData).map(
+                                              (item, index) => (
+                                                <div
+                                                  key={index}
+                                                  className="flex items-start gap-2"
+                                                >
+                                                  <span className="text-white/80 text-xs mt-1">
+                                                    •
+                                                  </span>
+                                                  <span className="text-sm font-medium tracking-wider opacity-95 leading-tight">
+                                                    {item.length > 35
+                                                      ? `${item.substring(
+                                                          0,
+                                                          35
+                                                        )}...`
+                                                      : item}
+                                                  </span>
+                                                </div>
+                                              )
+                                            )}
+                                          </div>
+
+                                          {/* Action buttons - Bottom */}
+                                          <div className="flex justify-center gap-2">
+                                            <motion.button
+                                              whileHover={{ scale: 1.1 }}
+                                              whileTap={{ scale: 0.95 }}
+                                              onClick={() =>
+                                                handleViewMeal(mealData)
+                                              }
+                                              className="p-1.5 bg-white/20 border border-white/30 rounded-lg hover:bg-white/30 transition-colors backdrop-blur-sm"
+                                              title="Voir le repas"
+                                            >
+                                              <Eye className="size-4" />
+                                            </motion.button>
+                                            <motion.button
+                                              whileHover={{ scale: 1.1 }}
+                                              whileTap={{ scale: 0.95 }}
+                                              onClick={() => {
+                                                setSelectedMeal(mealData);
+                                                setShowUpdateMealModal(true);
+                                              }}
+                                              className="p-1.5 bg-white/20 border border-white/30 rounded-lg hover:bg-white/30 transition-colors backdrop-blur-sm"
+                                              title="Modifier le repas"
+                                            >
+                                              <Edit3 className="size-4" />
+                                            </motion.button>
+                                            <motion.button
+                                              whileHover={{ scale: 1.1 }}
+                                              whileTap={{ scale: 0.95 }}
+                                              className="p-1.5 bg-red-500/30 border border-white/30 rounded-lg hover:bg-red-500/50 transition-colors backdrop-blur-sm"
+                                              title="Supprimer le repas"
+                                              onClick={() => {
+                                                handleDeleteMeal(
+                                                  day,
+                                                  mealType.id
+                                                );
+                                              }}
+                                            >
+                                              <Trash2 className="size-4" />
+                                            </motion.button>
+                                          </div>
+                                        </div>
+                                      </motion.div>
+                                    ) : (
+                                      // Empty slot
+                                      <motion.button
+                                        initial={{ opacity: 0, scale: 0.8 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        transition={{
+                                          delay:
+                                            0.6 +
+                                            dayIndex * 0.1 +
+                                            mealIndex * 0.05,
+                                        }}
+                                        whileHover={{ scale: 1.02 }}
+                                        whileTap={{ scale: 0.98 }}
+                                        className={`w-full h-32 ${currentColors.card} border-2 border-dashed ${currentColors.border} rounded-xl flex flex-col items-center justify-center gap-2 transition-all duration-200 hover:border-emerald-400 group`}
+                                        onClick={() => {
+                                          setSelectedMeal({
+                                            dayOfWeek: day,
+                                            mealType: mealType.id,
+                                            category: category,
+                                          });
+                                          setShowUpdateMealModal(true);
+                                        }}
+                                      >
+                                        <Plus
+                                          className={`size-6 ${currentColors.text.secondary} group-hover:text-emerald-400`}
+                                        />
+                                        <span
+                                          className={`text-sm ${currentColors.text.secondary} group-hover:text-emerald-400`}
+                                        >
+                                          Ajouter {mealType.name.toLowerCase()}
+                                        </span>
+                                      </motion.button>
+                                    )}
+                                  </td>
+                                );
+                              })}
+                            </motion.tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </motion.div>
+                  )}
+                </div>
+              </motion.div>
+
+              {/* Allergies Sidebar avec animations */}
+              <motion.div
+                initial={{ opacity: 0, x: 50 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.4, delay: 0.2 }}
+                className={`w-96 flex-shrink-0 ${currentColors.bg} rounded-3xl shadow-2xl ${currentColors.border} border-2 flex flex-col`}
+              >
+                {/* Header des allergies */}
+                <motion.div
+                  initial={{ opacity: 0, y: -20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3, delay: 0.4 }}
+                  className="p-4 border-b border-gray-600/30 flex-shrink-0"
+                >
+                  <div className="flex items-center gap-2 mb-2">
+                    <motion.div
+                      initial={{ scale: 0, rotate: -180 }}
+                      animate={{ scale: 1, rotate: 0 }}
+                      transition={{ duration: 0.3, delay: 0.5 }}
+                    >
+                      <Apple className={`size-6 text-red-500`} />
+                    </motion.div>
+                    <h3
+                      className={`font-bold text-lg ${currentColors.text.primary}`}
+                    >
+                      Allergies Alimentaires
+                    </h3>
+                  </div>
+                  <p className={`text-sm ${currentColors.text.secondary}`}>
+                    Enfants avec restrictions alimentaires
+                  </p>
+                </motion.div>
+
+                {/* Content des allergies */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: 0.5 }}
+                  className="flex-1 p-4 overflow-y-auto"
+                >
+                  <div className="space-y-4">
+                    {Object.keys(allergicChildren).length === 0 ? (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.3, delay: 0.6 }}
+                        className="text-center py-8"
+                      >
+                        <div
+                          className={`w-16 h-16 rounded-full ${currentColors.card} flex items-center justify-center mx-auto mb-3`}
+                        >
+                          <AlertTriangle
+                            className={`w-8 h-8 ${currentColors.text.secondary} opacity-50`}
+                          />
+                        </div>
+                        <p
+                          className={`text-sm ${currentColors.text.secondary}`}
+                        >
+                          Aucune allergie signalée pour cette catégorie
+                        </p>
+                      </motion.div>
+                    ) : (
+                      Object.entries(allergicChildren).map(
+                        ([allergyName, children], allergyIndex) => {
+                          const AllergyIcon = getAllergyIcon(allergyName);
+
+                          return (
+                            <motion.div
+                              key={allergyName}
+                              initial={{ opacity: 0, y: 20 }}
+                              animate={{ opacity: 1, y: 0 }}
+                              transition={{ delay: 0.6 + allergyIndex * 0.2 }}
+                              className={`${currentColors.card} rounded-xl border ${currentColors.border} shadow-sm overflow-hidden`}
+                            >
+                              {/* Allergie Header */}
+                              <motion.div
+                                initial={{ opacity: 0, x: -20 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{ delay: 0.7 + allergyIndex * 0.2 }}
+                                className={`bg-gradient-to-r from-red-500/10 to-orange-500/10 p-3 border-b ${currentColors.border}`}
+                              >
+                                <div className="flex items-center gap-3">
+                                  <motion.div
+                                    initial={{ scale: 0, rotate: -180 }}
+                                    animate={{ scale: 1, rotate: 0 }}
+                                    transition={{
+                                      delay: 0.8 + allergyIndex * 0.2,
+                                    }}
+                                    className="w-8 h-8 bg-red-500/20 rounded-lg flex items-center justify-center"
+                                  >
+                                    <AllergyIcon className="w-4 h-4 text-red-600 dark:text-red-400" />
+                                  </motion.div>
+                                  <div className="flex-1">
+                                    <h4
+                                      className={`font-semibold text-sm ${currentColors.text.primary}`}
+                                    >
+                                      {allergyName}
+                                    </h4>
+                                    <p
+                                      className={`text-xs ${currentColors.text.secondary}`}
+                                    >
+                                      {children.length} enfant
+                                      {children.length > 1 ? "s" : ""}
+                                    </p>
+                                  </div>
+                                </div>
+                              </motion.div>
+
+                              {/* Liste des enfants */}
+                              <div className="p-3 space-y-3">
+                                {children.map((child, childIndex) => (
+                                  <motion.div
+                                    key={`${child.child_name}-${childIndex}`}
+                                    initial={{ opacity: 0, x: 20, scale: 0.9 }}
+                                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                                    transition={{
+                                      delay:
+                                        0.9 +
+                                        allergyIndex * 0.2 +
+                                        childIndex * 0.1,
+                                    }}
+                                    whileHover={{ scale: 1.02 }}
+                                    className="flex items-center gap-3 p-2 rounded-lg transition-all duration-200"
+                                  >
+                                    {/* Photo de profil avec genre */}
+                                    <motion.div
+                                      initial={{ scale: 0 }}
+                                      animate={{ scale: 1 }}
+                                      transition={{
+                                        delay:
+                                          1 +
+                                          allergyIndex * 0.2 +
+                                          childIndex * 0.1,
+                                      }}
+                                      className="relative"
+                                    >
+                                      <div className="size-14 rounded-full overflow-hidden">
+                                        {child.profile_picture ? (
+                                          <img
+                                            src={child.profile_picture}
+                                            alt={child.child_name}
+                                            className="w-full h-full object-cover"
+                                          />
+                                        ) : (
+                                          <div
+                                            className={`size-full rounded-full flex items-center justify-center ${
+                                              child.gender === "H"
+                                                ? "bg-blue-400"
+                                                : "bg-pink-300"
+                                            } ring-2 ring-white shadow-lg`}
+                                          >
+                                            {child.gender === "H" ? (
+                                              <CgBoy
+                                                className={`w-6 h-6 text-white`}
+                                              />
+                                            ) : (
+                                              <CgGirl
+                                                className={`w-6 h-6 text-white`}
+                                              />
+                                            )}
+                                          </div>
+                                        )}
+                                      </div>
+
+                                      {/* Badge genre */}
+                                      {child.profile_picture && (
+                                        <div
+                                          className={`absolute -bottom-1 right-0 size-4 rounded-full flex items-center justify-center text-white text-xs font-bold ${
+                                            child.gender === "F"
+                                              ? "bg-gradient-to-br from-pink-400 to-pink-600"
+                                              : "bg-gradient-to-br from-blue-400 to-blue-600"
+                                          }`}
+                                        />
+                                      )}
+                                    </motion.div>
+
+                                    {/* Informations enfant */}
+                                    <div className="flex-1 min-w-0">
+                                      <motion.h5
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        transition={{
+                                          delay:
+                                            1.1 +
+                                            allergyIndex * 0.2 +
+                                            childIndex * 0.1,
+                                        }}
+                                        className={`font-semibold text-base ${currentColors.text.primary} truncate`}
+                                      >
+                                        {child.child_name}
+                                      </motion.h5>
+                                      <motion.p
+                                        initial={{ opacity: 0, y: 5 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        transition={{
+                                          delay:
+                                            1.2 +
+                                            allergyIndex * 0.2 +
+                                            childIndex * 0.1,
+                                        }}
+                                        className={`text-xs tracking-wider ${currentColors.text.secondary} truncate`}
+                                      >
+                                        {child.classroom}
+                                      </motion.p>
+                                    </div>
+                                  </motion.div>
+                                ))}
+                              </div>
+                            </motion.div>
+                          );
+                        }
+                      )
+                    )}
+                  </div>
+                </motion.div>
+              </motion.div>
+            </div>
+          </motion.div>
+        </div>
+      </motion.div>
+      {/* View Meal Modal */}
+      {selectedMeal && (
+        <ViewMealModal
+          isOpen={isMealModalOpen}
+          onClose={handleCloseMealModal}
+          currentColors={currentColors}
+          mealData={selectedMeal}
+          category={category}
+        />
+      )}
+      {/* Update Meal Modal */}
+      {selectedMeal && showUpdateMealModal && (
+        <UpdateMealModal
+          type={selectedMeal.id ? "Modifier" : "Ajouter"}
+          isOpen={showUpdateMealModal}
+          onClose={() => setShowUpdateMealModal(false)}
+          currentColors={currentColors}
+          mealData={selectedMeal}
+          category={category}
+          onSave={(updatedMeal) => {
+            handleUpdateMeal(updatedMeal);
+          }}
+        />
+      )}
+    </>
+  );
+};
+
+export default UpdateMenuModal;
