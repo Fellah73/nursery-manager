@@ -253,6 +253,7 @@ const styles = StyleSheet.create({
     color: "#6b7280",
     fontWeight: "bold",
     textTransform: "uppercase",
+    marginBottom: 2,
   },
 
   mealItemValue: {
@@ -303,8 +304,6 @@ const styles = StyleSheet.create({
 
 // Composant Document PDF pour les menus
 const MenuPDFDocument = ({ weeklyMenu, category, menuInfos }) => {
- 
-
   const formatDate = (dateString) => {
     if (!dateString) return "Non spécifiée";
     const date = new Date(dateString);

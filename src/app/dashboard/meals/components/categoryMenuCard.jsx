@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Eye, Pen } from "lucide-react";
+import { Download, Eye, Pen } from "lucide-react";
 
 const CategoryMenuCard = ({
   category,
@@ -9,6 +9,7 @@ const CategoryMenuCard = ({
   getClassCategoryIcon,
   onEdit,
   onView,
+  onExport,
   onSelect,
 }) => {
   const CategoryIcon = getClassCategoryIcon(category);
@@ -325,7 +326,7 @@ const CategoryMenuCard = ({
           </motion.div>
 
           {/* Boutons d'action */}
-          <div className="flex space-x-3">
+          <div className="flex space-x-3" onClick={() => onSelect()}>
             <motion.button
               custom={0}
               variants={buttonVariants}
@@ -333,7 +334,6 @@ const CategoryMenuCard = ({
               whileTap="tap"
               className={` flex items-center justify-center p-3 ${colors.iconBg} rounded-xl transition-all duration-200`}
               onClick={() => {
-                onSelect();
                 onView();
               }}
             >
@@ -347,12 +347,25 @@ const CategoryMenuCard = ({
               whileTap="tap"
               className={`flex items-center justify-center p-3 ${colors.iconBg} rounded-xl transition-all duration-200`}
               onClick={() => {
-                onSelect();
                 onEdit();
               }}
             >
               <Pen className={`size-5 ${colors.iconColor}`} />
             </motion.button>
+            {data?.[0]?._count?.uniqueDays > 0 && (
+              <motion.button
+                custom={1}
+                variants={buttonVariants}
+                whileHover="hover"
+                whileTap="tap"
+                className={`flex items-center justify-center p-3 ${colors.iconBg} rounded-xl transition-all duration-200`}
+                onClick={() => {
+                  onExport();
+                }}
+              >
+                <Download className={`size-5 ${colors.iconColor}`} />
+              </motion.button>
+            )}
           </div>
         </div>
       </motion.div>

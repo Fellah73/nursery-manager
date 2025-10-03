@@ -7,6 +7,7 @@ import { GiMeal } from "react-icons/gi";
 import { PiLego } from "react-icons/pi";
 import CategoryMenuCard from "./categoryMenuCard";
 import UpdateMenuModal from "./HandleMenuModal";
+import { useMenuPDF } from "./MenuPDF";
 import ViewMenuModal from "./ViewMenuModal";
 
 const MealsManagmentPage = () => {
@@ -18,6 +19,56 @@ const MealsManagmentPage = () => {
   const [showEditModal, setShowEditModal] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [isUpdated, setIsUpdated] = useState(true);
+  const { generatePDF } = useMenuPDF();
+
+  const handleExportPDF = async (weeklyMenu, menuInfos, category) => {
+    if (!weeklyMenu) {
+      console.error("No menu details available for PDF generation.");
+      return;
+    }
+    try {
+      const result = await generatePDF(weeklyMenu, category, menuInfos);
+      if (result.success) {
+        console.log(`PDF généré: ${result.fileName}`);
+      } else {
+        console.error("Erreur:", result.error);
+      }
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+    }
+  };
+
+  const fetchSelectedMenu = async (category) => {
+    if (!user) return;
+
+    try {
+      const response = await fetch(
+        `http://localhost:3001/menu/meals/${menuData[category][0]?.id}?admin_id=${user.id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch menu details.");
+      }
+
+      const data = await response.json();
+      if (!data.success) {
+        console.error("Failed to fetch menu", data.message);
+      } else {
+        if (data.meals) {
+          console.log("Fetched meals for PDF export:", data.meals);
+          await handleExportPDF(data.meals, data.menuInfos, category);
+        }
+      }
+    } catch (error) {
+      console.error("Error fetching menu:", error);
+    }
+  };
 
   useEffect(() => {
     if (!user) return;
@@ -159,7 +210,6 @@ const MealsManagmentPage = () => {
     },
   };
 
-  // Ordre des catégories pour l'affichage
   const categoryOrder = ["BEBE", "PETIT", "MOYEN", "GRAND"];
 
   return (
@@ -230,6 +280,10 @@ const MealsManagmentPage = () => {
                           setIsUpdated(false);
                           setShowEditModal(true);
                         }}
+                        onExport={async () => {
+                          console.log("Exporting PDF for category:", category);
+                          await fetchSelectedMenu(category);
+                        }}
                         onSelect={() => setSelectedCategory(category)}
                       />
                     </motion.div>
@@ -243,7 +297,9 @@ const MealsManagmentPage = () => {
       {showEditModal && selectedCategory && (
         <UpdateMenuModal
           periodId={
-            menuData[selectedCategory] ? menuData[selectedCategory][0].id : 'new'
+            menuData[selectedCategory]
+              ? menuData[selectedCategory][0].id
+              : "new"
           }
           isOpen={showEditModal}
           onClose={() => setShowEditModal(false)}

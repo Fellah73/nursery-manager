@@ -7,13 +7,15 @@ import {
   Download,
   Eye,
   Pen,
+  Plus,
   Trash,
   X,
 } from "lucide-react";
 import { useState } from "react";
-import ViewMenuModal from "./ViewMenuModal";
-import UpdateMenuModal from "./HandleMenuModal";
 import { useMenuPDF } from "../../components/MenuPDF";
+import CreateMenuPeriodModal from "./CreateMenuPeriodModal";
+import UpdateMenuModal from "./HandleMenuModal";
+import ViewMenuModal from "./ViewMenuModal";
 
 const formatDate = (dateString) => {
   if (!dateString) return "Non définie";
@@ -177,6 +179,8 @@ const MenuManagementModal = ({
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showViewModal, setShowViewModal] = useState(false);
   const [selectedMenu, setSelectedMenu] = useState(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+
   const { generatePDF } = useMenuPDF();
 
   const fetchSelectedMenu = async (menuId) => {
@@ -336,14 +340,29 @@ const MenuManagementModal = ({
                       </p>
                     </div>
                   </div>
-                  <motion.button
-                    whileHover={{ scale: 1.1, rotate: 90 }}
-                    whileTap={{ scale: 0.9 }}
-                    onClick={handleClose}
-                    className={`p-3 rounded-2xl transition-all duration-200 ${currentColors.button.secondary}`}
-                  >
-                    <X className="w-6 h-6" />
-                  </motion.button>
+                  <div className="flex flex-row space-x-3">
+                    {menus.length > 0 && (
+                      <motion.button
+                        onClick={() => {
+                          setIsUpdated(false);
+                          setShowCreateModal(true);
+                        }}
+                        whileHover={{ scale: 1.1 }}
+                        whileTap={{ scale: 0.9 }}
+                        className={`flex flex-row items-center justify-center font-semibold tracking-wider text-sm p-2 rounded-lg ${currentColors.button.primary}`}
+                      >
+                        <Plus className="size-7 inline-block" />
+                      </motion.button>
+                    )}
+                    <motion.button
+                      whileHover={{ scale: 1.1, rotate: 90 }}
+                      whileTap={{ scale: 0.9 }}
+                      onClick={handleClose}
+                      className={`p-3 rounded-2xl transition-all duration-200 ${currentColors.button.secondary}`}
+                    >
+                      <X className="w-6 h-6" />
+                    </motion.button>
+                  </div>
                 </div>
               </div>
 
@@ -388,16 +407,24 @@ const MenuManagementModal = ({
                     className={`p-8 rounded-2xl text-center ${currentColors.card} ${currentColors.border} border`}
                   >
                     <Calendar
-                      className={`w-16 h-16 mx-auto mb-4 ${currentColors.text.secondary} opacity-50`}
+                      className={`w-16 h-16 mx-auto mb-4 ${currentColors.text.primary} opacity-75`}
                     />
                     <h3
-                      className={`text-xl font-bold mb-2 ${currentColors.text.primary}`}
+                      className={`text-xl font-bold mb-2 ${currentColors.text.secondary}`}
                     >
-                      Aucun emploi du temps trouvé
+                      Aucun menu programmé trouvé
                     </h3>
-                    <p className={currentColors.text.secondary}>
-                      Cette classe n'a pas encore d'emplois du temps programmés.
-                    </p>
+                    <motion.button
+                      onClick={() => {
+                        setIsUpdated(false);
+                        setShowCreateModal(true);
+                      }}
+                      whileHover={{ scale: 1.1 }}
+                      whileTap={{ scale: 0.9 }}
+                      className={`mt-4 font-semibold tracking-wider text-lg px-5 py-3 rounded-md ${currentColors.button.primary}`}
+                    >
+                      Créer un emploi du temps
+                    </motion.button>
                   </motion.div>
                 ) : (
                   <div className="space-y-4">
@@ -453,7 +480,21 @@ const MenuManagementModal = ({
           menuItems={menuItems}
         />
       )}
-      {/*  */}
+      {/* create menu period modal */}
+      {showCreateModal && (
+        <CreateMenuPeriodModal
+          isOpen={showCreateModal}
+          onClose={() => {
+            setShowCreateModal(false);
+            onClose();
+          }}
+          onSuccess={() => {
+            setIsUpdated(true);
+          }}
+          currentColors={currentColors}
+          category={category}
+        />
+      )}
     </>
   );
 };
