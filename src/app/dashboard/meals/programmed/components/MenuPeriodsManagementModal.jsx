@@ -202,7 +202,7 @@ const MenuManagementModal = ({
         console.error("Failed to fetch menu", data.message);
       } else {
         if (data.meals) {
-          await handleExportPDF(data.meals);
+          await handleExportPDF(data.meals, data.menuInfos);
         }
       }
     } catch (error) {
@@ -210,13 +210,14 @@ const MenuManagementModal = ({
     }
   };
 
-  const handleExportPDF = async (weeklyMenu) => {
+  const handleExportPDF = async (weeklyMenu, menuInfos) => {
     if (!weeklyMenu) {
       console.error("No menu details available for PDF generation.");
       return;
     }
     try {
-      const result = await generatePDF(weeklyMenu, category);
+      console.log("Génération du PDF pour la catégorie:", category);
+      const result = await generatePDF(weeklyMenu, category, menuInfos);
       if (result.success) {
         console.log(`PDF généré: ${result.fileName}`);
       } else {

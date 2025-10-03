@@ -1,12 +1,11 @@
-import React from "react";
 import {
   Document,
+  Image,
   Page,
+  StyleSheet,
   Text,
   View,
-  StyleSheet,
   pdf,
-  Image,
 } from "@react-pdf/renderer";
 
 // Styles pour le PDF en format portrait
@@ -27,7 +26,7 @@ const styles = StyleSheet.create({
     backgroundImage:
       "linear-gradient(135deg, #059669 0%, #047857 50%, #065f46 100%)",
     padding: 20,
-    marginBottom: 20,
+    marginBottom: 5,
     position: "relative",
   },
 
@@ -46,10 +45,9 @@ const styles = StyleSheet.create({
   },
 
   logo: {
-    width: 45,
-    height: 45,
+    width: 35,
+    height: 35,
     borderRadius: 50,
-    backgroundColor: "white",
     marginRight: 12,
     flexDirection: "column",
     alignItems: "center",
@@ -100,42 +98,85 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
 
-  // Corps du document
-  content: {
-    padding: 15,
-    flex: 1,
-    marginBottom: 50,
-  },
-
-  classInfoHeader: {
-    flexDirection: "row",
-    justifyContent: "center",
-    marginBottom: 20,
-    backgroundColor: "#f0fdf4",
-    padding: 12,
-    borderRadius: 8,
-    borderLeftWidth: 4,
-    borderLeftColor: "#059669",
-  },
-
-  classInfoItem: {
-    flexDirection: "column",
-    alignItems: "center",
+  // Section période améliorée
+  periodSection: {
     marginHorizontal: 15,
+    marginBottom: 5,
+    backgroundColor: "white",
+    borderRadius: 10,
+    borderWidth: 2,
+    borderColor: "#059669",
+    padding: 15,
+    position: "relative",
+    overflow: "hidden",
   },
 
-  classInfoLabel: {
-    fontSize: 8,
-    color: "#374151",
-    marginBottom: 2,
+  periodHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 5,
+  },
+
+  periodLabel: {
+    fontSize: 10,
+    color: "#047857",
+    fontWeight: "bold",
+    textTransform: "uppercase",
+    letterSpacing: 1.5,
+    backgroundColor: "#ffffff",
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+
+  periodDates: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+
+  dateBox: {
+    backgroundColor: "#ffffff",
+    borderRadius: 8,
+    padding: 10,
+    minWidth: 120,
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#a7f3d0",
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 3,
+  },
+
+  dateLabel: {
+    fontSize: 7,
+    color: "#6b7280",
     textTransform: "uppercase",
     fontWeight: "bold",
+    marginBottom: 4,
+    letterSpacing: 0.5,
   },
 
-  classInfoValue: {
+  dateValue: {
     fontSize: 11,
     fontWeight: "bold",
     color: "#059669",
+  },
+
+  dateSeparator: {
+    fontSize: 18,
+    color: "#059669",
+    fontWeight: "bold",
+    marginHorizontal: 5,
+  },
+
+  // Corps du document
+  content: {
+    paddingHorizontal: 15,
+    flex: 1,
   },
 
   // Grille des menus
@@ -145,7 +186,7 @@ const styles = StyleSheet.create({
   },
 
   daySection: {
-    marginBottom: 15,
+    marginBottom: 5,
     backgroundColor: "#ffffff",
     borderRadius: 8,
     borderWidth: 1,
@@ -155,12 +196,12 @@ const styles = StyleSheet.create({
 
   dayHeader: {
     backgroundColor: "#059669",
-    padding: 8,
+    padding: 6,
     alignItems: "center",
   },
 
   dayHeaderText: {
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: "bold",
     color: "white",
     textTransform: "uppercase",
@@ -169,31 +210,31 @@ const styles = StyleSheet.create({
 
   mealsContainer: {
     flexDirection: "row",
-    minHeight: 120,
+    minHeight: 90,
   },
 
   mealColumn: {
     flex: 1,
-    padding: 8,
+    padding: 6,
     borderRightWidth: 1,
     borderRightColor: "#e5e7eb",
   },
 
   lastMealColumn: {
     flex: 1,
-    padding: 8,
+    padding: 6,
   },
 
   mealHeader: {
     backgroundColor: "#f3f4f6",
-    padding: 4,
-    marginBottom: 6,
-    borderRadius: 4,
+    padding: 3,
+    marginBottom: 4,
+    borderRadius: 3,
     alignItems: "center",
   },
 
   mealHeaderText: {
-    fontSize: 8,
+    fontSize: 7,
     fontWeight: "bold",
     color: "#374151",
     textTransform: "uppercase",
@@ -204,20 +245,20 @@ const styles = StyleSheet.create({
   },
 
   mealItem: {
-    marginBottom: 3,
+    marginBottom: 2,
   },
 
   mealItemLabel: {
-    fontSize: 7,
+    fontSize: 6,
     color: "#6b7280",
     fontWeight: "bold",
     textTransform: "uppercase",
   },
 
   mealItemValue: {
-    fontSize: 8,
+    fontSize: 7,
     color: "#1f2937",
-    marginBottom: 2,
+    marginBottom: 1,
     lineHeight: 1.2,
   },
 
@@ -245,30 +286,6 @@ const styles = StyleSheet.create({
   snackHeaderText: {
     color: "#be185d",
   },
-
-  // Footer
-  footerContainer: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    right: 0,
-    paddingHorizontal: 15,
-    paddingBottom: 10,
-  },
-
-  emergencyInfoFooter: {
-    backgroundColor: "#059669",
-    padding: 8,
-    borderRadius: 8,
-  },
-
-  emergencyTextFooter: {
-    fontSize: 7,
-    color: "white",
-    textAlign: "center",
-    lineHeight: 1.3,
-  },
-
   // Styles pour les repas vides
   emptyMeal: {
     alignItems: "center",
@@ -278,19 +295,23 @@ const styles = StyleSheet.create({
   },
 
   emptyMealText: {
-    fontSize: 8,
+    fontSize: 7,
     color: "#9ca3af",
     fontStyle: "italic",
   },
 });
 
 // Composant Document PDF pour les menus
-const MenuPDFDocument = ({ weeklyMenu }) => {
-  const getCurrentDate = () => {
-    return new Date().toLocaleDateString("fr-FR", {
-      year: "numeric",
+const MenuPDFDocument = ({ weeklyMenu, category, menuInfos }) => {
+ 
+
+  const formatDate = (dateString) => {
+    if (!dateString) return "Non spécifiée";
+    const date = new Date(dateString);
+    return date.toLocaleDateString("fr-FR", {
+      day: "2-digit",
       month: "long",
-      day: "numeric",
+      year: "numeric",
     });
   };
 
@@ -303,16 +324,9 @@ const MenuPDFDocument = ({ weeklyMenu }) => {
     THURSDAY: "Jeudi",
   };
 
-  // Mapping des types de repas
-  const mealTypeMapping = {
-    Breakfast: "Petit Déjeuner",
-    Lunch: "Déjeuner",
-    Gouter: "Goûter",
-  };
-
   // Fonction pour obtenir les repas d'une journée
   const getDayMeals = (dayKey) => {
-    const dayMeals = weeklyMenu?.meals?.[dayKey] || [];
+    const dayMeals = weeklyMenu?.[dayKey] || [];
     const mealsByType = {
       Breakfast: null,
       Lunch: null,
@@ -399,7 +413,7 @@ const MenuPDFDocument = ({ weeklyMenu }) => {
             <View style={styles.logoSection}>
               <View style={styles.logo}>
                 <Image
-                  src="https://files.edgestore.dev/643tuked7tdgupmf/publicFiles/_public/12c0d7a0-dadc-4fad-9bbe-f1903e561ae6.png"
+                  src="https://files.edgestore.dev/643tuked7tdgupmf/publicFiles/_public/507156e6-ca36-4c25-9e3e-54cd4d190c2f.png"
                   style={styles.logoImage}
                 />
               </View>
@@ -412,13 +426,28 @@ const MenuPDFDocument = ({ weeklyMenu }) => {
             </View>
             <View style={styles.headerRight}>
               <Text style={styles.documentTitle}>MENU HEBDOMADAIRE</Text>
-              <Text style={styles.documentSubtitle}>
-                Catégorie: {weeklyMenu?.category}
+              <Text style={styles.documentSubtitle}>Catégorie: {category}</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Section Période Améliorée */}
+        <View style={styles.periodSection}>
+          <View style={styles.periodHeader}>
+            <Text style={styles.periodLabel}>PÉRIODE</Text>
+          </View>
+          <View style={styles.periodDates}>
+            <View style={styles.dateBox}>
+              <Text style={styles.dateLabel}>Du</Text>
+              <Text style={styles.dateValue}>
+                {formatDate(menuInfos?.startDate)}
               </Text>
-              <Text
-                style={[styles.documentSubtitle, { fontSize: 8, marginTop: 2 }]}
-              >
-                {getCurrentDate()}
+            </View>
+            <Text style={styles.dateSeparator}>au</Text>
+            <View style={styles.dateBox}>
+              <Text style={styles.dateLabel}>Au</Text>
+              <Text style={styles.dateValue}>
+                {formatDate(menuInfos?.endDate)}
               </Text>
             </View>
           </View>
@@ -426,22 +455,6 @@ const MenuPDFDocument = ({ weeklyMenu }) => {
 
         {/* Contenu principal */}
         <View style={styles.content}>
-          {/* Informations générales */}
-          <View style={styles.classInfoHeader}>
-            <View style={styles.classInfoItem}>
-              <Text style={styles.classInfoLabel}>Catégorie</Text>
-              <Text style={styles.classInfoValue}>
-                {weeklyMenu?.category || "Non spécifiée"}
-              </Text>
-            </View>
-            <View style={styles.classInfoItem}>
-              <Text style={styles.classInfoLabel}>Période</Text>
-              <Text style={styles.classInfoValue}>
-                Semaine du {getCurrentDate()}
-              </Text>
-            </View>
-          </View>
-
           {/* Grille des menus par jour */}
           <View style={styles.menuGrid}>
             {Object.entries(dayMapping).map(([dayKey, dayLabel]) => {
@@ -469,7 +482,7 @@ const MenuPDFDocument = ({ weeklyMenu }) => {
                         </Text>
                       </View>
                       <MealComponent
-                        meal={dayMeals.Breakfast}
+                        meal={dayMeals["Breakfast"]}
                         mealType="Breakfast"
                       />
                     </View>
@@ -486,7 +499,10 @@ const MenuPDFDocument = ({ weeklyMenu }) => {
                           Déjeuner
                         </Text>
                       </View>
-                      <MealComponent meal={dayMeals.Lunch} mealType="Lunch" />
+                      <MealComponent
+                        meal={dayMeals["Lunch"]}
+                        mealType="Lunch"
+                      />
                     </View>
 
                     {/* Goûter */}
@@ -501,22 +517,15 @@ const MenuPDFDocument = ({ weeklyMenu }) => {
                           Goûter
                         </Text>
                       </View>
-                      <MealComponent meal={dayMeals.Gouter} mealType="Gouter" />
+                      <MealComponent
+                        meal={dayMeals["Gouter"]}
+                        mealType="Gouter"
+                      />
                     </View>
                   </View>
                 </View>
               );
             })}
-          </View>
-        </View>
-
-        {/* Footer */}
-        <View style={styles.footerContainer}>
-          <View style={styles.emergencyInfoFooter}>
-            <Text style={styles.emergencyTextFooter}>
-              Menu généré le {getCurrentDate()} • Usage strictement interne •
-              Menu sujet à modifications selon disponibilité des ingrédients
-            </Text>
           </View>
         </View>
       </Page>
@@ -526,10 +535,16 @@ const MenuPDFDocument = ({ weeklyMenu }) => {
 
 // Hook principal pour générer et télécharger le PDF
 export const useMenuPDF = () => {
-  const generatePDF = async (weeklyMenu) => {
+  const generatePDF = async (weeklyMenu, category, menuInfos) => {
     try {
-      // Créer le document PDF
-      const doc = <MenuPDFDocument weeklyMenu={weeklyMenu} />;
+      // Création du document PDF
+      const doc = (
+        <MenuPDFDocument
+          weeklyMenu={weeklyMenu}
+          category={category}
+          menuInfos={menuInfos}
+        />
+      );
 
       // Générer le blob PDF
       const asPdf = pdf(doc);
@@ -539,10 +554,6 @@ export const useMenuPDF = () => {
       const now = new Date();
       const dateStr = now.toISOString().split("T")[0];
       const timeStr = now.toTimeString().slice(0, 5).replace(":", "h");
-
-      const category =
-        weeklyMenu?.category?.replace(/[^a-zA-Z0-9]/g, "_").toUpperCase() ||
-        "MENU";
 
       const fileName = `MENU_HEBDOMADAIRE_${category}_${dateStr}_${timeStr}.pdf`;
 
