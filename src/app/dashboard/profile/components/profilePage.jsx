@@ -23,18 +23,15 @@ const userDataSchema = z.object({
     .string()
     .min(3, "Le prénom doit contenir au moins 3 caractères")
     .max(50, "Le prénom ne peut pas dépasser 50 caractères")
-    .regex(
-      /^[a-z\s'-]+$/,
-      "Le prénom ne doit contenir que des lettres minuscule"
-    )
+    .regex(/^[a-zA-Z\s'-]+$/, "Le prénom ne doit contenir que des lettres")
     .optional(),
   familyName: z
     .string()
     .min(3, "Le nom de famille doit contenir au moins 3 caractères")
     .max(50, "Le nom de famille ne peut pas dépasser 50 caractères")
     .regex(
-      /^[a-z\s'-]+$/,
-      "Le nom de famille ne doit contenir que des lettres minuscule"
+      /^[a-zA-Z\s'-]+$/,
+      "Le nom de famille ne doit contenir que des lettres"
     )
     .optional(),
   email: z
@@ -45,7 +42,7 @@ const userDataSchema = z.object({
   phone: z
     .string()
     .regex(
-      /^(0)[5-7](\d{8})$/,
+      /^[5-7](\d{8})$/,
       "Le numéro de téléphone doit contenir 10 chiffres"
     )
     .or(z.literal("pas de téléphone fourni"))
@@ -220,15 +217,16 @@ const ProfilePage = () => {
           body: JSON.stringify({
             name: editedData.name || user.name,
             familyName: editedData.familyName || user.familyName,
-            email: editedData.email || user.email,
-            phone: Number(editedData.phone) || Number(user.phone),
-            address: editedData.address || user.address,
-            profile_picture: profileURL || user.profile_picture,
+            email: editedData.email || null,
+            phone: editedData.phone || null,
+            address: editedData.address || null,
+            profile_picture: profileURL || null,
           }),
         }
       );
 
       const data = await response.json();
+      console.log("Response data:", data);
       if (data.success) {
         console.log("Profil mis à jour avec succès");
         setIsEditing(false);
@@ -577,6 +575,7 @@ const ProfilePage = () => {
             )}
           </motion.div>
         </div>
+
         {/* Details Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
           {/* Personal Information */}
@@ -760,7 +759,7 @@ const ProfilePage = () => {
                       <input
                         type="text"
                         placeholder={user.address}
-                        value={editedData?.address}
+                        value={editedData?.address || ""}
                         onChange={(e) =>
                           setEditedData({
                             ...editedData,

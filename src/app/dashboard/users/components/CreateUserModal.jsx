@@ -73,7 +73,7 @@ const createUserSchema = z
     path: ["confirmPassword"],
   });
 
-const CreateUserModal = ({ isOpen, onClose, setIsUpdated, type }) => {
+const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
   const { theme } = useTheme();
   const fileInputRef = useRef(null);
 
@@ -275,25 +275,23 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated, type }) => {
   };
 
   const createUser = async (pictureLink) => {
-    console.log(pictureLink);
     try {
       const response = await fetch(
-        `http://localhost:3001/${type.toLowerCase()}`,
+        `http://localhost:3001/users?admin_id=${currentUser.id}`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            admin_id: currentUser.id,
             name: userData.name,
             familyName: userData.familyName,
             email: userData.email,
             password: userData.password,
             profilePicture: profilePicture,
-            role: type === "users" ? userData.role : "TEACHER",
+            role: userData.role || "TEACHER",
             gender: userData.gender,
-            phone: Number(userData.phone),
+            phone: userData.phone,
             address: userData.address,
             profile_picture: pictureLink || null,
           }),
@@ -452,8 +450,7 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated, type }) => {
                     <h2
                       className={`text-xl font-bold tracking-wider ${currentColors.text.primary}`}
                     >
-                      Créer un Nouvel{" "}
-                      {type === "users" ? "Utilisateur" : "Educateur"}
+                      Créer un Nouvel Utilisateur
                     </h2>
                     <p
                       className={`text-base tracking-wide ${currentColors.text.secondary}`}
@@ -494,8 +491,7 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated, type }) => {
                       className={`w-5 h-5 ${currentColors.text.success}`}
                     />
                     <p className={`font-medium ${currentColors.text.success}`}>
-                      {type === "users" ? "Utilisateur" : "Educateur"} créé avec
-                      succès !
+                      Utilisateur créé avec succès !
                     </p>
                   </div>
                 </motion.div>
@@ -890,52 +886,49 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated, type }) => {
                       )}
                     </div>
 
-                    {/* Role */}
-                    {type === "users" && (
-                      <div>
-                        <label
-                          className={`block text-sm font-semibold tracking-wider mb-2 ${currentColors.text.primary}`}
-                          htmlFor="role"
+                    <div>
+                      <label
+                        className={`block text-sm font-semibold tracking-wider mb-2 ${currentColors.text.primary}`}
+                        htmlFor="role"
+                      >
+                        Rôle
+                      </label>
+                      <div className="relative">
+                        <Shield
+                          className={`absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 ${currentColors.text.secondary}`}
+                        />
+                        <select
+                          id="role"
+                          value={userData.role}
+                          onChange={(e) =>
+                            setUserData((prev) => ({
+                              ...prev,
+                              role: e.target.value,
+                            }))
+                          }
+                          className={getSelectClassName("role")}
+                          disabled={isLoading}
                         >
-                          Rôle
-                        </label>
-                        <div className="relative">
-                          <Shield
-                            className={`absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 ${currentColors.text.secondary}`}
-                          />
-                          <select
-                            id="role"
-                            value={userData.role}
-                            onChange={(e) =>
-                              setUserData((prev) => ({
-                                ...prev,
-                                role: e.target.value,
-                              }))
-                            }
-                            className={getSelectClassName("role")}
-                            disabled={isLoading}
-                          >
-                            <option value="">Sélectionner un rôle</option>
-                            <option value="ADMIN">ADMIN</option>
-                            <option value="SUPER_ADMIN">SUPER_ADMIN</option>
-                          </select>
-                          <Users
-                            className={`absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 ${currentColors.text.secondary} pointer-events-none`}
-                          />{" "}
-                          {/* Icon for dropdown */}
-                        </div>
-                        {errors.role && (
-                          <motion.p
-                            initial={{ opacity: 0, y: -10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className={`text-sm mt-2 flex items-center space-x-1 ${currentColors.text.error}`}
-                          >
-                            <AlertCircle className="w-4 h-4" />
-                            <span>{errors.role}</span>
-                          </motion.p>
-                        )}
+                          <option value="">Sélectionner un rôle</option>
+                          <option value="ADMIN">ADMIN</option>
+                          <option value="SUPER_ADMIN">SUPER_ADMIN</option>
+                        </select>
+                        <Users
+                          className={`absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 ${currentColors.text.secondary} pointer-events-none`}
+                        />{" "}
+                        {/* Icon for dropdown */}
                       </div>
-                    )}
+                      {errors.role && (
+                        <motion.p
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className={`text-sm mt-2 flex items-center space-x-1 ${currentColors.text.error}`}
+                        >
+                          <AlertCircle className="w-4 h-4" />
+                          <span>{errors.role}</span>
+                        </motion.p>
+                      )}
+                    </div>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Phone */}
@@ -1085,11 +1078,7 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated, type }) => {
                         <UserPlus className="w-5 h-5" />
                       )}
                       <span>
-                        {isLoading
-                          ? "Création..."
-                          : `Créer l'${
-                              type === "users" ? "Utilisateur" : "Educateur"
-                            }`}
+                        {isLoading ? "Création..." : `Créer l'utilisateur`}
                       </span>
                     </motion.button>
                   </div>

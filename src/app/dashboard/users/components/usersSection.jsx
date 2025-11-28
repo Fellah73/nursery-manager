@@ -42,12 +42,13 @@ const UserManagementPage = () => {
   const [selectedUser, setSelectedUser] = useState(null);
   const [isUpdated, setIsUpdated] = useState(true);
   const { user } = useUser();
+
   useEffect(() => {
     if (!user) return;
     const fetchUsers = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/users?user_id=${user.id}&perPage=${userPerPage}&page=${currentPage}`,
+          `http://localhost:3001/users?admin_id=${user.id}&perPage=${userPerPage}&page=${currentPage}`,
           {
             method: "GET",
             headers: {
@@ -120,7 +121,7 @@ const UserManagementPage = () => {
     const searchedUsers = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/users/search?search_query=${searchTerm}&only_admin=true&user_id=${user.id}`,
+          `http://localhost:3001/users/search?search_query=${searchTerm}&only_admin=true&admin_id=${user.id}`,
           {
             method: "GET",
             headers: {
@@ -295,6 +296,7 @@ const UserManagementPage = () => {
       console.error("Error updating user status:", error);
     }
   };
+
   const handleUpdateUserGrade = async (userId, grade) => {
     try {
       const response = await fetch(
@@ -341,6 +343,7 @@ const UserManagementPage = () => {
       console.error("Error updating user status:", error);
     }
   };
+
   return (
     <>
       <motion.div
@@ -540,6 +543,7 @@ const UserManagementPage = () => {
           >
             <div className="overflow-x-auto">
               <table className="w-full">
+                {/* table header */}
                 <thead
                   className={`text-base tracking-wider ${
                     theme === "dark" ? "bg-gray-700/50" : "bg-gray-50/50"
@@ -570,6 +574,8 @@ const UserManagementPage = () => {
                     </th>
                   </tr>
                 </thead>
+
+                {/* table body */}
                 <tbody
                   className={`divide-y  ${
                     theme === "dark" ? "divide-gray-200" : "divide-pink-300"
@@ -803,6 +809,7 @@ const UserManagementPage = () => {
           </motion.div>
         </div>
       </motion.div>
+
       {showModal && (
         <PasswordUpdateModal
           isOpen={showModal}
@@ -810,6 +817,7 @@ const UserManagementPage = () => {
           user={selectedUser}
         />
       )}
+
       {showUpdateModal && (
         <UpdateProfileModal
           isOpen={showUpdateModal}
@@ -818,9 +826,9 @@ const UserManagementPage = () => {
           setIsUpdated={setIsUpdated}
         />
       )}
+
       {showCreateModal && (
         <CreateUserModal
-          type={"users"}
           isOpen={showCreateModal}
           onClose={() => setShowCreateModal(false)}
           setIsUpdated={setIsUpdated}

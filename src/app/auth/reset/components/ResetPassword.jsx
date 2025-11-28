@@ -98,7 +98,7 @@ export const ResetPasswordForm = () => {
         try {
           // Verify secret answer
           const response = await fetch(
-            `${backendUrl}/auth/verify-secret-answer?email=${formData.email}&answer=${secretAnswer}`,
+            `${backendUrl}/auth/verify-secret-answer?email=${formData.email}&questionId=${secretQuestion.id}&answer=${secretAnswer}`,
             {
               method: "GET",
               headers: {
@@ -108,6 +108,8 @@ export const ResetPasswordForm = () => {
           );
 
           const data = await response.json();
+
+          console.log("Secret question", secretQuestion);
 
           if (data.success) {
             toast({
@@ -120,6 +122,7 @@ export const ResetPasswordForm = () => {
             });
             setSteps(3);
           } else {
+            console.log("Réponse incorrecte:", data.message);
             toast({
               title: "Réponse incorrecte",
               description: "Votre réponse secrète ne correspond pas",
@@ -145,20 +148,17 @@ export const ResetPasswordForm = () => {
       case 3:
         try {
           // Reset password
-          const response = await fetch(
-            `${backendUrl}/auth/reset-password`,
-            {
-              method: "PATCH",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              credentials: "include",
-              body: JSON.stringify({
-                email: formData.email,
-                newPassword: newPassword,
-              }),
-            }
-          );
+          const response = await fetch(`${backendUrl}/auth/reset-password`, {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+            body: JSON.stringify({
+              email: formData.email,
+              password: newPassword,
+            }),
+          });
 
           const data = await response.json();
 
@@ -292,7 +292,9 @@ export const ResetPasswordForm = () => {
               animation: "pulse",
               duration: 3000,
             });
-            await handlePasswordReset({ newPassword: validatedData.newPassword });
+            await handlePasswordReset({
+              newPassword: validatedData.newPassword,
+            });
           } catch (error) {
             if (error instanceof z.ZodError) {
               const formattedErrors = {};
@@ -530,7 +532,7 @@ export const ResetPasswordForm = () => {
             <div className="mb-3 p-3 bg-purple-50 rounded-lg border-l-4 border-purple-400">
               <p className="text-purple-800 font-medium">Question secrète :</p>
               <p className="text-purple-700 italic tracking-wide">
-                {secretQuestion ||
+                {secretQuestion.label ||
                   "Veuillez entrer votre adresse e-mail pour récupérer la question secrète."}
               </p>
             </div>

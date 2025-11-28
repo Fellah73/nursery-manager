@@ -35,6 +35,7 @@ import {
   Timer,
   Tornado,
   TreePine,
+  User,
   Users,
   Utensils,
   UtensilsCrossed,
@@ -42,7 +43,9 @@ import {
   Zap,
 } from "lucide-react";
 import { BsCalendar3WeekFill } from "react-icons/bs";
+import { FaHandPointer } from "react-icons/fa6";
 import { GiPollenDust } from "react-icons/gi";
+import { IoStatsChartSharp } from "react-icons/io5";
 import { PiLego } from "react-icons/pi";
 import { TbBrandPeanut } from "react-icons/tb";
 
@@ -120,6 +123,32 @@ export const sidebarItems = [
         label: "Programmation",
         href: "/dashboard/meals/programmed",
         icon: CalendarClock,
+      },
+    ],
+  },
+  {
+    id: "presence",
+    label: "Présence",
+    icon: FaHandPointer,
+    href: "/dashboard/attendance",
+    subItems: [
+      {
+        id: "staff",
+        label: "Éducateurs",
+        href: "/dashboard/attendance/staff",
+        icon: User,
+      },
+      {
+        id: "children",
+        label: "Enfants",
+        href: "/dashboard/attendance/children",
+        icon: Baby,
+      },
+      {
+        id: "stats",
+        label: "Statistiques",
+        href: "/dashboard/attendance/stats",
+        icon: IoStatsChartSharp,
       },
     ],
   },

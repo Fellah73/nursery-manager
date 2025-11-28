@@ -1,6 +1,7 @@
 import { useTheme } from "@/contexts/ThemeContext";
+import { useUser } from "@/contexts/UserContext";
 import { motion } from "framer-motion";
-import { useEffect,useState } from "react";
+import { useEffect, useState } from "react";
 import {
   FaUserShield,
   FaChalkboardTeacher,
@@ -12,6 +13,8 @@ import {
 
 const StaffCards = () => {
   const { theme } = useTheme();
+  const { user } = useUser();
+
   const [staffData, setStaffData] = useState({
     admins: 0,
     teachers: 0,
@@ -22,12 +25,15 @@ const StaffCards = () => {
   useEffect(() => {
     const fetchStaffData = async () => {
       try {
-        const response = await fetch("http://localhost:3001/users/statistics", {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        });
+        const response = await fetch(
+          `http://localhost:3001/users/statistics?admin_id=${user.id}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
         const data = await response.json();
         if (!data.success) {
           console.error("Failed to fetch staff statistics:", data.message);
@@ -251,7 +257,7 @@ const StaffCards = () => {
                         Admin
                       </p>
                     </motion.div>
-                    
+
                     <motion.div
                       className="text-center flex-1"
                       initial={{ opacity: 0, y: 20 }}
@@ -261,7 +267,11 @@ const StaffCards = () => {
                       <motion.div
                         className={`text-5xl font-extrabold text-amber-600 mb-2`}
                         animate={{ scale: [1, 1.1, 1] }}
-                        transition={{ duration: 3, repeat: Infinity, delay: 0.3 }}
+                        transition={{
+                          duration: 3,
+                          repeat: Infinity,
+                          delay: 0.3,
+                        }}
                       >
                         {staffData?.byRole?.superAdmins || 0}
                       </motion.div>
