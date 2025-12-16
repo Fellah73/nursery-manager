@@ -1,5 +1,10 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
+import {
+  containerVariants,
+  itemVariants,
+  profileColors,
+} from "@/data/staticData";
 import { useEdgeStore } from "@/lib/edgestore";
 import { motion } from "framer-motion";
 import {
@@ -23,16 +28,13 @@ const userDataSchema = z.object({
     .string()
     .min(3, "Le prénom doit contenir au moins 3 caractères")
     .max(50, "Le prénom ne peut pas dépasser 50 caractères")
-    .regex(/^[a-zA-Z\s'-]+$/, "Le prénom ne doit contenir que des lettres")
+    .regex(/^[A-Z].*$/, "Le prénom ne doit commencer que des lettres")
     .optional(),
   familyName: z
     .string()
     .min(3, "Le nom de famille doit contenir au moins 3 caractères")
     .max(50, "Le nom de famille ne peut pas dépasser 50 caractères")
-    .regex(
-      /^[a-zA-Z\s'-]+$/,
-      "Le nom de famille ne doit contenir que des lettres"
-    )
+    .regex(/^[A-Z].*$/, "Le nom de famille ne doit commencer que des lettres")
     .optional(),
   email: z
     .string()
@@ -42,8 +44,8 @@ const userDataSchema = z.object({
   phone: z
     .string()
     .regex(
-      /^[5-7](\d{8})$/,
-      "Le numéro de téléphone doit contenir 10 chiffres"
+      /^(5|6|7)[0-9]{8}$/,
+      "Le numéro doit commencer par 5, 6 ou 7 et puis 8 chiffres"
     )
     .or(z.literal("pas de téléphone fourni"))
     .optional(),
@@ -69,60 +71,7 @@ const ProfilePage = () => {
 
   const [editedData, setEditedData] = useState(null);
 
-  const colors = {
-    light: {
-      bg: "bg-pink-200",
-      card: "bg-pink-100/80 backdrop-blur-xl",
-      border: "border-pink-300",
-      text: {
-        primary: "text-gray-800",
-        secondary: "text-gray-600",
-        accent: "text-emerald-700",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white",
-        secondary:
-          "bg-pink-200 hover:bg-gray-50 text-gray-700 border border-pink-300",
-        danger:
-          "bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white",
-      },
-      input:
-        "bg-white/70 border-gray-300 focus:border-emerald-500 focus:ring-emerald-500 text-gray-800",
-      inputError:
-        "bg-white/70 border-red-500 focus:border-red-500 focus:ring-red-500 text-gray-800",
-      hover: "hover:shadow-xl hover:shadow-emerald-100/50",
-      success: "bg-emerald-100 text-emerald-800 border-emerald-200",
-      error: "bg-red-100 text-red-800 border-red-200",
-    },
-    dark: {
-      bg: "bg-gradient-to-br from-gray-900 via-slate-900 to-gray-800",
-      card: "bg-gray-900/60 backdrop-blur-xl",
-      border: "border-gray-700",
-      text: {
-        primary: "text-gray-100",
-        secondary: "text-gray-300",
-        accent: "text-emerald-400",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white",
-        secondary:
-          "bg-gray-700 hover:bg-gray-600 text-gray-200 border border-gray-600",
-        danger:
-          "bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white",
-      },
-      input:
-        "bg-gray-700/50 border-gray-600 focus:border-emerald-500 focus:ring-emerald-500 text-gray-100",
-      inputError:
-        "bg-gray-700/50 border-red-500 focus:border-red-500 focus:ring-red-500 text-gray-100",
-      hover: "hover:shadow-2xl hover:shadow-emerald-500/20",
-      success: "bg-emerald-900/40 text-emerald-300 border-emerald-700",
-      error: "bg-red-900/40 text-red-300 border-red-700",
-    },
-  };
-
-  const currentColors = colors[theme];
+  const currentColors = profileColors[theme];
 
   const getRoleIcon = (role) => {
     switch (role) {
@@ -225,13 +174,38 @@ const ProfilePage = () => {
         }
       );
 
+      // reponse intercepted by the back-end pipe
+      if (response.status != 200) {
+        // email & phone duplication handling
+        const parsedErrorMessage = await response.json();
+        if (parsedErrorMessage.error == "Email") {
+          setErrors((prev) => ({
+            ...prev,
+            email:
+              parsedErrorMessage.message || "Erreur lors de l'envoi de l'email",
+          }));
+        } else if (parsedErrorMessage.error == "Phone") {
+          setErrors((prev) => ({
+            ...prev,
+            phone:
+              parsedErrorMessage.message ||
+              "Erreur lors de l'envoi du téléphone",
+          }));
+        }
+
+        return;
+      }
+
       const data = await response.json();
       console.log("Response data:", data);
       if (data.success) {
         console.log("Profil mis à jour avec succès");
         setIsEditing(false);
         setSuccess(true);
-        await revalidateUser();
+
+        // revalidate user token
+        await revalidateUser(editedData.email || user.email);
+
         setEditedData(null);
       } else {
         setErrors({
@@ -311,26 +285,6 @@ const ProfilePage = () => {
     setSuccess(false);
   };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        duration: 0.6,
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5 },
-    },
-  };
-
   const RoleIcon = getRoleIcon(user ? user.role : "USER");
 
   const ErrorMessage = ({ message }) => (
@@ -341,18 +295,6 @@ const ProfilePage = () => {
       className="flex items-center space-x-2 text-red-500 text-sm mt-1"
     >
       <AlertCircle className="w-4 h-4" />
-      <span>{message}</span>
-    </motion.div>
-  );
-
-  const SuccessMessage = ({ message }) => (
-    <motion.div
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      className={`flex items-center space-x-2 p-3 rounded-lg ${currentColors.success} mb-4`}
-    >
-      <CheckCircle className="w-5 h-5" />
       <span>{message}</span>
     </motion.div>
   );
@@ -397,6 +339,7 @@ const ProfilePage = () => {
           </motion.div>
         )}
 
+        {/* Profile Header */}
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between gap-y-8 md:gap-y-4 gap-x-28">
           {/* Profile Card */}
           <motion.div
@@ -492,18 +435,10 @@ const ProfilePage = () => {
                         <span>{getRoleLabel(user.role)}</span>
                       </div>
                     </div>
-                    <p
-                      className={`${currentColors.text.secondary} text-base mb-2`}
-                    >
-                      Membre depuis{" "}
-                      {new Date(user.created_at).toLocaleDateString("fr-FR", {
-                        year: "numeric",
-                        month: "long",
-                      })}
-                    </p>
                   </div>
                 )}
               </div>
+
               {/* Profile Picture Error */}
               {errors.profile_picture && (
                 <div className="mt-4 flex justify-center">

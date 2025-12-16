@@ -7,6 +7,8 @@ export function UserProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
   const isFetching = useRef(false);
+
+  // access role handling function
   const accessRoles = (pageName) => {
     if (!user) return false;
     if (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN") {
@@ -50,10 +52,10 @@ export function UserProvider({ children }) {
     fetchUser();
   }, [isFetching]);
 
-  const revalidateUser = async () => {
+  const revalidateUser = async (email) => {
     try {
-      const res = await fetch(`http://localhost:3001/auth/me`, {
-        method: "GET",
+      const res = await fetch(`http://localhost:3001/auth/revalidate?email=${email}`, {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
       });
