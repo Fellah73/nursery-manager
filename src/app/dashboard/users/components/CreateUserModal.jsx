@@ -1,5 +1,10 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
+import {
+  createUserModalColors,
+  modalVariants,
+  overlayVariants,
+} from "@/data/staticData";
 import { useEdgeStore } from "@/lib/edgestore";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -51,9 +56,14 @@ const createUserSchema = z
     password: z
       .string()
       .min(8, "Le mot de passe doit contenir au moins 8 caractères")
-      .refine((value) => /[A-Z]/.test(value), {
-        message: "Le mot de passe doit contenir au moins une majuscule",
-      })
+      .refine(
+        (value) =>
+          /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d@$!%*?&]{8,}$/.test(value),
+        {
+          message:
+            "Le mot de passe doit contenir au moins une majuscule,miniscule et un chiffre",
+        }
+      )
       .refine((value) => /[0-9]/.test(value), {
         message: "Le mot de passe doit contenir au moins un chiffre",
       }),
@@ -62,8 +72,9 @@ const createUserSchema = z
     phone: z
       .string()
       .min(9, "Le numéro de téléphone doit contenir au moins 9 chiffres")
-      .refine((value) => /^[0-9]+$/.test(value), {
-        message: "Le numéro de téléphone doit contenir uniquement des chiffres",
+      .refine((value) => /^(5|6|7)[0-9]{8}$/.test(value), {
+        message:
+          "Le numéro de téléphone doit commencer par 5, 6 ou 7 et puis 8 chiffres",
       }),
     address: z.string().min(1, "L'adresse est requise"),
     role: z.string().min(1, "Veuillez sélectionner un rôle"),
@@ -104,76 +115,7 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
   const { user: currentUser } = useUser();
   const { edgestore } = useEdgeStore();
 
-  const colors = {
-    light: {
-      bg: "bg-black/50",
-      modal: "bg-pink-100 backdrop-blur-xl",
-      border: "border-gray-200",
-      text: {
-        primary: "text-gray-800",
-        secondary: "text-gray-600",
-        accent: "text-emerald-700",
-        error: "text-red-600",
-        success: "text-emerald-600",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white",
-        secondary:
-          "bg-pink-200 hover:bg-gray-50 text-gray-700 border border-pink-300",
-        create:
-          "bg-gradient-to-r from-emerald-500 to-emerald-700 hover:from-emerald-600 hover:to-emerald-800 text-white",
-      },
-      input:
-        "bg-pink-50 border-pink-300 focus:border-emerald-500 focus:ring-emerald-500",
-      inputError: "border-red-400 focus:border-red-500 focus:ring-red-500",
-      inputSuccess:
-        "border-emerald-400 focus:border-emerald-500 focus:ring-emerald-500",
-      select:
-        "bg-pink-50 border-pink-300 focus:border-emerald-500 focus:ring-emerald-500",
-      selectError: "border-red-400 focus:border-red-500 focus:ring-red-500",
-      uploadArea: "border-gray-300 bg-gray-50 hover:bg-gray-100",
-      radioGroup: "bg-white/50 border-gray-300",
-      radioOption: "bg-white border-gray-300 hover:bg-gray-50",
-      radioSelected: "bg-emerald-500 border-emerald-500 text-white",
-    },
-    dark: {
-      bg: "bg-black/70",
-      modal: "bg-gray-900/95 backdrop-blur-xl",
-      border: "border-gray-700",
-      text: {
-        primary: "text-gray-100",
-        secondary: "text-gray-300",
-        accent: "text-emerald-400",
-        error: "text-red-400",
-        success: "text-emerald-400",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white",
-        secondary:
-          "bg-gray-700 hover:bg-gray-600 text-gray-200 border border-gray-600",
-        create:
-          "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white",
-      },
-      input:
-        "bg-gray-700/50 border-gray-600 focus:border-emerald-500 focus:ring-emerald-500 text-white",
-      inputError:
-        "border-red-500 focus:border-red-400 focus:ring-red-400 text-gray-200",
-      inputSuccess:
-        "border-emerald-500 focus:border-emerald-400 focus:ring-emerald-400 text-white",
-      select:
-        "bg-gray-700/50 border-gray-600 focus:border-emerald-500 focus:ring-emerald-500 text-white",
-      selectError:
-        "border-red-500 focus:border-red-400 focus:ring-red-400 text-gray-200",
-      uploadArea: "border-gray-600 bg-gray-800/50 hover:bg-gray-700/50",
-      radioGroup: "bg-gray-800/50 border-gray-600",
-      radioOption: "bg-gray-700 border-gray-600 hover:bg-gray-600",
-      radioSelected: "bg-emerald-600 border-emerald-500 text-white",
-    },
-  };
-
-  const currentColors = colors[theme];
+  const currentColors = createUserModalColors[theme];
 
   const validateUser = () => {
     try {
@@ -200,7 +142,6 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
     }
   };
 
-  // Handles file selection for profile picture
   const handleFileSelect = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -288,7 +229,6 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
             familyName: userData.familyName,
             email: userData.email,
             password: userData.password,
-            profilePicture: profilePicture,
             role: userData.role || "TEACHER",
             gender: userData.gender,
             phone: userData.phone,
@@ -298,9 +238,31 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
         }
       );
 
+      // reponse intercepted by the back-end pipe
+      if (response.status == 400) {
+        // handle email or phone duplication
+        const parsedErrorMessage = await response.json();
+        if (parsedErrorMessage.error == "Email") {
+          setErrors((prev) => ({
+            ...prev,
+            email:
+              parsedErrorMessage.message || "Erreur lors de l'envoi de l'email",
+          }));
+        } else if (parsedErrorMessage.error == "Phone") {
+          setErrors((prev) => ({
+            ...prev,
+            phone:
+              parsedErrorMessage.message ||
+              "Erreur lors de l'envoi du téléphone",
+          }));
+        }
+        return;
+      }
+
       if (!response.ok) {
         throw new Error("Network response was not ok");
       }
+
       const data = await response.json();
       if (data.success) {
         setSuccess(true);
@@ -310,7 +272,10 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
         }, 1500);
       } else {
         setErrors({
-          submit: data.message || "Erreur lors de la création de l'utilisateur",
+          submit:
+            data.message ||
+            data.error ||
+            "Erreur lors de la création de l'utilisateur",
         });
       }
     } catch (error) {
@@ -319,10 +284,8 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
   };
 
   const handleSubmit = async (e) => {
-    console.log("Submitting user data:", userData);
     e.preventDefault();
 
-    console.log("Validating user data...");
     if (!validateUser()) return;
 
     setIsLoading(true);
@@ -386,34 +349,6 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
     return baseClass;
   };
 
-  const modalVariants = {
-    hidden: { opacity: 0, scale: 0.95, y: 20 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: {
-        duration: 0.3,
-        ease: "easeOut",
-      },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.95,
-      y: 20,
-      transition: {
-        duration: 0.2,
-        ease: "easeIn",
-      },
-    },
-  };
-
-  const overlayVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1 },
-    exit: { opacity: 0 },
-  };
-
   return (
     <AnimatePresence>
       {isOpen && (
@@ -431,7 +366,7 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
             animate="visible"
             exit="exit"
             className={`${currentColors.modal} ${currentColors.border} border rounded-2xl shadow-2xl w-full max-w-4xl max-h-[95vh] overflow-y-auto`}
-            onClick={(e) => e.stopPropagation()} // Prevent modal from closing when clicking inside
+            onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
             <div className={`p-4 border-b ${currentColors.border}`}>
@@ -886,6 +821,7 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
                       )}
                     </div>
 
+                    {/* Role */}
                     <div>
                       <label
                         className={`block text-sm font-semibold tracking-wider mb-2 ${currentColors.text.primary}`}
@@ -911,7 +847,6 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
                         >
                           <option value="">Sélectionner un rôle</option>
                           <option value="ADMIN">ADMIN</option>
-                          <option value="SUPER_ADMIN">SUPER_ADMIN</option>
                         </select>
                         <Users
                           className={`absolute right-3 top-1/2 transform -translate-y-1/2 w-5 h-5 ${currentColors.text.secondary} pointer-events-none`}
@@ -930,6 +865,7 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
                       )}
                     </div>
                   </div>
+
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Phone */}
                     <div>
@@ -954,7 +890,7 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
                             }))
                           }
                           className={getInputClassName("phone")}
-                          placeholder="Ex: 0612345678"
+                          placeholder="Ex: 550145565"
                           disabled={isLoading}
                         />
                       </div>
@@ -1009,6 +945,7 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
                       )}
                     </div>
                   </div>
+
                   {/* General Submission Error */}
                   {errors.submit && (
                     <motion.div

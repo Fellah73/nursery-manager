@@ -10,13 +10,13 @@ import {
   AlertCircle,
   LockIcon,
 } from "lucide-react";
+import {modalVariants, overlayVariants, updatePasswordModalColors} from "@/data/staticData";
 import { useState } from "react";
 import { useTheme } from "@/contexts/ThemeContext";
 import { z } from "zod";
 import { useUser } from "@/contexts/UserContext";
 
-// Password validation schema
-const passwordSchema = z
+ const passwordSchema = z
   .object({
     newPassword: z
       .string()
@@ -37,80 +37,27 @@ const PasswordUpdateModal = ({ isOpen, onClose, user }) => {
     newPassword: "",
     confirmPassword: "",
   });
+
   const [showPasswords, setShowPasswords] = useState({
     newPassword: false,
     confirmPassword: false,
   });
+
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState(false);
 
   const { user: currentUser } = useUser();
 
-  const colors = {
-    light: {
-      bg: "bg-black/50",
-      modal: "bg-pink-100 backdrop-blur-xl",
-      border: "border-gray-200",
-      text: {
-        primary: "text-gray-800",
-        secondary: "text-gray-600",
-        accent: "text-emerald-700",
-        error: "text-red-600",
-        success: "text-emerald-600",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white",
-        secondary:
-          "bg-pink-200 hover:bg-gray-50 text-gray-700 border border-pink-300",
-        danger:
-          "bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white",
-      },
-      input:
-        "bg-white/70 border-gray-300 focus:border-emerald-500 focus:ring-emerald-500",
-      inputError: "border-red-400 focus:border-red-500 focus:ring-red-500",
-      inputSuccess:
-        "border-emerald-400 focus:border-emerald-500 focus:ring-emerald-500",
-    },
-    dark: {
-      bg: "bg-black/70",
-      modal: "bg-gray-900/95 backdrop-blur-xl",
-      border: "border-gray-700",
-      text: {
-        primary: "text-gray-100",
-        secondary: "text-gray-300",
-        accent: "text-emerald-400",
-        error: "text-white",
-        success: "text-emerald-400",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white",
-        secondary:
-          "bg-gray-700 hover:bg-gray-600 text-gray-200 border border-gray-600",
-        danger:
-          "bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white",
-      },
-      input:
-        "bg-gray-700/50 border-gray-600 focus:border-emerald-500 focus:ring-emerald-500 text-white",
-      inputError:
-        "border-red-500 focus:border-red-400 focus:ring-red-400 text-gray-200",
-      inputSuccess:
-        "border-emerald-500 focus:border-emerald-400 focus:ring-emerald-400 text-white",
-    },
-  };
-
-  const currentColors = colors[theme];
+  
+  const currentColors = updatePasswordModalColors[theme];
 
   const validatePasswords = () => {
     try {
-      // Parse with Zod schema
       passwordSchema.parse(passwords);
       setErrors({});
       return true;
     } catch (error) {
-      // Handle Zod validation errors
       if (error instanceof z.ZodError) {
         const newErrors = {};
         error.errors.forEach((err) => {
@@ -148,7 +95,6 @@ const PasswordUpdateModal = ({ isOpen, onClose, user }) => {
       const data = await response.json();
       if (data.success) {
         setSuccess(true);
-        console.log("Mot de passe mis à jour avec succès");
         setTimeout(() => {
           onClose();
         }, 2000);
@@ -222,33 +168,6 @@ const PasswordUpdateModal = ({ isOpen, onClose, user }) => {
     return baseClass;
   };
 
-  const modalVariants = {
-    hidden: { opacity: 0, scale: 0.95, y: 20 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: {
-        duration: 0.3,
-        ease: "easeOut",
-      },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.95,
-      y: 20,
-      transition: {
-        duration: 0.2,
-        ease: "easeIn",
-      },
-    },
-  };
-
-  const overlayVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1 },
-    exit: { opacity: 0 },
-  };
 
   return (
     <AnimatePresence>

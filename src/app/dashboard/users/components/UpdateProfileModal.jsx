@@ -1,25 +1,21 @@
-import React, { useEffect } from "react";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useUser } from "@/contexts/UserContext";
+import { colors, modalVariants, overlayVariants } from "@/data/staticData";
+import { useEdgeStore } from "@/lib/edgestore";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  User,
-  Mail,
-  Phone,
-  MapPin,
-  Camera,
-  X,
-  CheckCircle,
   AlertCircle,
-  Upload,
-  Image as ImageIcon,
+  Camera,
+  CheckCircle,
+  Mail,
+  MapPin,
+  Phone,
+  User,
+  X,
 } from "lucide-react";
-import { useState, useRef } from "react";
-import { useTheme } from "@/contexts/ThemeContext";
+import { useRef, useState } from "react";
 import { z } from "zod";
-import { useUser } from "@/contexts/UserContext";
-import { useEdgeStore } from "@/lib/edgestore";
-import { tr } from "date-fns/locale";
 
-// Profile validation schema
 const profileSchema = z.object({
   email: z
     .string()
@@ -28,7 +24,7 @@ const profileSchema = z.object({
     .or(z.literal("")),
   phone: z
     .string()
-    .regex(/^[+]?[\d\s\-\(\)]+$/, "Format de téléphone invalide")
+    .regex(/^(5|6|7)[0-9]{8}$/, "Format de téléphone invalide")
     .min(9, "Le numéro de téléphone doit contenir au moins 9 chiffres")
     .optional()
     .or(z.literal("")),
@@ -60,60 +56,6 @@ const UpdateProfileModal = ({ isOpen, onClose, user, setIsUpdated }) => {
 
   const { user: currentUser } = useUser();
   const { edgestore } = useEdgeStore();
-
-  const colors = {
-    light: {
-      bg: "bg-black/50",
-      modal: "bg-pink-100 backdrop-blur-xl",
-      border: "border-gray-200",
-      text: {
-        primary: "text-gray-800",
-        secondary: "text-gray-600",
-        accent: "text-emerald-700",
-        error: "text-red-600",
-        success: "text-emerald-600",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white",
-        secondary:
-          "bg-pink-200 hover:bg-gray-50 text-gray-700 border border-pink-300",
-        upload:
-          "bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white",
-      },
-      input:
-        "bg-white/70 border-gray-300 focus:border-emerald-500 focus:ring-emerald-500",
-      inputError: "border-red-400 focus:border-red-500 focus:ring-red-500",
-      uploadArea: "border-gray-300 bg-gray-50 hover:bg-gray-100",
-      uploadAreaActive: "border-emerald-500 bg-emerald-50",
-    },
-    dark: {
-      bg: "bg-black/70",
-      modal: "bg-gray-900/95 backdrop-blur-xl",
-      border: "border-gray-700",
-      text: {
-        primary: "text-gray-100",
-        secondary: "text-gray-300",
-        accent: "text-emerald-400",
-        error: "text-white",
-        success: "text-emerald-400",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white",
-        secondary:
-          "bg-gray-700 hover:bg-gray-600 text-gray-200 border border-gray-600",
-        upload:
-          "bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white",
-      },
-      input:
-        "bg-gray-700/50 border-gray-600 focus:border-emerald-500 focus:ring-emerald-500 text-white",
-      inputError:
-        "border-red-500 focus:border-red-400 focus:ring-red-400 text-gray-200",
-      uploadArea: "border-gray-600 bg-gray-800/50 hover:bg-gray-700/50",
-      uploadAreaActive: "border-emerald-500 bg-emerald-900/30",
-    },
-  };
 
   const currentColors = colors[theme];
 
@@ -207,12 +149,6 @@ const UpdateProfileModal = ({ isOpen, onClose, user, setIsUpdated }) => {
     }
   };
 
-  useEffect(() => {
-    if (user) {
-      console.log("new pfp", profilePicture);
-    }
-  }, [profilePicture]);
-
   const updateProfile = async (profileURL) => {
     try {
       const response = await fetch(`http://localhost:3001/users/${user.id}`, {
@@ -221,19 +157,39 @@ const UpdateProfileModal = ({ isOpen, onClose, user, setIsUpdated }) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          admin_id: currentUser.id,
-          email: profileData.email,
-          phone: profileData.phone,
-          address: profileData.address,
+          admin_id: currentUser.id || null,
+          email: profileData.email || null,
+          phone: profileData.phone || null,
+          address: profileData.address || null,
           profile_picture: profileURL,
         }),
       });
+
+      // reponse intercepted by the back-end pipe
+      if (response.status != 200) {
+        // handle email & phone duplication
+        const parsedErrorMessage = await response.json();
+        if (parsedErrorMessage.error == "Email") {
+          setErrors((prev) => ({
+            ...prev,
+            email:
+              parsedErrorMessage.message || "Erreur lors de l'envoi de l'email",
+          }));
+        } else if (parsedErrorMessage.error == "Phone") {
+          setErrors((prev) => ({
+            ...prev,
+            phone:
+              parsedErrorMessage.message ||
+              "Erreur lors de l'envoi du téléphone",
+          }));
+        }
+        return;
+      }
 
       const data = await response.json();
       if (data.success) {
         setSuccess(true);
         setIsUpdated(true);
-        console.log("Profil mis à jour avec succès");
         setTimeout(() => {
           onClose();
         }, 2000);
@@ -293,34 +249,6 @@ const UpdateProfileModal = ({ isOpen, onClose, user, setIsUpdated }) => {
     }
 
     return baseClass;
-  };
-
-  const modalVariants = {
-    hidden: { opacity: 0, scale: 0.95, y: 20 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: {
-        duration: 0.3,
-        ease: "easeOut",
-      },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.95,
-      y: 20,
-      transition: {
-        duration: 0.2,
-        ease: "easeIn",
-      },
-    },
-  };
-
-  const overlayVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1 },
-    exit: { opacity: 0 },
   };
 
   return (
