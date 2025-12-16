@@ -1,14 +1,14 @@
 "use client";
 
 import { useTheme } from "@/contexts/ThemeContext";
-import { allergyData } from "@/data/staticData";
+import { useUser } from "@/contexts/UserContext";
+import { allergyData, mockChildData } from "@/data/staticData";
 import { motion } from "framer-motion";
 import {
   Cake,
   Calendar,
   ClipboardList,
   Dot,
-  Edit,
   GraduationCap,
   HeartPulse,
   Home,
@@ -25,37 +25,15 @@ import {
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { FaAllergies, FaVirus } from "react-icons/fa";
-import EditContactModal from "../components/editContactModal";
-import EditMedicalModal from "../components/editMedicalModal";
-import VaccinationStatusSection from "../components/vaccinationStatusSelection";
+import EditContactModal from "./components/editContactModal";
+import EditMedicalModal from "./components/editMedicalModal";
+import VaccinationStatusSection from "./components/vaccinationStatusSelection";
 
 export default function ChildDetailPage({ params }) {
-  // Unwrap params using React.use()
   const unwrappedParams = React.use(params);
+  const { user } = useUser();
   const { id } = unwrappedParams;
 
-  const mockChildData = {
-    id: "1",
-    full_name: "Child Child",
-    birth_date: "2020-01-01",
-    gender: "H",
-    age: 5,
-    profile_picture:
-      "https://files.edgestore.dev/643tuked7tdgupmf/publicFiles/_public/dc637dc0-26b6-4df1-9ce0-e656842a78f5.png",
-    address: "Unknown Street",
-    city: "Unknown City",
-    emergency_contact: "Dad",
-    emergency_phone: "+1 (555) 123-4567",
-    secondary_emergency_contact: "Mom",
-    secondary_emergency_phone: "+1 (555) 987-6543",
-    class_group: "None",
-    blood_type: "A+",
-    medical_info: "None",
-    allergies: "None",
-    special_needs: "None",
-    vaccination_status: "UNKNOWN",
-    notes: [],
-  };
   const { theme } = useTheme();
   const [childData, setChildData] = useState(mockChildData);
   const [allergies, setAllergies] = useState([]);
@@ -89,9 +67,20 @@ export default function ChildDetailPage({ params }) {
 
   useEffect(() => {
     if (!id || id.length === 0) return;
+
+    if (!user) return;
+
     const fetchChildData = async () => {
       try {
-        const response = await fetch(`http://localhost:3001/children/${id}`);
+        const response = await fetch(
+          `http://localhost:3001/children/${id}?admin_id=${user.id}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
         if (!response.ok) {
           throw new Error("Network response was not ok");
         }
@@ -104,7 +93,7 @@ export default function ChildDetailPage({ params }) {
     };
 
     fetchChildData();
-  }, [id]);
+  }, [id, user]);
 
   useEffect(() => {
     if (childData) {
@@ -179,7 +168,7 @@ export default function ChildDetailPage({ params }) {
             <motion.div
               initial={{ opacity: 0, x: -60 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.3 ,duration: 0.5 }}
+              transition={{ delay: 0.3, duration: 0.5 }}
               className={`relative overflow-hidden rounded-2xl p-8 mb-8 ${
                 theme === "dark"
                   ? "bg-gradient-to-r from-slate-800/80 to-slate-700/80 border border-slate-600"
@@ -217,7 +206,11 @@ export default function ChildDetailPage({ params }) {
                       theme === "dark" ? "text-white" : "text-slate-800"
                     }`}
                   >
-                    {childData.full_name}
+                    {childData.full_name.includes("_") ? (
+                      <span>{childData.full_name.split("_").join(" ")}</span>
+                    ) : (
+                      childData.full_name
+                    )}
                   </motion.h1>
 
                   <motion.div
@@ -282,7 +275,7 @@ export default function ChildDetailPage({ params }) {
                   <motion.div
                     initial={{ opacity: 0, x: -30 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.4 ,duration: 0.5 }}
+                    transition={{ delay: 0.4, duration: 0.5 }}
                     className={`col-span-2 rounded-2xl p-6 ${
                       theme === "dark"
                         ? "bg-slate-800/80 border border-slate-600"
@@ -444,7 +437,7 @@ export default function ChildDetailPage({ params }) {
                   <motion.div
                     initial={{ opacity: 0, y: 60 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.6 ,duration: 0.5 }}
+                    transition={{ delay: 0.6, duration: 0.5 }}
                     className={`col-span-1 rounded-2xl p-6 ${
                       theme === "dark"
                         ? "bg-slate-800/80 border border-slate-600"
@@ -539,7 +532,7 @@ export default function ChildDetailPage({ params }) {
                   <motion.div
                     initial={{ opacity: 0, y: 60 }}
                     animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.9 , duration: 0.5 }}
+                    transition={{ delay: 0.9, duration: 0.5 }}
                     className={`rounded-2xl p-6 ${
                       theme === "dark"
                         ? "bg-slate-800/80 border border-slate-600"
@@ -702,6 +695,7 @@ export default function ChildDetailPage({ params }) {
               </div>
 
               <div className="space-y-4">
+                {/* blood type */}
                 <div
                   className={`flex flex-row items-center justify-between py-3 pr-1 pl-2 rounded-lg ${
                     theme === "dark" ? "bg-slate-700/50" : "bg-purple-50"
@@ -730,6 +724,7 @@ export default function ChildDetailPage({ params }) {
                   </span>
                 </div>
 
+                {/* Allergies */}
                 <div
                   className={`p-4 rounded-lg ${
                     theme === "dark" ? "bg-slate-700/50" : "bg-amber-50"
@@ -863,6 +858,7 @@ export default function ChildDetailPage({ params }) {
                   )}
                 </div>
 
+                {/* Vaccination Status */}
                 <div
                   className={`p-3 rounded-lg ${
                     theme === "dark"
@@ -987,6 +983,8 @@ export default function ChildDetailPage({ params }) {
                     )}
                   </div>
                 </div>
+
+                
                 {/* Special Needs */}
                 <div
                   className={`p-3 rounded-lg ${

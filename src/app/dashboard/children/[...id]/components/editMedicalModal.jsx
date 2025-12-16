@@ -1,4 +1,10 @@
 import { useTheme } from "@/contexts/ThemeContext";
+import { useUser } from "@/contexts/UserContext";
+import {
+  editChildMedicalInfoColors,
+  modalVariants,
+  overlayVariants,
+} from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckCircle,
@@ -16,9 +22,10 @@ const EditMedicalModal = ({
   onClose,
   childData,
   setChildData,
-  type = "notes", // "notes", "special_needs", "medical_info"
+  type = "notes",
 }) => {
   const { theme } = useTheme();
+  const { user } = useUser();
 
   const [items, setItems] = useState([]);
   const [newItem, setNewItem] = useState("");
@@ -50,64 +57,7 @@ const EditMedicalModal = ({
     }
   }, [childData, isOpen, type]);
 
-  const colors = {
-    light: {
-      bg: "bg-black/50",
-      modal: "bg-pink-100 backdrop-blur-xl",
-      border: "border-gray-200",
-      text: {
-        primary: "text-gray-800",
-        secondary: "text-gray-600",
-        accent: "text-emerald-700",
-        error: "text-red-600",
-        success: "text-emerald-600",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white",
-        secondary:
-          "bg-pink-200 hover:bg-gray-50 text-gray-700 border border-pink-300",
-        save: "bg-gradient-to-r from-emerald-500 to-emerald-700 hover:from-emerald-600 hover:to-emerald-800 text-white",
-        add: "bg-blue-500 hover:bg-blue-600 text-white",
-        remove: "bg-red-500 hover:bg-red-600 text-white",
-      },
-      input:
-        "bg-pink-50 border-pink-300 focus:border-emerald-500 focus:ring-emerald-500",
-      select:
-        "bg-pink-50 border-pink-300 focus:border-emerald-500 focus:ring-emerald-500",
-      itemCard: "bg-white/70 border-gray-200 hover:bg-white/90",
-      itemCardMedical: "bg-red-50 border-red-200",
-    },
-    dark: {
-      bg: "bg-black/70",
-      modal: "bg-gray-900/95 backdrop-blur-xl",
-      border: "border-gray-700",
-      text: {
-        primary: "text-gray-100",
-        secondary: "text-gray-300",
-        accent: "text-emerald-400",
-        error: "text-red-400",
-        success: "text-emerald-400",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white",
-        secondary:
-          "bg-gray-700 hover:bg-gray-600 text-gray-200 border border-gray-600",
-        save: "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white",
-        add: "bg-blue-600 hover:bg-blue-700 text-white",
-        remove: "bg-red-600 hover:bg-red-700 text-white",
-      },
-      input:
-        "bg-gray-700/50 border-gray-600 focus:border-emerald-500 focus:ring-emerald-500 text-white",
-      select:
-        "bg-gray-700/50 border-gray-600 focus:border-emerald-500 focus:ring-emerald-500 text-white",
-      itemCard: "bg-gray-800/70 border-gray-600 hover:bg-gray-700/70",
-      itemCardMedical: "bg-red-900/30 border-red-700",
-    },
-  };
-
-  const currentColors = colors[theme];
+  const currentColors = editChildMedicalInfoColors[theme];
 
   const getModalConfig = () => {
     switch (type) {
@@ -179,20 +129,24 @@ const EditMedicalModal = ({
   const onSave = async (updateData) => {
     try {
       const response = await fetch(
-        `http://localhost:3001/children/${childData.id}/${type}`,
+        `http://localhost:3001/children/${childData.id}/${type}?admin_id=${user.id}`,
         {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
+            type: type,
             [type]: updateData[type],
           }),
         }
       );
 
       if (!response.ok) {
-        throw new Error("Erreur lors de la mise à jour des données");
+        const responseText = await response.text();
+        console.log("erreur : ", responseText);
+        setIsLoading(false);
+        return;
       }
       const data = await response.json();
       if (data.success) {
@@ -202,11 +156,11 @@ const EditMedicalModal = ({
         }));
 
         setTimeout(() => {
-          setSuccess(true);
           setTimeout(() => {
             onClose();
-          }, 1000);
-        }, 1000);
+          }, 500);
+          setSuccess(true);
+        }, 100);
       } else {
         setSuccess(false);
       }
@@ -241,28 +195,6 @@ const EditMedicalModal = ({
   const handleClose = () => {
     setSuccess(false);
     onClose();
-  };
-
-  const modalVariants = {
-    hidden: { opacity: 0, scale: 0.95, y: 20 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: { duration: 0.3, ease: "easeOut" },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.95,
-      y: 20,
-      transition: { duration: 0.2, ease: "easeIn" },
-    },
-  };
-
-  const overlayVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1 },
-    exit: { opacity: 0 },
   };
 
   const config = getModalConfig();

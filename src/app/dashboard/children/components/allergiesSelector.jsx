@@ -64,9 +64,7 @@ const AllergySelector = ({ setChildData }) => {
   };
 
   const currentColors = colors[theme];
-
   
-
   const addAllergy = () => {
     if (selectedCategory && selectedAllergy) {
       const allergyObj = {

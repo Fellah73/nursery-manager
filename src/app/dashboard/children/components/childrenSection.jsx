@@ -1,5 +1,10 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
+import {
+  ChildrenSectionColors,
+  containerVariants,
+  itemVariants,
+} from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Baby,
@@ -117,7 +122,7 @@ const ChildrenManagementPage = () => {
     const searchedChildren = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/children/search?name=${searchTerm}`,
+          `http://localhost:3001/children/search?admin_id=${user.id}&name=${searchTerm}`,
           {
             method: "GET",
             headers: {
@@ -139,78 +144,7 @@ const ChildrenManagementPage = () => {
     searchedChildren();
   }, [children, searchTerm, search]);
 
-  const colors = {
-    light: {
-      bg: "bg-pink-200",
-      card: "bg-pink-100 backdrop-blur-xl",
-      border: "border-gray-200",
-      text: {
-        primary: "text-gray-800",
-        secondary: "text-gray-600",
-        accent: "text-emerald-700",
-        last: "text-pink-400",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white",
-        secondary:
-          "bg-pink-200 hover:bg-gray-50 text-gray-700 border border-pink-300",
-        danger:
-          "bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white",
-        warning:
-          "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white",
-      },
-      age: {
-        2: "bg-emerald-100 text-emerald-800 border-emerald-200",
-        3: "bg-amber-100 text-amber-800 border-amber-200",
-        4: "bg-red-200 text-red-800 border-red-300",
-        5: "bg-purple-100 text-purple-800 border-purple-200",
-      },
-      gender: {
-        H: "bg-blue-100 text-blue-800 border-blue-400",
-        F: "bg-pink-100 text-pink-800 border-pink-400",
-      },
-      hover: "hover:shadow-xl hover:shadow-emerald-100/50",
-      input:
-        "bg-white/70 border-gray-300 focus:border-emerald-500 focus:ring-emerald-500",
-    },
-    dark: {
-      bg: "bg-gradient-to-br from-gray-900 via-slate-900 to-gray-800",
-      card: "bg-gray-900/50 backdrop-blur-xl",
-      border: "border-gray-700",
-      text: {
-        primary: "text-gray-100",
-        secondary: "text-gray-300",
-        accent: "text-emerald-400",
-        last: "text-gray-200",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white",
-        secondary:
-          "bg-gray-700 hover:bg-gray-600 text-gray-200 border border-gray-600",
-        danger:
-          "bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white",
-        warning:
-          "bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white",
-      },
-      age: {
-        2: "bg-emerald-900/40 text-emerald-300 border-emerald-700",
-        3: "bg-blue-900/40 text-blue-300 border-blue-700",
-        4: "bg-red-600/40 text-red-300 border-red-700",
-        5: "bg-purple-900/40 text-purple-300 border-purple-700",
-      },
-      gender: {
-        H: "bg-blue-900/40 text-blue-300 border-blue-700",
-        F: "bg-pink-900/40 text-pink-300 border-pink-700",
-      },
-      hover: "hover:shadow-2xl hover:shadow-emerald-500/20",
-      input:
-        "bg-gray-700/50 border-gray-600 focus:border-emerald-500 focus:ring-emerald-500 text-gray-100",
-    },
-  };
-
-  const currentColors = colors[theme];
+  const currentColors = ChildrenSectionColors[theme];
 
   const roleLabels = {
     H: "Garçon",
@@ -226,26 +160,6 @@ const ChildrenManagementPage = () => {
       default:
         return Crown;
     }
-  };
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        duration: 0.6,
-        staggerChildren: 0.1,
-      },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5 },
-    },
   };
 
   const formatDate = (dateString) => {
@@ -467,6 +381,7 @@ const ChildrenManagementPage = () => {
           >
             <div className="overflow-x-auto">
               <table className="w-full">
+                {/* Table Header */}
                 <thead
                   className={`text-base tracking-wider ${
                     theme === "dark" ? "bg-gray-700/50" : "bg-gray-50/50"
@@ -507,6 +422,8 @@ const ChildrenManagementPage = () => {
                     </th>
                   </tr>
                 </thead>
+
+                {/* table body */}
                 <tbody
                   className={`divide-y  ${
                     theme === "dark" ? "divide-gray-200" : "divide-pink-300"
@@ -595,7 +512,7 @@ const ChildrenManagementPage = () => {
 
                             {/* Age */}
                             <td className="px-6 py-4">
-                              <div className="flex items-center space-x-2">
+                              <div className="flex items-center justify-center p-2 gap-x-2">
                                 <span
                                   className={`px-3 py-1 rounded-full text-base tracking-wider font-medium border ${
                                     currentColors.age[

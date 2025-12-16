@@ -1,7 +1,9 @@
 import { Check, RefreshCcw, Syringe, X } from "lucide-react";
 import { useState } from "react";
+import { useUser } from "@/contexts/UserContext";
 
 const VaccinationStatusSection = ({ childData, setChildData, theme }) => {
+  const { user } = useUser();
   const [isEditing, setIsEditing] = useState(false);
   const [selectedStatus, setSelectedStatus] = useState(
     childData.vaccination_status
@@ -41,18 +43,23 @@ const VaccinationStatusSection = ({ childData, setChildData, theme }) => {
   const updateStatus = async (newStatus) => {
     try {
       const response = await fetch(
-        `http://localhost:3001/children/${childData.id}/vaccination_status`,
+        `http://localhost:3001/children/${childData.id}/vaccination_status?admin_id=${user.id}`,
         {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ vaccination_status: newStatus }),
+          body: JSON.stringify({
+            type: "vaccination_status",
+            vaccination_status: newStatus,
+          }),
         }
       );
+
       if (!response.ok) {
         throw new Error("Failed to update vaccination status");
       }
+
       const updatedData = await response.json();
       if (updatedData.success) {
         setChildData((prevData) => ({
@@ -81,6 +88,7 @@ const VaccinationStatusSection = ({ childData, setChildData, theme }) => {
 
   return (
     <div className={`p-3 rounded-lg`}>
+      {/* Header */}
       <div className="flex flex-row items-center gap-x-4 mb-1 px-4">
         <Syringe
           className={`size-6 ${
@@ -114,7 +122,8 @@ const VaccinationStatusSection = ({ childData, setChildData, theme }) => {
           />
         </button>
       </div>
-
+      
+      {/* Display & Select modes */}
       <div className="px-6 pt-2">
         {!isEditing ? (
           // Display Mode

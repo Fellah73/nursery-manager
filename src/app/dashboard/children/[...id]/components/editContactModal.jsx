@@ -1,5 +1,10 @@
 import { useTheme } from "@/contexts/ThemeContext";
-import { set } from "date-fns";
+import { useUser } from "@/contexts/UserContext";
+import {
+  editChildContactModal,
+  modalVariants,
+  overlayVariants,
+} from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
@@ -20,7 +25,7 @@ const contactSchema = z.object({
     .min(10, "Le numéro de téléphone d'urgence doit contenir 10 chiffres")
     .refine((value) => /^(05|06|07)[0-9]{8}$/.test(value), {
       message:
-        "Le numéro doit commencer par 05, 06 ou 07 et contenir 10 chiffres",
+        "Le numéro doit commencer par 05, 06 ou 07 puis 8 chiffres",
     }),
   secondary_emergency_contact: z.string().optional(),
   secondary_emergency_phone: z
@@ -28,7 +33,7 @@ const contactSchema = z.object({
     .optional()
     .refine((value) => value === "" || /^(05|06|07)[0-9]{8}$/.test(value), {
       message:
-        "Le numéro secondaire doit commencer par 05, 06 ou 07 et contenir 10 chiffres",
+        "Le numéro secondaire doit commencer par 05, 06 ou 07 et contenir 8 chiffres",
     }),
   address: z
     .string()
@@ -45,9 +50,10 @@ const EditContactModal = ({
   onClose,
   childData,
   setChildData,
-  type = "contact", // "contact" or "address"
+  type = "contact",
 }) => {
   const { theme } = useTheme();
+  const { user } = useUser();
 
   const [formData, setFormData] = useState({
     emergency_contact: "",
@@ -78,55 +84,7 @@ const EditContactModal = ({
     }
   }, [childData, isOpen]);
 
-  const colors = {
-    light: {
-      bg: "bg-black/50",
-      modal: "bg-pink-100 backdrop-blur-xl",
-      border: "border-gray-200",
-      text: {
-        primary: "text-gray-800",
-        secondary: "text-gray-600",
-        accent: "text-emerald-700",
-        error: "text-red-600",
-        success: "text-emerald-600",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white",
-        secondary:
-          "bg-pink-200 hover:bg-gray-50 text-gray-700 border border-pink-300",
-        save: "bg-gradient-to-r from-emerald-500 to-emerald-700 hover:from-emerald-600 hover:to-emerald-800 text-white",
-      },
-      input:
-        "bg-pink-50 border-pink-300 focus:border-emerald-500 focus:ring-emerald-500",
-      inputError: "border-red-400 focus:border-red-500 focus:ring-red-500",
-    },
-    dark: {
-      bg: "bg-black/70",
-      modal: "bg-gray-900/95 backdrop-blur-xl",
-      border: "border-gray-700",
-      text: {
-        primary: "text-gray-100",
-        secondary: "text-gray-300",
-        accent: "text-emerald-400",
-        error: "text-red-400",
-        success: "text-emerald-400",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white",
-        secondary:
-          "bg-gray-700 hover:bg-gray-600 text-gray-200 border border-gray-600",
-        save: "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white",
-      },
-      input:
-        "bg-gray-700/50 border-gray-600 focus:border-emerald-500 focus:ring-emerald-500 text-white",
-      inputError:
-        "border-red-500 focus:border-red-400 focus:ring-red-400 text-gray-200",
-    },
-  };
-
-  const currentColors = colors[theme];
+  const currentColors = editChildContactModal[theme];
 
   const validateForm = () => {
     try {
@@ -174,7 +132,7 @@ const EditContactModal = ({
   const onSave = async () => {
     try {
       const response = await fetch(
-        `http://localhost:3001/children/${childData.id}/${type}`,
+        `http://localhost:3001/children/${childData.id}/${type}?admin_id=${user.id}`,
         {
           method: "PUT",
           headers: {
@@ -183,6 +141,7 @@ const EditContactModal = ({
           body:
             type === "contact"
               ? JSON.stringify({
+                  type: type,
                   emergency_contact: formData.emergency_contact,
                   emergency_phone: formData.emergency_phone,
                   secondary_emergency_contact:
@@ -190,6 +149,7 @@ const EditContactModal = ({
                   secondary_emergency_phone: formData.secondary_emergency_phone,
                 })
               : JSON.stringify({
+                  type: type,
                   address: formData.address,
                   city: formData.city,
                 }),
@@ -197,8 +157,11 @@ const EditContactModal = ({
       );
 
       if (!response.ok) {
-        throw new Error("Erreur lors de la mise à jour des données");
+        const responseText = await response.text();
+        setIsLoading(false);
+        return;
       }
+
       const data = await response.json();
       if (data.success) {
         setChildData((prev) => ({
@@ -262,28 +225,6 @@ const EditContactModal = ({
     }
 
     return baseClass;
-  };
-
-  const modalVariants = {
-    hidden: { opacity: 0, scale: 0.95, y: 20 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: { duration: 0.3, ease: "easeOut" },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.95,
-      y: 20,
-      transition: { duration: 0.2, ease: "easeIn" },
-    },
-  };
-
-  const overlayVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1 },
-    exit: { opacity: 0 },
   };
 
   const getModalTitle = () => {

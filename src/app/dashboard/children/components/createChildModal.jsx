@@ -22,9 +22,14 @@ import {
   Venus,
   X,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { FaGenderless } from "react-icons/fa";
 
+import {
+  createChildModalColors,
+  modalVariants,
+  overlayVariants,
+} from "@/data/staticData";
 import { z } from "zod";
 import AllergySelector from "./allergiesSelector";
 import ListInput from "./listeInput";
@@ -42,17 +47,23 @@ const createChildSchema = z.object({
     .min(1, "La date de naissance est requise")
     .refine(
       (value) => {
+        // regex
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+          return false;
+        }
+
+        // logique
         const birthDate = new Date(value);
         const today = new Date();
-        const threeYearsAgo = new Date(
-          today.getFullYear() - 3,
+        const twoYearsAgo = new Date(
+          today.getFullYear() - 2,
           today.getMonth(),
           today.getDate()
         );
-        return birthDate <= threeYearsAgo;
+        return birthDate <= twoYearsAgo;
       },
       {
-        message: "L'enfant doit être âgé d'au moins 3 ans",
+        message: "L'enfant doit être âgé d'au moins 2 ans",
       }
     ),
   gender: z.string().min(1, "Veuillez sélectionner un genre"),
@@ -67,10 +78,10 @@ const createChildSchema = z.object({
   emergency_contact: z.string().min(1, "Le contact d'urgence est requis"),
   emergency_phone: z
     .string()
-    .min(10, "Le numéro de téléphone d'urgence doit contenir 10 chiffres")
+    .min(10, "numéro de contact d'urgence doit contenir 10 chiffres")
     .refine((value) => /^(05|06|07)[0-9]{8}$/.test(value), {
       message:
-        "Le numéro de téléphone d'urgence doit commencer par 05, 06 ou 07 et contenir 10 chiffres",
+        "emergency contact doit commencer par 05, 06 ou 07 et puis 8 chiffres",
     }),
   secondary_emergency_contact: z.string().optional(),
   secondary_emergency_phone: z
@@ -78,13 +89,13 @@ const createChildSchema = z.object({
     .optional()
     .refine((value) => value === "" || /^(05|06|07)[0-9]{8}$/.test(value), {
       message:
-        "Le numéro de téléphone d'urgence secondaire doit commencer par 05, 06 ou 07 et contenir 10 chiffres",
+        "deuxième numéro de contact d'urgence doit commencer par 05, 06 ou 07 et puis 8 chiffres",
     }),
-  class_group: z
+  blood_type: z
     .string()
-    .min(1, "Le groupe/classe est requis")
-    .max(50, "Le groupe/classe ne doit pas dépasser 50 caractères"),
-  blood_type: z.string().min(1, "Le groupe sanguin est requis"),
+    .refine((value) => /^(A\+|A-|B\+|B-|AB\+|AB-|O\+|O-)$/.test(value), {
+      message: "Type de sang doit etre : A+ ,A- ,O+ , O- , B+ , B- , AB+ , AB-",
+    }),
   informations: z.array(z.string()).optional(),
   allergies: z
     .array(
@@ -95,7 +106,12 @@ const createChildSchema = z.object({
     )
     .optional(),
   besoins: z.array(z.string()).optional(),
-  vaccination_status: z.string().min(1, "Le statut de vaccination est requis"),
+  vaccination_status: z
+    .string()
+    .refine((value) => /^(COMPLETE|INCOMPLETE|UNKNOWN)$/.test(value), {
+      message:
+        "status de vaccination doit etre : COMPLETE , INCOMPLETE ou UNKNOWN",
+    }),
   notes: z.array(z.string()).optional(),
 });
 
@@ -113,7 +129,6 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
     emergency_phone: "",
     secondary_emergency_contact: "",
     secondary_emergency_phone: "",
-    class_group: "",
     blood_type: "",
     informations: [],
     allergies: [],
@@ -131,77 +146,7 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
 
   const { user: currentUser } = useUser();
   const { edgestore } = useEdgeStore();
-
-  const colors = {
-    light: {
-      bg: "bg-black/50",
-      modal: "bg-pink-100 backdrop-blur-xl",
-      border: "border-gray-200",
-      text: {
-        primary: "text-gray-800",
-        secondary: "text-gray-600",
-        accent: "text-emerald-700",
-        error: "text-red-600",
-        success: "text-emerald-600",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white",
-        secondary:
-          "bg-pink-200 hover:bg-gray-50 text-gray-700 border border-pink-300",
-        create:
-          "bg-gradient-to-r from-emerald-500 to-emerald-700 hover:from-emerald-600 hover:to-emerald-800 text-white",
-      },
-      input:
-        "bg-pink-50 border-pink-300 focus:border-emerald-500 focus:ring-emerald-500",
-      inputError: "border-red-400 focus:border-red-500 focus:ring-red-500",
-      inputSuccess:
-        "border-emerald-400 focus:border-emerald-500 focus:ring-emerald-500",
-      select:
-        "bg-pink-50 border-pink-300 focus:border-emerald-500 focus:ring-emerald-500",
-      selectError: "border-red-400 focus:border-red-500 focus:ring-red-500",
-      uploadArea: "border-gray-300 bg-gray-50 hover:bg-gray-100",
-      radioGroup: "bg-white/50 border-gray-300",
-      radioOption: "bg-white border-gray-300 hover:bg-gray-50",
-      radioSelected: "bg-emerald-500 border-emerald-500 text-white",
-    },
-    dark: {
-      bg: "bg-black/70",
-      modal: "bg-gray-900/95 backdrop-blur-xl",
-      border: "border-gray-700",
-      text: {
-        primary: "text-gray-100",
-        secondary: "text-gray-300",
-        accent: "text-emerald-400",
-        error: "text-red-400",
-        success: "text-emerald-400",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white",
-        secondary:
-          "bg-gray-700 hover:bg-gray-600 text-gray-200 border border-gray-600",
-        create:
-          "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white",
-      },
-      input:
-        "bg-gray-700/50 border-gray-600 focus:border-emerald-500 focus:ring-emerald-500 text-white",
-      inputError:
-        "border-red-500 focus:border-red-400 focus:ring-red-400 text-gray-200",
-      inputSuccess:
-        "border-emerald-500 focus:border-emerald-400 focus:ring-emerald-400 text-white",
-      select:
-        "bg-gray-700/50 border-gray-600 focus:border-emerald-500 focus:ring-emerald-500 text-white",
-      selectError:
-        "border-red-500 focus:border-red-400 focus:ring-red-400 text-gray-200",
-      uploadArea: "border-gray-600 bg-gray-800/50 hover:bg-gray-700/50",
-      radioGroup: "bg-gray-800/50 border-gray-600",
-      radioOption: "bg-gray-700 border-gray-600 hover:bg-gray-600",
-      radioSelected: "bg-emerald-600 border-emerald-500 text-white",
-    },
-  };
-
-  const currentColors = colors[theme];
+  const currentColors = createChildModalColors[theme];
 
   const validateChild = () => {
     try {
@@ -229,7 +174,6 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
     }
   };
 
-  // Handles file selection for profile picture
   const handleFileSelect = (e) => {
     const file = e.target.files[0];
     if (file) {
@@ -267,12 +211,10 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
     }
   };
 
-  // Prevents default drag-over behavior
   const handleDragOver = (e) => {
     e.preventDefault();
   };
 
-  // Handles file drop for profile picture
   const handleDrop = (e) => {
     e.preventDefault();
     const file = e.dataTransfer.files[0];
@@ -304,7 +246,6 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
   };
 
   const createChild = async (pictureLink) => {
-    console.log(pictureLink);
     try {
       const response = await fetch(
         `http://localhost:3001/children?admin_id=${currentUser.id}`,
@@ -323,7 +264,6 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
             emergency_contact_phone: childData.emergency_phone,
             secondary_emergency_contact: childData.secondary_emergency_contact,
             secondary_emergency_phone: childData.secondary_emergency_phone,
-            class_group: childData.class_group,
             blood_type: childData.blood_type,
             informations: childData.informations.join(","),
             allergies: childData.allergies,
@@ -336,7 +276,14 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
       );
 
       if (!response.ok) {
-        throw new Error("Network response was not ok");
+        const responseText = await response.text();
+        if (responseText) {
+          setErrors({
+            submit:
+              responseText.message || "Erreur lors de la création de l'enfant",
+          });
+        }
+        return;
       }
       const data = await response.json();
       if (data.success) {
@@ -357,13 +304,7 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
-    console.log("start submit");
-
     if (!validateChild()) return;
-
-    console.log("Validation passed, proceeding with submission");
-
     setIsLoading(true);
 
     try {
@@ -376,7 +317,6 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
     }
   };
 
-  // Resets form and closes modal
   const handleClose = () => {
     setSuccess(false);
     onClose();
@@ -416,38 +356,6 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
     }
 
     return baseClass;
-  };
-
-  useEffect(() => {
-    console.log("Child data updated:", childData);
-  }, [childData]);
-
-  const modalVariants = {
-    hidden: { opacity: 0, scale: 0.95, y: 20 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: {
-        duration: 0.3,
-        ease: "easeOut",
-      },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.95,
-      y: 20,
-      transition: {
-        duration: 0.2,
-        ease: "easeIn",
-      },
-    },
-  };
-
-  const overlayVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1 },
-    exit: { opacity: 0 },
   };
 
   return (
@@ -704,9 +612,8 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
                     </div>
                   </div>
 
-                  {/* Gender and Class Group */}
+                  {/* Gender */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {/* Gender */}
                     <div>
                       <label
                         className={`block text-sm font-semibold tracking-wider mb-2 ${currentColors.text.primary}`}
@@ -756,45 +663,6 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
                         >
                           <AlertCircle className="w-4 h-4" />
                           <span>{errors.gender}</span>
-                        </motion.p>
-                      )}
-                    </div>
-
-                    {/* Class Group */}
-                    <div>
-                      <label
-                        className={`block text-sm font-semibold tracking-wider mb-2 ${currentColors.text.primary}`}
-                        htmlFor="class_group"
-                      >
-                        Groupe/Classe
-                      </label>
-                      <div className="relative">
-                        <Users
-                          className={`absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 ${currentColors.text.secondary}`}
-                        />
-                        <input
-                          type="text"
-                          id="class_group"
-                          value={childData.class_group}
-                          onChange={(e) =>
-                            setchildData((prev) => ({
-                              ...prev,
-                              class_group: e.target.value,
-                            }))
-                          }
-                          className={getInputClassName("class_group")}
-                          placeholder="Ex: CP-A, CE1-B, Maternelle..."
-                          disabled={isLoading}
-                        />
-                      </div>
-                      {errors.class_group && (
-                        <motion.p
-                          initial={{ opacity: 0, y: -10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className={`text-sm mt-2 flex items-center space-x-1 ${currentColors.text.error}`}
-                        >
-                          <AlertCircle className="w-4 h-4" />
-                          <span>{errors.class_group}</span>
                         </motion.p>
                       )}
                     </div>
@@ -1160,20 +1028,29 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
                         )}
                       </div>
                     </div>
+
+                    {/* Allergies */}
                     <div className="w-full grid-cols-1 p-4">
                       <div className="col-span-1">
                         <AllergySelector setChildData={setchildData} />
                       </div>
                     </div>
+
+                    {/* Other Information */}
                     <div
                       className={`w-full p-4 ${currentColors.bg.secondary}
                          rounded-md grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-4 gap-x-2`}
                     >
+                      {/* additional informations */}
                       <ListInput
                         type="Information"
                         setchildData={setchildData}
                       />
+
+                      {/* Besoins */}
                       <ListInput type="Besoins" setchildData={setchildData} />
+
+                      {/* Notes */}
                       <ListInput type="Notes" setchildData={setchildData} />
                     </div>
                   </div>
