@@ -24,7 +24,7 @@ const Sidebar = () => {
     let itemToExpand = null;
 
     sidebarItems.forEach((item) => {
-      // D'abord vérifier les sous-éléments (priorité aux éléments les plus spécifiques)
+      // check if pathname is a subitem of the sidebar item link
       if (item.subItems && !foundActiveTab) {
         const subItem = item.subItems.find(
           (subItem) => subItem.href && pathname === subItem.href
@@ -36,8 +36,12 @@ const Sidebar = () => {
         }
       }
 
-      // Ensuite vérifier l'élément de niveau supérieur seulement si rien n'a été trouvé
-      if (!foundActiveTab && item.href && pathname === item.href) {
+      // check if pathname is the same route or imbriqued route of the sidebar item link
+      if (
+        !foundActiveTab &&
+        item.href != "/dashboard" &&
+        pathname.includes(item.href)
+      ) {
         foundActiveTab = item.id;
       }
     });
