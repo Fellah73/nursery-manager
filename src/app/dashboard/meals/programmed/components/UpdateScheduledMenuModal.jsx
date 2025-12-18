@@ -26,7 +26,7 @@ import { CgBoy, CgGirl } from "react-icons/cg";
 import UpdateMealModal from "../../components/UpdateMealModal";
 import ViewMealModal from "../../components/ViewMealModal";
 
-const UpdateMenuModal = ({
+const UpdateScheduledMenuModal = ({
   isOpen,
   onClose,
   currentColors,
@@ -53,6 +53,7 @@ const UpdateMenuModal = ({
 
   const colors = categoryColors[category][theme];
 
+  // load scheduled menu meals & allergic children
   useEffect(() => {
     if (!isOpen || !category) return;
 
@@ -80,7 +81,6 @@ const UpdateMenuModal = ({
           setMeals(data.meals || {});
         }
 
-        // Fetch children with allergies
         const fetchChildrenWithAllergies = async () => {
           try {
             const response = await fetch(
@@ -225,10 +225,6 @@ const UpdateMenuModal = ({
         category: category,
       };
 
-      console.log("period id", periodId);
-
-      console.log("Payload to be sent:", payload);
-
       const response = await fetch(
         `http://localhost:3001/menu/period/${periodId}/meals/bulk?admin_id=${user.id}`,
         {
@@ -250,8 +246,6 @@ const UpdateMenuModal = ({
         console.error("Failed to update menu", data.message);
         alert("Erreur lors de la mise à jour");
       } else {
-        console.log("Menu updated successfully:", data);
-
         setSaveSuccess(true);
 
         setTimeout(() => {
@@ -303,7 +297,7 @@ const UpdateMenuModal = ({
             className={`relative rounded-3xl shadow-2xl max-w-[95vw] w-full`}
             style={{ height: "90vh" }}
           >
-            {/* Animation de succès overlay */}
+            {/* Success Animation */}
             <AnimatePresence>
               {saveSuccess && (
                 <motion.div
@@ -333,9 +327,8 @@ const UpdateMenuModal = ({
               )}
             </AnimatePresence>
 
-            {/* Flex Container */}
             <div className="flex h-full gap-x-8">
-              {/* Section principale avec animations */}
+              {/* Animation Section */}
               <motion.div
                 initial={{ opacity: 0, x: -100 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -443,7 +436,7 @@ const UpdateMenuModal = ({
                   </div>
                 </motion.div>
 
-                {/* Content - Menu Table */}
+                {/* Menu Table */}
                 <div className="flex-1 overflow-hidden">
                   {loading ? (
                     <div className="flex items-center justify-center h-full">
@@ -464,7 +457,7 @@ const UpdateMenuModal = ({
                       transition={{ duration: 0.4, delay: 0.3 }}
                       className="h-full overflow-auto p-6"
                     >
-                      {/* Table des repas */}
+                      {/* Meals Table */}
                       <table className="w-full border-collapse min-w-[800px]">
                         {/* Table Header */}
                         <thead className={currentColors.text.secondary}>
@@ -500,6 +493,7 @@ const UpdateMenuModal = ({
                             ))}
                           </tr>
                         </thead>
+
                         {/* Table Body */}
                         <tbody>
                           {days.map((day, dayIndex) => (
@@ -697,14 +691,14 @@ const UpdateMenuModal = ({
                 </div>
               </motion.div>
 
-              {/* Allergies Sidebar avec animations */}
+              {/* Allergies Sidebar */}
               <motion.div
                 initial={{ opacity: 0, x: 50 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.4, delay: 0.2 }}
                 className={`w-96 flex-shrink-0 ${currentColors.bg} rounded-3xl shadow-2xl ${currentColors.border} border-2 flex flex-col`}
               >
-                {/* Header des allergies */}
+                {/* Allergies Header */}
                 <motion.div
                   initial={{ opacity: 0, y: -20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -730,7 +724,7 @@ const UpdateMenuModal = ({
                   </p>
                 </motion.div>
 
-                {/* Content des allergies */}
+                {/* Allergies Content */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -917,6 +911,7 @@ const UpdateMenuModal = ({
           </motion.div>
         </div>
       </motion.div>
+
       {/* View Meal Modal */}
       {selectedMeal && (
         <ViewMealModal
@@ -927,6 +922,7 @@ const UpdateMenuModal = ({
           category={category}
         />
       )}
+
       {/* Update Meal Modal */}
       {selectedMeal && showUpdateMealModal && (
         <UpdateMealModal
@@ -945,4 +941,4 @@ const UpdateMenuModal = ({
   );
 };
 
-export default UpdateMenuModal;
+export default UpdateScheduledMenuModal;

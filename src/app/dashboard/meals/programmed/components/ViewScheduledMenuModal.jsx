@@ -15,7 +15,7 @@ import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
 import ViewMealModal from "../../components/ViewMealModal";
 
-const ViewMenuModal = ({
+const ViewScheduledMenuModal = ({
   isOpen,
   onClose,
   currentColors,
@@ -30,7 +30,6 @@ const ViewMenuModal = ({
   const [selectedMeal, setSelectedMeal] = useState(null);
   const [isMealModalOpen, setIsMealModalOpen] = useState(false);
 
-  // Fonction pour obtenir l'icône d'une allergie
   const getAllergyIcon = (allergyName) => {
     return allergyIcons[allergyName] || AlertTriangle;
   };
@@ -39,6 +38,7 @@ const ViewMenuModal = ({
 
   const colors = categoryColors[category][theme];
 
+  // load schedule menu meals & allergic children
   useEffect(() => {
     if (!isOpen || !category) return;
 
@@ -66,10 +66,8 @@ const ViewMenuModal = ({
           setMenuData(data.meals || {});
         }
 
-        // Fetch children with allergies
         const fetchChildrenWithAllergies = async () => {
           try {
-            // Code API réel
             const response = await fetch(
               `http://localhost:3001/children/allergies?admin_id=${user.id}&category=${category}`,
               {
@@ -168,9 +166,8 @@ const ViewMenuModal = ({
             className={`relative rounded-3xl shadow-2xl max-w-[95vw] w-full`}
             style={{ height: "90vh" }}
           >
-            {/* Flex Container */}
             <div className="flex h-full gap-x-8">
-              {/* Section principale avec animations */}
+              {/* Sceduled Menu Section */}
               <motion.div
                 initial={{ opacity: 0, x: -100 }}
                 animate={{ opacity: 1, x: 0 }}
@@ -416,14 +413,14 @@ const ViewMenuModal = ({
                 </div>
               </motion.div>
 
-              {/* Allergies Sidebar avec animations */}
+              {/* Allergies Sidebar Section */}
               <motion.div
                 initial={{ opacity: 0, x: 50 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.4, delay: 0.2 }}
                 className={`w-96 flex-shrink-0 ${currentColors.bg} rounded-3xl shadow-2xl ${currentColors.border} border-2 flex flex-col`}
               >
-                {/* Header des allergies */}
+                {/* Allergies Header */}
                 <motion.div
                   initial={{ opacity: 0, y: -20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -449,7 +446,7 @@ const ViewMenuModal = ({
                   </p>
                 </motion.div>
 
-                {/* Content des allergies */}
+                {/* Allergies Content */}
                 <motion.div
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -637,7 +634,7 @@ const ViewMenuModal = ({
         </div>
       </div>
 
-      {/* ViewMealModal */}
+      {/* View Meal Modal */}
       <ViewMealModal
         isOpen={isMealModalOpen}
         onClose={handleCloseMealModal}
@@ -649,4 +646,4 @@ const ViewMenuModal = ({
   );
 };
 
-export default ViewMenuModal;
+export default ViewScheduledMenuModal;

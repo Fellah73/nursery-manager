@@ -1696,8 +1696,8 @@ export const currentMealsSectionColors = {
         empty: "bg-slate-100 text-slate-800 border-slate-200",
       },
       spec: {
-        BEBE: "bg-indigo-100 text-indigo-800 border-indigo-300",
-        PETIT: "bg-amber-100 text-amber-800 border-amber-300",
+        PETIT: "bg-indigo-100 text-indigo-800 border-indigo-300",
+        BEBE: "bg-amber-100 text-amber-800 border-amber-300",
         MOYEN: "bg-emerald-100 text-emerald-800 border-emerald-300",
         GRAND: "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-300",
       },
@@ -1730,8 +1730,8 @@ export const currentMealsSectionColors = {
         empty: "bg-gray-700/40 text-gray-300 border-gray-600",
       },
       spec: {
-        BEBE: "bg-indigo-900/40 text-indigo-300 border-indigo-700",
-        PETIT: "bg-amber-900/40 text-amber-300 border-amber-700",
+        PETIT: "bg-indigo-900/40 text-indigo-300 border-indigo-700",
+        BEBE: "bg-amber-900/40 text-amber-300 border-amber-700",
         MOYEN: "bg-emerald-900/40 text-emerald-300 border-emerald-700",
         GRAND: "bg-fuchsia-900/40 text-fuchsia-300 border-fuchsia-700",
       },

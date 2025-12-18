@@ -298,7 +298,7 @@ const styles = StyleSheet.create({
   },
 });
 
-const MenuPDFDocument = ({ weeklyMenu, category, menuInfos }) => {
+const MenuPDFDocument = ({ weeklyMenu, category, menuInfos , type }) => {
   const formatDate = (dateString) => {
     if (!dateString) return "Non spécifiée";
     const date = new Date(dateString);
@@ -416,7 +416,7 @@ const MenuPDFDocument = ({ weeklyMenu, category, menuInfos }) => {
               </View>
             </View>
             <View style={styles.headerRight}>
-              <Text style={styles.documentTitle}>MENU HEBDOMADAIRE</Text>
+              <Text style={styles.documentTitle}>{type.toUpperCase()} MENU</Text>
               <Text style={styles.documentSubtitle}>Catégorie: {category}</Text>
             </View>
           </View>
@@ -525,7 +525,7 @@ const MenuPDFDocument = ({ weeklyMenu, category, menuInfos }) => {
 };
 
 export const useMenuPDF = () => {
-  const generatePDF = async (weeklyMenu, category, menuInfos) => {
+  const generatePDF = async (weeklyMenu, category, menuInfos , type) => {
     try {
       // Création du document PDF
       const doc = (
@@ -533,6 +533,7 @@ export const useMenuPDF = () => {
           weeklyMenu={weeklyMenu}
           category={category}
           menuInfos={menuInfos}
+          type={type}
         />
       );
 

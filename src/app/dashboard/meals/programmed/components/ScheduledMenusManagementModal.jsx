@@ -12,10 +12,12 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { MdRestaurantMenu } from "react-icons/md";
 import { useMenuPDF } from "../../components/MenuPDF";
-import CreateMenuPeriodModal from "./CreateMenuPeriodModal";
-import UpdateMenuModal from "./HandleMenuModal";
-import ViewMenuModal from "./ViewMenuModal";
+import CreateScheduledMenuModal from "./CreateMenuPeriodModal";
+import UpdateScheduledMenuModal from "./UpdateScheduledMenuModal";
+import ViewScheduledMenuModal from "./ViewScheduledMenuModal";
+import { type } from "os";
 
 const formatDate = (dateString) => {
   if (!dateString) return "Non définie";
@@ -162,7 +164,7 @@ const MenuItem = ({
   );
 };
 
-const MenuManagementModal = ({
+const ScheduledMenusManagementModal = ({
   isOpen,
   setIsUpdated,
   onClose,
@@ -221,7 +223,7 @@ const MenuManagementModal = ({
     }
     try {
       console.log("Génération du PDF pour la catégorie:", category);
-      const result = await generatePDF(weeklyMenu, category, menuInfos);
+      const result = await generatePDF(weeklyMenu, category, menuInfos , type="Scheduled");
       if (result.success) {
         console.log(`PDF généré: ${result.fileName}`);
       } else {
@@ -406,7 +408,7 @@ const MenuManagementModal = ({
                     animate={{ opacity: 1, scale: 1 }}
                     className={`p-8 rounded-2xl text-center ${currentColors.card} ${currentColors.border} border`}
                   >
-                    <Calendar
+                    <MdRestaurantMenu
                       className={`w-16 h-16 mx-auto mb-4 ${currentColors.text.primary} opacity-75`}
                     />
                     <h3
@@ -459,10 +461,10 @@ const MenuManagementModal = ({
           </motion.div>
         )}
       </AnimatePresence>
-      {/* View Menu Modal */}
 
+      {/* View Scheduled Menu Modal */}
       {showViewModal && selectedMenu && (
-        <ViewMenuModal
+        <ViewScheduledMenuModal
           isOpen={showViewModal}
           onClose={() => setShowViewModal(false)}
           currentColors={currentColors}
@@ -470,8 +472,10 @@ const MenuManagementModal = ({
           periodId={selectedMenu.id || null}
         />
       )}
+
+      {/* Update Scheduled Menu Modal */}
       {showUpdateModal && selectedMenu && (
-        <UpdateMenuModal
+        <UpdateScheduledMenuModal
           isOpen={showUpdateModal}
           onClose={() => setShowUpdateModal(false)}
           currentColors={currentColors}
@@ -480,9 +484,10 @@ const MenuManagementModal = ({
           menuItems={menuItems}
         />
       )}
-      {/* create menu period modal */}
+
+      {/* Create Scheduled Menu Modal */}
       {showCreateModal && (
-        <CreateMenuPeriodModal
+        <CreateScheduledMenuModal
           isOpen={showCreateModal}
           onClose={() => {
             setShowCreateModal(false);
@@ -499,4 +504,4 @@ const MenuManagementModal = ({
   );
 };
 
-export default MenuManagementModal;
+export default ScheduledMenusManagementModal;

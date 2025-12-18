@@ -32,7 +32,7 @@ const MealsManagmentPage = () => {
       return;
     }
     try {
-      const result = await generatePDF(weeklyMenu, category, menuInfos);
+      const result = await generatePDF(weeklyMenu, category, menuInfos , 'hebdomadaire');
       if (result.success) {
         console.log(`PDF généré: ${result.fileName}`);
       } else {

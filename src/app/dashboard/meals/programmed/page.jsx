@@ -2,7 +2,7 @@
 import { useUser } from "@/contexts/UserContext";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import ProgrammedMealsManagmentPage from "./components/ProgrammedMealsSection";
+import ScheduledMenusManagementPage from "./components/ScheduledMenusManagement";
 
 export default function page() {
   const { user, accessRoles } = useUser();
@@ -17,5 +17,5 @@ export default function page() {
 
     return <div>Access Denied</div>;
   }
-  return <ProgrammedMealsManagmentPage />;
+  return <ScheduledMenusManagementPage />;
 }

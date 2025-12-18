@@ -14,9 +14,8 @@ import {
 import { useEffect, useState } from "react";
 import { FaHourglassEnd, FaHourglassStart } from "react-icons/fa";
 import { z } from "zod";
-import UpdateMenuModal from "./HandleMenuModal";
+import UpdateMenuModal from "./UpdateScheduledMenuModal";
 
-// Helper function to convert date from dd/mm/yyyy to yyyy-mm-dd format
 const convertDateFormat = (dateString) => {
   if (!dateString) return dateString;
 
@@ -43,14 +42,14 @@ const createProgrammedMenuPeriodSchema = z.object({
         const date = new Date(value);
         const today = new Date();
         const minDate = new Date(today);
-        minDate.setDate(today.getDate() + 15);
+        minDate.setDate(today.getDate() + 7);
         today.setHours(0, 0, 0, 0);
         minDate.setHours(0, 0, 0, 0);
         return !isNaN(date.getTime()) && date >= minDate;
       },
       {
         message:
-          "La date de début doit être une date valide et au moins 15 jours dans le futur",
+          "La date de début doit être une date valide et au moins 7 jours dans le futur",
       }
     ),
   endDate: z
@@ -82,7 +81,7 @@ const createProgrammedMenuPeriodSchema = z.object({
     .max(100, "Le nom du programme ne peut pas dépasser 100 caractères"),
 });
 
-const CreateMenuPeriodModal = ({
+const CreateScheduledMenuModal = ({
   isOpen,
   onSuccess,
   onClose,
@@ -273,7 +272,7 @@ const CreateMenuPeriodModal = ({
                           theme === "dark" ? "text-white" : "text-gray-900"
                         } flex items-center gap-2`}
                       >
-                        Programmé un nouvel menu
+                        Programmé un nouveau menu
                       </h2>
                       <p
                         className={`text-lg ${
@@ -319,7 +318,7 @@ const CreateMenuPeriodModal = ({
                       </motion.div>
                       <div>
                         <h3 className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
-                          Emplois du temps créés avec succès ! 🎉
+                          Emplois du temps créés avec succès
                         </h3>
                         <p className="text-emerald-600 dark:text-emerald-300">
                           Votre emploi du temps est maintenant configuré et prêt
@@ -571,4 +570,4 @@ const CreateMenuPeriodModal = ({
     </AnimatePresence>
   );
 };
-export default CreateMenuPeriodModal;
+export default CreateScheduledMenuModal;
