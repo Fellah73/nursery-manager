@@ -25,11 +25,7 @@ const ManagementSection = ({ classId }) => {
   const [classRoomInfo, setClassRoomInfo] = useState(null);
   const [activeTab, setActiveTab] = useState("assignments");
   const [isUpdated, setIsUpdated] = useState(false);
-  useEffect(() => {
-    console.log("ClassAssignmentsPageTwo mounted with classId:", classId);
-  }, [classId]);
 
-  // Fetch class data based on classId
   useEffect(() => {
     if (!classId || !currentUser) return;
     if (!isUpdated && classRoomInfo) return;
@@ -106,7 +102,7 @@ const ManagementSection = ({ classId }) => {
       className={`h-[3000px] ${currentColors.bg} p-6 transition-all duration-500`}
     >
       <div className="max-w-5xl md:max-w-7xl mx-auto">
-        {/* Header - Style adapté à votre dashboard */}
+        {/* Header & Switch */}
         <div className="mb-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
@@ -158,13 +154,13 @@ const ManagementSection = ({ classId }) => {
           </div>
         </div>
 
-        {/* Stats Cards - Style de votre dashboard */}
+        {/* Assignments Section */}
         {activeTab === "assignments" && (
           <>
             <motion.div
               initial={{ opacity: 0, x: -200 }}
               animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 2 , ease: "easeInOut" }}
+              transition={{ duration: 2, ease: "easeInOut" }}
               className="mb-8"
             >
               {/* Stats Cards */}
@@ -234,6 +230,7 @@ const ManagementSection = ({ classId }) => {
                   </div>
                 ))}
               </div>
+
               {/* Class Details Card */}
               <div
                 className={`${currentColors.card} ${currentColors.border} border rounded-2xl p-6 shadow-lg mb-8`}
@@ -335,6 +332,7 @@ const ManagementSection = ({ classId }) => {
                   </div>
                 </div>
               </div>
+
               {/* Children Assignments Section */}
               <ChildrenAssignmentsSection
                 classRoomInfo={classRoomInfo}
@@ -346,19 +344,20 @@ const ManagementSection = ({ classId }) => {
           </>
         )}
 
+        {/* Schedule Section -- Later Implementation -- */}
         {activeTab === "schedule" && (
           <motion.div
             initial={{ opacity: 0, x: 200 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 2  , ease: "easeInOut"}}
+            transition={{ duration: 2, ease: "easeInOut" }}
             className="mb-8"
           >
-          <Schedule
-            classRoomInfo={classRoomInfo}
-            currentColors={currentColors}
-            theme={theme}
-          />
-        </motion.div>
+            <Schedule
+              classRoomInfo={classRoomInfo}
+              currentColors={currentColors}
+              theme={theme}
+            />
+          </motion.div>
         )}
       </div>
     </div>

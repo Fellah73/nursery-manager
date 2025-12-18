@@ -10,7 +10,6 @@ import {
   GraduationCap,
   Plus,
   School,
-  Sparkles,
   User,
   Users,
   X,
@@ -19,6 +18,7 @@ import { useEffect, useState } from "react";
 import { BiSolidCategory } from "react-icons/bi";
 import { CgBoy } from "react-icons/cg";
 import { FaPeopleRobbery } from "react-icons/fa6";
+import { IoIosSettings } from "react-icons/io";
 import { PiLego } from "react-icons/pi";
 import { z } from "zod";
 
@@ -40,6 +40,7 @@ const createUserSchema = z.object({
     .max(20, "La capacité ne doit pas dépasser 20 élèves"),
   teacherId: z.number().min(1, "L'ID de l'enseignant est requis"),
 });
+
 const updateUserSchema = z.object({
   name: z
     .string()
@@ -56,7 +57,7 @@ const updateUserSchema = z.object({
     .optional(),
   capacity: z
     .number()
-    .min(7, "La capacité doit être d'au moins 7 élèves")
+    .min(1, "La capacité doit être d'au moins 1 élève")
     .max(20, "La capacité ne doit pas dépasser 20 élèves")
     .optional(),
   teacherId: z.number().min(1, "L'ID de l'enseignant est requis").optional(),
@@ -676,7 +677,7 @@ const ClassRoomModal = ({ isOpen, onClose, setIsUpdated, type, classRoom }) => {
                         theme === "dark" ? "text-white" : "text-gray-900"
                       } flex items-center gap-2`}
                     >
-                      <Sparkles className="w-6 h-6 text-yellow-500" />
+                      <IoIosSettings className="size-8 text-green-700" />
                       {type === "create"
                         ? "Créer une Nouvelle Classe"
                         : "Modifier la Classe"}
@@ -727,7 +728,7 @@ const ClassRoomModal = ({ isOpen, onClose, setIsUpdated, type, classRoom }) => {
                     <div>
                       <h3 className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
                         Classe {type === "create" ? "créée" : "modifiée"} avec
-                        succès ! 🎉
+                        succès
                       </h3>
                       <p className="text-emerald-600 dark:text-emerald-300">
                         Votre classe est maintenant configurée et prête à
@@ -859,44 +860,46 @@ const ClassRoomModal = ({ isOpen, onClose, setIsUpdated, type, classRoom }) => {
                   {/* Deuxième rangée */}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-4">
                     {/* Catégorie */}
-                    <motion.div
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.3 }}
-                      className="select-container"
-                    >
-                      <label
-                        className={`block text-sm font-bold tracking-wide mb-3 ${
-                          theme === "dark" ? "text-gray-200" : "text-gray-700"
-                        } flex items-center gap-2`}
+                    {(!classRoom || classRoom._count.assignments === 0) && (
+                      <motion.div
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.3 }}
+                        className="select-container"
                       >
-                        <BiSolidCategory className="w-4 h-4" />
-                        Catégorie d'Âge
-                      </label>
-                      <CustomCategorySelect
-                        value={userData.category}
-                        onChange={(value) =>
-                          setUserData((prev) => ({
-                            ...prev,
-                            category: value,
-                          }))
-                        }
-                        error={errors.category}
-                        disabled={isLoading}
-                        classRoom={classRoom}
-                        type={type}
-                      />
-                      {errors.category && (
-                        <motion.p
-                          initial={{ opacity: 0, y: -10 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          className="text-red-500 text-sm mt-2 flex items-center gap-2"
+                        <label
+                          className={`block text-sm font-bold tracking-wide mb-3 ${
+                            theme === "dark" ? "text-gray-200" : "text-gray-700"
+                          } flex items-center gap-2`}
                         >
-                          <AlertCircle className="w-4 h-4" />
-                          {errors.category}
-                        </motion.p>
-                      )}
-                    </motion.div>
+                          <BiSolidCategory className="w-4 h-4" />
+                          Catégorie d'Âge
+                        </label>
+                        <CustomCategorySelect
+                          value={userData.category}
+                          onChange={(value) =>
+                            setUserData((prev) => ({
+                              ...prev,
+                              category: value,
+                            }))
+                          }
+                          error={errors.category}
+                          disabled={isLoading}
+                          classRoom={classRoom}
+                          type={type}
+                        />
+                        {errors.category && (
+                          <motion.p
+                            initial={{ opacity: 0, y: -10 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            className="text-red-500 text-sm mt-2 flex items-center gap-2"
+                          >
+                            <AlertCircle className="w-4 h-4" />
+                            {errors.category}
+                          </motion.p>
+                        )}
+                      </motion.div>
+                    )}
 
                     {/* Enseignant */}
                     {type === "create" && (
@@ -1074,40 +1077,38 @@ const ClassRoomModal = ({ isOpen, onClose, setIsUpdated, type, classRoom }) => {
                       Annuler
                     </motion.button>
 
-                    
-                      <motion.button
-                        type="submit"
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                        disabled={isLoading}
-                        className="px-8 py-4  rounded-2xl font-semibold text-base tracking-wider transition-all duration-200 bg-emerald-600 text-white shadow-lg hover:shadow-xl disabled:opacity-50 flex items-center gap-2"
-                      >
-                        {isLoading ? (
-                          <>
-                            <motion.div
-                              animate={{ rotate: 360 }}
-                              transition={{
-                                duration: 1,
-                                repeat: Infinity,
-                                ease: "linear",
-                              }}
-                            >
-                              <School className="size-7 mr-2" />
-                            </motion.div>
-                            {type === "create"
-                              ? "Création en cours..."
-                              : "Modification en cours..."}
-                          </>
-                        ) : (
-                          <>
+                    <motion.button
+                      type="submit"
+                      whileHover={{ scale: 1.05 }}
+                      whileTap={{ scale: 0.95 }}
+                      disabled={isLoading}
+                      className="px-8 py-4  rounded-2xl font-semibold text-base tracking-wider transition-all duration-200 bg-emerald-600 text-white shadow-lg hover:shadow-xl disabled:opacity-50 flex items-center gap-2"
+                    >
+                      {isLoading ? (
+                        <>
+                          <motion.div
+                            animate={{ rotate: 360 }}
+                            transition={{
+                              duration: 1,
+                              repeat: Infinity,
+                              ease: "linear",
+                            }}
+                          >
                             <School className="size-7 mr-2" />
-                            {type === "create"
-                              ? "Créer la Classe"
-                              : "Modifier la Classe"}
-                          </>
-                        )}
-                      </motion.button>
-                    
+                          </motion.div>
+                          {type === "create"
+                            ? "Création en cours..."
+                            : "Modification en cours..."}
+                        </>
+                      ) : (
+                        <>
+                          <School className="size-7 mr-2" />
+                          {type === "create"
+                            ? "Créer la Classe"
+                            : "Modifier la Classe"}
+                        </>
+                      )}
+                    </motion.button>
                   </motion.div>
                 </>
               )}

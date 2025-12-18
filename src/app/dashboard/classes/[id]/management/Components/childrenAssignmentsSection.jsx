@@ -3,8 +3,8 @@ import { ArrowRightLeft, Download, Plus, Trash, Users, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
 import { MdWarning } from "react-icons/md";
-import TransfertChildModal from "./TransfertModal";
 import { useChildrenListPDF } from "./ChildrenListPDF";
+import TransfertChildModal from "./TransfertModal";
 
 const ChildrenAssignmentsSection = ({
   classRoomInfo,
@@ -13,7 +13,6 @@ const ChildrenAssignmentsSection = ({
   setIsUpdated,
 }) => {
   const [assignedChildren, setAssignedChildren] = useState([]);
-  const [searchAvailable, setSearchAvailable] = useState("");
   const [showTransferModal, setShowTransferModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [transferChild, setTransferChild] = useState(null);
@@ -24,12 +23,20 @@ const ChildrenAssignmentsSection = ({
   const { generatePDF } = useChildrenListPDF();
 
   const { user: currentUser } = useUser();
+
+  // assigned children
   useEffect(() => {
     if (!classRoomInfo || !currentUser) return;
     const fetchAssignedChildren = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/assignments/classes/${classRoomInfo.id}?admin_id=${currentUser.id}`
+          `http://localhost:3001/assignments/classes/${classRoomInfo.id}?admin_id=${currentUser.id}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
         );
         if (!response.ok) {
           throw new Error("Failed to fetch assigned children");
@@ -47,6 +54,7 @@ const ChildrenAssignmentsSection = ({
     fetchAssignedChildren();
   }, [classRoomInfo, currentUser]);
 
+  // not assigned children
   useEffect(() => {
     if (!classRoomInfo || !currentUser) return;
     const fetchNotAssignedChildren = async () => {
@@ -110,6 +118,7 @@ const ChildrenAssignmentsSection = ({
       alert("Erreur lors de l'ajout de l'enfant.");
     }
   };
+
   const handleAddChild = async (child) => {
     if (assignedChildren.length >= classRoomInfo.capacity) {
       alert("Capacité maximale atteinte!");
@@ -188,7 +197,6 @@ const ChildrenAssignmentsSection = ({
       const result = await generatePDF(classRoomInfo, assignedChildren);
 
       if (result.success) {
-        // Optionnel : Afficher un message de succès
         console.log(`PDF généré avec succès: ${result.fileName}`);
       } else {
         alert("Erreur lors de la génération du PDF: " + result.error);
@@ -203,9 +211,9 @@ const ChildrenAssignmentsSection = ({
 
   return (
     <>
-      {/* Layout principal en 2 colonnes */}
+      {/* Assigned Children Section */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 mb-8">
-        {/* Colonne gauche - Enfants dans la classe */}
+        {/* Transfer , Delete , Generate PDF Assigned Children Card */}
         <div className="lg:col-span-3">
           <div
             className={`${currentColors.card} ${currentColors.border} border rounded-2xl shadow-lg`}
@@ -218,6 +226,7 @@ const ChildrenAssignmentsSection = ({
                   Enfants dans cette classe ({classRoomInfo._count.assignments}/
                   {classRoomInfo.capacity})
                 </h3>
+                {/* PDF download button */}
                 <div className="flex space-x-2">
                   <button
                     onClick={handleDownloadPDF}
@@ -245,7 +254,6 @@ const ChildrenAssignmentsSection = ({
                       <Download className="w-5 h-5" />
                     )}
 
-                    {/* Tooltip amélioré */}
                     <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-3 py-1 text-xs text-white bg-gray-800 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap">
                       {assignedChildren?.length === 0
                         ? "Aucun enfant à exporter"
@@ -258,6 +266,7 @@ const ChildrenAssignmentsSection = ({
               </div>
             </div>
 
+            {/* Assigned Children */}
             <div className="p-6">
               {assignedChildren && assignedChildren.length === 0 ? (
                 <div className="text-center py-12">
@@ -268,7 +277,9 @@ const ChildrenAssignmentsSection = ({
                 </div>
               ) : (
                 <div className="overflow-x-auto overflow-y-auto max-h-[420px]">
+                  {/* children table */}
                   <table className="w-full">
+                    {/* Table Header */}
                     <thead
                       className={`text-base tracking-wider ${
                         theme === "dark" ? "bg-gray-700/50" : "bg-gray-50/50"
@@ -294,6 +305,8 @@ const ChildrenAssignmentsSection = ({
                         </th>
                       </tr>
                     </thead>
+
+                    {/* Table Body */}
                     <tbody
                       className={`divide-y ${
                         theme === "dark" ? "divide-gray-600" : "divide-pink-200"
@@ -400,7 +413,7 @@ const ChildrenAssignmentsSection = ({
           </div>
         </div>
 
-        {/* Colonne droite - Ajouter des enfants */}
+        {/* Available Children Card */}
         <div className="lg:col-span-2">
           <div
             className={`${currentColors.card} ${currentColors.border} border rounded-2xl shadow-lg`}
@@ -499,6 +512,7 @@ const ChildrenAssignmentsSection = ({
           </div>
         </div>
       </div>
+
       {/* Modal de transfert */}
       {showTransferModal && (
         <TransfertChildModal
@@ -514,7 +528,7 @@ const ChildrenAssignmentsSection = ({
         />
       )}
 
-      {/* Modal de suppression amélioré */}
+      {/* Modal de suppression */}
       {showDeleteModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           {/* Backdrop avec blur */}
@@ -529,16 +543,16 @@ const ChildrenAssignmentsSection = ({
           >
             {/* En-tête avec icône d'alerte */}
             <div className="flex items-center gap-3 p-6 pb-4">
-              <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-r from-red-500 to-pink-500 rounded-full flex items-center justify-center">
+              <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-r from-amber-600 to-orange-600 rounded-full flex items-center justify-center">
                 <MdWarning
                   className={`w-8 h-8 ${
-                    theme === "dark" ? "text-red-200" : "text-red-900"
+                    theme === "dark" ? "text-gray-900" : "text-white"
                   }`}
                 />
               </div>
               <div>
                 <h3
-                  className={`text-lg font-semibold ${currentColors.text.primary}`}
+                  className={`text-lg font-semibold tracking-wider ${currentColors.text.primary}`}
                 >
                   {" "}
                   Retier{" "}
@@ -546,9 +560,6 @@ const ChildrenAssignmentsSection = ({
                     ? deleteChild.child.full_name.split("_").join(" ")
                     : deleteChild.child.full_name}
                 </h3>
-                <p className={`text-sm ${currentColors.text.secondary} mt-1`}>
-                  Action réversible
-                </p>
               </div>
 
               {/* Bouton fermer */}
@@ -564,9 +575,15 @@ const ChildrenAssignmentsSection = ({
               <div
                 className={`p-4 rounded-lg ${currentColors.bg} ${currentColors.border} border`}
               >
-                <p className={`${currentColors.text.primary} leading-relaxed`}>
+                <p
+                  className={`${currentColors.text.primary} leading-relaxed tracking-wide font-semibold`}
+                >
                   Êtes-vous sûr de vouloir retirer{" "}
-                  <span className="font-semibold text-red-600 dark:text-red-400">
+                  <span
+                    className={`font-semibold ${
+                      theme === "dark" ? "text-orange-400" : "text-red-600"
+                    }`}
+                  >
                     {deleteChild.child.full_name.includes("_")
                       ? deleteChild.child.full_name.split("_").join(" ")
                       : deleteChild.child.full_name}
@@ -574,10 +591,6 @@ const ChildrenAssignmentsSection = ({
                   </span>
                   <br />
                   de cette classe ?
-                </p>
-                <p className={`${currentColors.text.secondary} text-sm mt-2`}>
-                  Cette action peut être annulée en réassignant l'enfant à la
-                  classe.
                 </p>
               </div>
             </div>

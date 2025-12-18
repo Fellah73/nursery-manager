@@ -2,15 +2,14 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-    AlertTriangle,
-    Baby,
-    CheckCircle,
-    Clock,
-    School,
-    Shield,
-    Trash2,
-    Users,
-    X
+  AlertTriangle,
+  Baby,
+  CheckCircle,
+  School,
+  Shield,
+  Trash2,
+  Users,
+  X,
 } from "lucide-react";
 import { useState } from "react";
 import { CgBoy } from "react-icons/cg";
@@ -24,7 +23,6 @@ const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
   const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  // Animation variants
   const modalVariants = {
     hidden: {
       opacity: 0,
@@ -159,20 +157,18 @@ const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={handleClose}
+          className="fixed inset-0 z-50 pointer-events-none bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
         >
           <motion.div
             variants={modalVariants}
             initial="hidden"
             animate="visible"
             exit="exit"
-            className={`relative w-full max-w-2xl rounded-3xl shadow-2xl border-2 overflow-hidden ${
+            className={`relative z-60 w-full max-w-2xl rounded-3xl shadow-2xl border-2 overflow-hidden ${
               theme === "dark"
                 ? "bg-gradient-to-br from-gray-900 via-red-900/20 to-gray-900 border-red-500/30"
                 : "bg-gradient-to-r from-red-300 via-red-100 to-white border-red-200/50"
             }`}
-            onClick={(e) => e.stopPropagation()}
           >
             {/* Background pattern */}
             <div className="absolute inset-0 opacity-5">
@@ -184,6 +180,7 @@ const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
               className={`relative p-6 border-b ${
                 theme === "dark" ? "border-red-500/30" : "border-red-200/50"
               }`}
+              style={{ pointerEvents: "auto" }}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
@@ -268,7 +265,7 @@ const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
                     </motion.div>
                     <div>
                       <h3 className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
-                        Classe supprimée avec succès ! ✅
+                        Classe supprimée
                       </h3>
                       <p className="text-emerald-600 dark:text-emerald-300">
                         La classe "{classroom.name}" a été définitivement
@@ -282,7 +279,10 @@ const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
 
             {/* Contenu principal */}
             {!success && (
-              <div className="p-6 space-y-6">
+              <div
+                className="p-6 space-y-6"
+                style={{ pointerEvents: "auto" }}
+              >
                 {/* Informations de la classe */}
                 <motion.div
                   variants={contentVariants}
@@ -416,7 +416,6 @@ const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
                         }`}
                       >
                         <p className="flex items-center gap-2">
-                          <Clock className="w-4 h-4" />
                           Cette suppression est <strong>irréversible</strong>
                         </p>
                       </div>
@@ -429,7 +428,6 @@ const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
                   variants={contentVariants}
                   initial="hidden"
                   animate="visible"
-                  custom={5}
                   className="flex justify-end gap-4 pt-6 border-t border-gray-200 dark:border-gray-700"
                 >
                   <motion.button
@@ -442,7 +440,7 @@ const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
                       theme === "dark"
                         ? "bg-gray-700 hover:bg-gray-600 text-gray-200 border border-gray-600"
                         : "bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-300"
-                    } disabled:opacity-50 flex items-center gap-2`}
+                    } flex items-center gap-2`}
                   >
                     <X className="w-5 h-5" />
                     Annuler
@@ -454,7 +452,10 @@ const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
                       backgroundColor: "#dc2626",
                     }}
                     whileTap={{ scale: 0.95 }}
-                    onClick={handleDelete}
+                    onClick={() => {
+                      handleDelete();
+                    }}
+                    disabled={isLoading}
                     className={`px-8 py-4 rounded-2xl font-semibold transition-all duration-200
                          flex items-center gap-2
                           bg-gradient-to-r from-red-400 to-red-500 hover:from-red-700 hover:to-red-800 text-white 

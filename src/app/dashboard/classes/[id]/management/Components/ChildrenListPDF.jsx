@@ -1,4 +1,3 @@
-// components/ChildrenListPDF.jsx
 import React from "react";
 import {
   Document,
@@ -10,7 +9,6 @@ import {
   Image,
 } from "@react-pdf/renderer";
 
-// Styles pour le PDF
 const styles = StyleSheet.create({
   image: {
     width: 75,
@@ -26,7 +24,6 @@ const styles = StyleSheet.create({
     fontFamily: "Helvetica",
     position: "relative",
   },
-  // Header stylé avec dégradé
   header: {
     backgroundColor: "#2563eb",
     backgroundImage:
@@ -101,11 +98,10 @@ const styles = StyleSheet.create({
     color: "#dbeafe",
     textAlign: "right",
   },
-  // Corps du document avec padding
   content: {
     padding: 20,
     flex: 1,
-    marginBottom: 140, // Espace pour le footer fixe
+    paddingBottom: 140,
   },
   title: {
     fontSize: 18,
@@ -217,7 +213,6 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#2d3748",
   },
-  // Footer fixe en bas de page
   footerContainer: {
     position: "absolute",
     bottom: 0,
@@ -225,6 +220,7 @@ const styles = StyleSheet.create({
     right: 0,
     paddingHorizontal: 20,
     paddingBottom: 15,
+    paddingTop: 0,
   },
   // Statistiques en vert
   statsFooter: {
@@ -274,7 +270,6 @@ const styles = StyleSheet.create({
   },
 });
 
-// Composant Document PDF
 const ChildrenListPDFDocument = ({ classRoomInfo, assignedChildren }) => {
   const getCurrentDate = () => {
     return new Date().toLocaleDateString("fr-FR", {
@@ -495,7 +490,7 @@ const ChildrenListPDFDocument = ({ classRoomInfo, assignedChildren }) => {
         </View>
 
         {/* Footer fixe avec statistiques et informations importantes */}
-        <View style={styles.footerContainer}>
+        <View style={styles.footerContainer} fixed>
           {/* Statistiques en vert */}
           <View style={styles.statsFooter}>
             <View style={styles.statFooterItem}>
@@ -536,7 +531,6 @@ const ChildrenListPDFDocument = ({ classRoomInfo, assignedChildren }) => {
   );
 };
 
-// Hook principal pour générer et télécharger le PDF
 export const useChildrenListPDF = () => {
   const generatePDF = async (classRoomInfo, assignedChildren) => {
     try {

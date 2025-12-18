@@ -1,12 +1,12 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
+import { categoryOptions } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowRightLeft,
   Baby,
   CheckCircle,
-  GraduationCap,
   Plus,
   Sparkles,
   X,
@@ -19,7 +19,6 @@ import {
   BiSolidCircleThreeQuarter,
 } from "react-icons/bi";
 import { CgBoy } from "react-icons/cg";
-import { PiLego } from "react-icons/pi";
 
 const ClassRoomSelect = ({
   value,
@@ -35,7 +34,8 @@ const ClassRoomSelect = ({
   const selectedClassRoom = availableClassRooms.find(
     (classRoom) => classRoom === value
   );
-  const getRationString = (assignments, capacity) => {
+
+  const getRatioString = (assignments, capacity) => {
     const ratio = assignments / capacity;
     if (ratio == 0) return "EMPTY";
     if (ratio <= 0.25) return "QUARTER";
@@ -55,12 +55,9 @@ const ClassRoomSelect = ({
     classRoom?._count?.assignments || 0
   );
 
-  useEffect(() => {
-    console.log("Available Classrooms:", classRoom);
-  }, [classRoom]);
-
   return (
     <div className="relative">
+      {/* Selected Classroom Label */}
       <motion.div
         whileHover={{ scale: 1.01 }}
         whileTap={{ scale: 0.99 }}
@@ -84,7 +81,7 @@ const ClassRoomSelect = ({
                     <div
                       className={`p-2 rounded-full ${
                         currentColors.capacity[
-                          getRationString(
+                          getRatioString(
                             selectedClassRoom._count.assignments,
                             selectedClassRoom.capacity
                           )
@@ -97,7 +94,8 @@ const ClassRoomSelect = ({
                       className={`font-medium text-lg tracking-wide hidden lg:block text-black`}
                     >
                       {selectedClassRoom.capacity -
-                        selectedClassRoom._count.assignments - 1}
+                        selectedClassRoom._count.assignments -
+                        1}
                     </span>
                     <CgBoy className="size-6 text-blue-500 dark:text-blue-400" />
                   </div>
@@ -116,6 +114,7 @@ const ClassRoomSelect = ({
         </div>
       </motion.div>
 
+      {/* Available Classrooms selection list */}
       <AnimatePresence>
         {isOpen && availableClassRooms.length > 0 && (
           <motion.div
@@ -131,6 +130,9 @@ const ClassRoomSelect = ({
                   classRoom._count.assignments
                 );
 
+                {
+                  /* classroom option */
+                }
                 return (
                   <motion.div
                     key={classRoom.id}
@@ -151,7 +153,7 @@ const ClassRoomSelect = ({
                         <div
                           className={`p-2 rounded-full ${
                             currentColors.capacity[
-                              getRationString(
+                              getRatioString(
                                 classRoom._count.assignments,
                                 classRoom.capacity
                               )
@@ -196,37 +198,6 @@ const TransfertChildModal = ({
   const [errors, setErrors] = useState({});
   const [success, setSuccess] = useState(false);
 
-  const categoryOptions = [
-    {
-      value: "BEBE",
-      label: "Bébé",
-      icon: Baby,
-      color: "text-pink-500",
-      bgColor: "bg-pink-100 dark:bg-pink-900/30",
-    },
-    {
-      value: "PETIT",
-      label: "Petit",
-      icon: PiLego,
-      color: "text-blue-500",
-      bgColor: "bg-blue-100 dark:bg-blue-900/30",
-    },
-    {
-      value: "MOYEN",
-      label: "Moyen",
-      icon: CgBoy,
-      color: "text-green-500",
-      bgColor: "bg-green-100 dark:bg-green-900/30",
-    },
-    {
-      value: "GRAND",
-      label: "Grand",
-      icon: GraduationCap,
-      color: "text-purple-500",
-      bgColor: "bg-purple-100 dark:bg-purple-900/30",
-    },
-  ];
-
   const getClassRoomIcon = (category) => {
     const categoryOption = categoryOptions.find(
       (option) => option.value === category
@@ -236,7 +207,7 @@ const TransfertChildModal = ({
 
   const CategoryIcon = getClassRoomIcon(classRoomInfo.category);
 
-  // fetch available class rooms
+  // available classrooms
   useEffect(() => {
     const getAvailableClassRooms = async () => {
       try {
@@ -276,12 +247,6 @@ const TransfertChildModal = ({
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
-  useEffect(() => {
-    if (availableClassRooms.length > 0) {
-      console.log("Available Classrooms:", availableClassRooms);
-    }
-  }, [availableClassRooms]);
 
   const handleTransferChild = async () => {
     if (!classRoom) {
