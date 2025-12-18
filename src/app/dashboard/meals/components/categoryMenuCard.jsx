@@ -1,3 +1,4 @@
+import { categoryColors, categoryDescriptions } from "@/data/staticData";
 import { motion } from "framer-motion";
 import { Download, Eye, Pen } from "lucide-react";
 
@@ -14,97 +15,6 @@ const CategoryMenuCard = ({
 }) => {
   const CategoryIcon = getClassCategoryIcon(category);
 
-  const categoryDescriptions = {
-    BEBE: "Pour les tout-petits de 6 mois à 2 ans. Menus adaptés aux besoins nutritionnels des bébés.",
-    PETIT:
-      "Pour les enfants de 2 à 4 ans. Repas équilibrés et savoureux pour les petits explorateurs.",
-    MOYEN:
-      "Pour les enfants de 4 à 6 ans. Menus variés pour développer le goût et l'autonomie.",
-    GRAND:
-      "Pour les enfants de 6 ans et plus. Repas complets pour soutenir leur croissance active.",
-  };
-
-  const categoryColors = {
-    BEBE: {
-      light: {
-        gradient:
-          "bg-gradient-to-br from-yellow-400 via-amber-300 to-orange-500",
-        progress: "bg-yellow-200/50",
-        progressFill: "bg-gradient-to-r from-yellow-500 to-amber-600",
-        iconBg: "bg-yellow-500/20",
-        iconColor: "text-yellow-700",
-        nameColor: "text-yellow-800",
-      },
-      dark: {
-        gradient:
-          "bg-gradient-to-br from-yellow-500 via-amber-600 to-orange-600",
-        progress: "bg-yellow-800/30",
-        progressFill: "bg-gradient-to-r from-yellow-400 to-amber-500",
-        iconBg: "bg-yellow-500/30",
-        iconColor: "text-yellow-300",
-        nameColor: "text-yellow-200",
-      },
-    },
-    PETIT: {
-      light: {
-        gradient: "bg-gradient-to-br from-blue-400 via-indigo-400 to-blue-600",
-        progress: "bg-blue-200/50",
-        progressFill: "bg-gradient-to-r from-blue-500 to-indigo-600",
-        iconBg: "bg-blue-500/20",
-        iconColor: "text-blue-700",
-        nameColor: "text-blue-800",
-      },
-      dark: {
-        gradient: "bg-gradient-to-br from-blue-500 via-indigo-500 to-blue-600",
-        progress: "bg-blue-800/30",
-        progressFill: "bg-gradient-to-r from-blue-400 to-indigo-500",
-        iconBg: "bg-blue-500/30",
-        iconColor: "text-blue-300",
-        nameColor: "text-blue-200",
-      },
-    },
-    MOYEN: {
-      light: {
-        gradient:
-          "bg-gradient-to-br from-green-400 via-emerald-400 to-teal-500",
-        progress: "bg-green-200/50",
-        progressFill: "bg-gradient-to-r from-green-500 to-emerald-600",
-        iconBg: "bg-green-500/20",
-        iconColor: "text-green-700",
-        nameColor: "text-green-800",
-      },
-      dark: {
-        gradient:
-          "bg-gradient-to-br from-green-500 via-emerald-500 to-teal-600",
-        progress: "bg-green-800/30",
-        progressFill: "bg-gradient-to-r from-green-400 to-emerald-500",
-        iconBg: "bg-green-500/30",
-        iconColor: "text-green-300",
-        nameColor: "text-green-200",
-      },
-    },
-    GRAND: {
-      light: {
-        gradient:
-          "bg-gradient-to-br from-pink-400 via-fuchsia-400 to-purple-500",
-        progress: "bg-pink-200/50",
-        progressFill: "bg-gradient-to-r from-pink-500 to-purple-600",
-        iconBg: "bg-pink-500/20",
-        iconColor: "text-pink-700",
-        nameColor: "text-pink-800",
-      },
-      dark: {
-        gradient:
-          "bg-gradient-to-br from-pink-500 via-fuchsia-500 to-purple-600",
-        progress: "bg-pink-800/30",
-        progressFill: "bg-gradient-to-r from-pink-400 to-purple-500",
-        iconBg: "bg-pink-500/30",
-        iconColor: "text-pink-300",
-        nameColor: "text-pink-200",
-      },
-    },
-  };
-
   const colors = categoryColors[category][theme];
 
   const progressPercentage = Math.min(
@@ -112,7 +22,6 @@ const CategoryMenuCard = ({
     100
   );
 
-  // Variants d'animation
   const cardVariants = {
     hidden: {
       opacity: 0,
@@ -202,7 +111,7 @@ const CategoryMenuCard = ({
       whileHover="hover"
       className={`${currentColors.card} ${currentColors.border} border-2 rounded-3xl overflow-hidden shadow-2xl ${currentColors.hover} transition-all duration-300`}
     >
-      {/* Image Section - Moitié Nord */}
+      {/* Image Section */}
       <motion.div
         variants={imageVariants}
         className="relative h-48 lg:h-64 overflow-hidden"
@@ -244,9 +153,8 @@ const CategoryMenuCard = ({
 
       {/* Content Section */}
       <motion.div variants={contentVariants} className="p-6">
-        {/* Flex justify-between: Icon+Name vs Description */}
         <div className="flex justify-between items-center mb-2">
-          {/* Côté gauche: Icon + Name */}
+          {/* Icon & Name */}
           <motion.div
             className="flex flex-col space-y-3"
             whileHover={{ x: 5 }}
@@ -271,7 +179,7 @@ const CategoryMenuCard = ({
             </div>
           </motion.div>
 
-          {/* Côté droit: Description */}
+          {/* Description */}
           <motion.div
             className="max-w-xs"
             initial={{ opacity: 0, x: 20 }}
@@ -285,8 +193,9 @@ const CategoryMenuCard = ({
             </p>
           </motion.div>
         </div>
+
         <div className="flex items-center justify-between pl-8">
-          {/* Barre de progression */}
+          {/* Progression bar */}
           <motion.div
             className="mb-2 flex flex-col w-[50%] items-start justify-center py-2 space-y-2"
             variants={contentVariants}
@@ -325,7 +234,7 @@ const CategoryMenuCard = ({
             </motion.span>
           </motion.div>
 
-          {/* Boutons d'action */}
+          {/* Action Buttons */}
           <div className="flex space-x-3" onClick={() => onSelect()}>
             <motion.button
               custom={0}

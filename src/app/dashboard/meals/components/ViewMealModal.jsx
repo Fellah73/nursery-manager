@@ -11,7 +11,7 @@ import {
   Salad,
   Soup,
   UtensilsCrossed,
-  X
+  X,
 } from "lucide-react";
 
 const ViewMealModal = ({
@@ -23,14 +23,12 @@ const ViewMealModal = ({
 }) => {
   const { theme } = useTheme();
 
-  // Icônes pour les types de repas
   const mealTypeIcons = {
     Breakfast: Coffee,
     Lunch: UtensilsCrossed,
     Gouter: Cookie,
   };
 
-  // Icônes pour les composants du repas
   const mealComponentIcons = {
     drink: Beaker,
     snack: Cookie,
@@ -40,7 +38,6 @@ const ViewMealModal = ({
     dessert: IceCreamBowl,
   };
 
-  // Labels français pour les composants
   const componentLabels = {
     drink: "Boisson",
     snack: "Collation",
@@ -50,7 +47,6 @@ const ViewMealModal = ({
     dessert: "Dessert",
   };
 
-  // Couleurs pour les types de repas
   const mealColors = {
     Breakfast: {
       light: "bg-gradient-to-br from-orange-400 via-amber-400 to-yellow-400",
@@ -78,7 +74,6 @@ const ViewMealModal = ({
     return mealColors[mealType]?.accent || "from-gray-500 to-gray-600";
   };
 
-  // Obtenir les composants du repas selon le type
   const getMealComponents = (meal) => {
     if (meal.mealType === "Breakfast" || meal.mealType === "Gouter") {
       return [
@@ -124,7 +119,7 @@ const ViewMealModal = ({
           transition={{ duration: 0.4, type: "spring", damping: 25 }}
           className={`relative rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden ${currentColors.bg} ${currentColors.border} border-2`}
         >
-          {/* Close Button - Top Right Absolute */}
+          {/* Close Button */}
           <motion.button
             initial={{ scale: 0, rotate: 180 }}
             animate={{ scale: 1, rotate: 0 }}
@@ -134,7 +129,7 @@ const ViewMealModal = ({
           >
             <X className="size-6" />
           </motion.button>{" "}
-          {/* Content - Grid Layout avec scroll */}
+          {/* Content */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -142,7 +137,7 @@ const ViewMealModal = ({
             className="h-full max-h-[90vh] overflow-y-auto overflow-x-hidden"
           >
             <div className="grid grid-cols-6 gap-6 min-h-full">
-              {/* Colonnes 1 & 2: Header et Composants du repas */}
+              {/* Header & meal component */}
               <div className="px-6 py-8 col-span-3 flex flex-col space-y-6">
                 {/* Header intégré */}
                 <motion.div
@@ -184,7 +179,9 @@ const ViewMealModal = ({
                       </div>
                       <div className="flex items-center gap-1">
                         <Baby className="size-5" />
-                        <span className="text-sm tracking-wide">Catégorie {category}</span>
+                        <span className="text-sm tracking-wide">
+                          Catégorie {category}
+                        </span>
                       </div>
                     </motion.div>
                   </div>
@@ -274,7 +271,7 @@ const ViewMealModal = ({
                   </div>
                 </motion.div>
               </div>{" "}
-              {/* Colonne 3: Image du repas - Full Height */}
+              {/* Meal Image */}
               <motion.div
                 initial={{ opacity: 0, x: 30, scale: 0.9 }}
                 animate={{ opacity: 1, x: 0, scale: 1 }}

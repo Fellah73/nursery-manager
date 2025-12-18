@@ -10,13 +10,7 @@ import {
   mealTypes,
 } from "@/data/staticData";
 import { motion } from "framer-motion";
-import {
-  AlertTriangle,
-  Apple,
-  Eye,
-  LoaderCircle,
-  X
-} from "lucide-react";
+import { AlertTriangle, Apple, Eye, LoaderCircle, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
 import ViewMealModal from "./ViewMealModal";
@@ -30,7 +24,6 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
   const [selectedMeal, setSelectedMeal] = useState(null);
   const [isMealModalOpen, setIsMealModalOpen] = useState(false);
 
-  // Fonction pour obtenir l'icône d'une allergie
   const getAllergyIcon = (allergyName) => {
     return allergyIcons[allergyName] || AlertTriangle;
   };
@@ -39,6 +32,7 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
 
   const colors = categoryColors[category][theme];
 
+  // load menu meals & allergic children for this category
   useEffect(() => {
     if (!isOpen || !category) return;
 
@@ -66,13 +60,8 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
           setMenuData(data.meals || {});
         }
 
-        // Fetch children with allergies
         const fetchChildrenWithAllergies = async () => {
           try {
-            // Pour les tests, utiliser les données mock
-            // setAllergicChildren(mockAllergicChildrenResponse.childrenWithAllergies);
-
-            // Code API réel
             const response = await fetch(
               `http://localhost:3001/children/allergies?admin_id=${user.id}&category=${category}`,
               {

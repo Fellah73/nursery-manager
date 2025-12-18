@@ -59,7 +59,6 @@ const UpdateMealModal = ({
     dessert: "Dessert",
   };
 
-
   const getMealColor = (mealType) => {
     const isDark = theme === "dark";
     return mealColors[mealType]?.[isDark ? "dark" : "light"] || "bg-gray-400";
@@ -170,7 +169,7 @@ const UpdateMealModal = ({
           transition={{ duration: 0.4, type: "spring", damping: 25 }}
           className={`relative rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-hidden ${currentColors.bg} ${currentColors.border} border-2`}
         >
-          {/* Animation de succès overlay */}
+          {/* Success Animation */}
           <AnimatePresence>
             {saveSuccess && (
               <motion.div
@@ -200,7 +199,7 @@ const UpdateMealModal = ({
             )}
           </AnimatePresence>
 
-          {/* Save Button - Absolute positioned over image */}
+          {/* Save Button */}
           <motion.button
             onClick={handleSave}
             disabled={saving || saveSuccess}
@@ -247,7 +246,7 @@ const UpdateMealModal = ({
             </AnimatePresence>
           </motion.button>
 
-          {/* Close Button - Absolute positioned over image */}
+          {/* Close Button */}
           <motion.button
             initial={{ scale: 0, rotate: 180 }}
             animate={{ scale: 1, rotate: 0 }}
@@ -258,7 +257,7 @@ const UpdateMealModal = ({
             <X className="size-6" />
           </motion.button>
 
-          {/* Content - Grid Layout avec scroll */}
+          {/* Modal Content */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -266,7 +265,7 @@ const UpdateMealModal = ({
             className="h-full max-h-[90vh] overflow-y-auto overflow-x-hidden"
           >
             <div className="grid grid-cols-6 gap-6 min-h-full">
-              {/* Colonnes 1-3: Header et Formulaire d'édition */}
+              {/* Add meal Component */}
               <div className="px-6 py-8 col-span-3 flex flex-col space-y-6">
                 {/* Header intégré */}
                 <motion.div
@@ -487,7 +486,7 @@ const UpdateMealModal = ({
                 </motion.div>
               </div>
 
-              {/* Colonnes 4-6: Image du repas - Full Height */}
+              {/* Meal Image */}
               <motion.div
                 initial={{ opacity: 0, x: 30, scale: 0.9 }}
                 animate={{ opacity: 1, x: 0, scale: 1 }}

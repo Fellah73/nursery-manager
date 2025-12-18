@@ -54,6 +54,7 @@ const UpdateMenuModal = ({
 
   const colors = categoryColors[category][theme];
 
+  // load menu meals & children with allergies in the same category
   useEffect(() => {
     if (!isOpen || !category) return;
 
@@ -221,15 +222,10 @@ const UpdateMenuModal = ({
   const handleSaveMenu = async () => {
     setSaving(true);
     try {
-      // Simuler l'API call pour la sauvegarde
       const payload = {
         meals: Object.values(meals).flat(),
         category: category,
       };
-
-      console.log("period id", periodId);
-
-      console.log("Payload to be sent:", payload);
 
       const response = await fetch(
         `http://localhost:3001/menu/period/${periodId}/meals/bulk?admin_id=${user.id}`,
@@ -243,31 +239,27 @@ const UpdateMenuModal = ({
       );
 
       if (!response.ok) {
-        throw new Error("Failed to update menu");
+        const responseText = await response.text();
+        console.log('erreur update menu meals',responseText)
+        return;
       }
 
       const data = await response.json();
 
       if (!data.success) {
         console.error("Failed to update menu", data.message);
-        alert("Erreur lors de la mise à jour");
       } else {
-        console.log("Menu updated successfully:", data);
-
-        // Animation de succès
         setSaveSuccess(true);
 
-        // Attendre l'animation puis fermer
         setTimeout(() => {
           setSaveSuccess(false);
-          setUpdatedMeals([]); // Reset updated meals
-          onSave(); // Notify parent about the save
+          setUpdatedMeals([]);
+          onSave();
           onClose();
         }, 2000);
       }
     } catch (error) {
       console.error("Error updating menu:", error);
-      alert("Erreur lors de la mise à jour du menu");
     } finally {
       setSaving(false);
     }
@@ -922,6 +914,7 @@ const UpdateMenuModal = ({
           </motion.div>
         </div>
       </motion.div>
+
       {/* View Meal Modal */}
       {selectedMeal && (
         <ViewMealModal
@@ -932,6 +925,7 @@ const UpdateMenuModal = ({
           category={category}
         />
       )}
+
       {/* Update Meal Modal */}
       {selectedMeal && showUpdateMealModal && (
         <HandleMealModal

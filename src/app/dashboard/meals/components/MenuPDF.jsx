@@ -8,7 +8,6 @@ import {
   pdf,
 } from "@react-pdf/renderer";
 
-// Styles pour le PDF en format portrait
 const styles = StyleSheet.create({
   page: {
     flexDirection: "column",
@@ -17,10 +16,11 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontFamily: "Helvetica",
     position: "relative",
-    size: [595, 842], // A4 portrait en points
+    size: [595, 842],
+    minHeight: 842,
+    maxHeight: 842,
   },
 
-  // Header stylé
   header: {
     backgroundColor: "#059669",
     backgroundImage:
@@ -98,7 +98,6 @@ const styles = StyleSheet.create({
     textAlign: "right",
   },
 
-  // Section période améliorée
   periodSection: {
     marginHorizontal: 15,
     marginBottom: 5,
@@ -173,20 +172,22 @@ const styles = StyleSheet.create({
     marginHorizontal: 5,
   },
 
-  // Corps du document
   content: {
     paddingHorizontal: 15,
     flex: 1,
+    maxHeight: 720,
+    overflow: "hidden",
   },
 
-  // Grille des menus
   menuGrid: {
     flexDirection: "column",
     flex: 1,
+    maxHeight: 650,
+    overflow: "hidden",
   },
 
   daySection: {
-    marginBottom: 5,
+    marginBottom: 3,
     backgroundColor: "#ffffff",
     borderRadius: 8,
     borderWidth: 1,
@@ -210,7 +211,7 @@ const styles = StyleSheet.create({
 
   mealsContainer: {
     flexDirection: "row",
-    minHeight: 90,
+    minHeight: 87,
   },
 
   mealColumn: {
@@ -262,8 +263,6 @@ const styles = StyleSheet.create({
     marginBottom: 1,
     lineHeight: 1.2,
   },
-
-  // Styles spéciaux pour les différents types de repas
   breakfastHeader: {
     backgroundColor: "#fef3c7",
   },
@@ -283,18 +282,15 @@ const styles = StyleSheet.create({
   snackHeader: {
     backgroundColor: "#fce7f3",
   },
-
   snackHeaderText: {
     color: "#be185d",
   },
-  // Styles pour les repas vides
   emptyMeal: {
     alignItems: "center",
     justifyContent: "center",
     flex: 1,
     opacity: 0.5,
   },
-
   emptyMealText: {
     fontSize: 7,
     color: "#9ca3af",
@@ -302,7 +298,6 @@ const styles = StyleSheet.create({
   },
 });
 
-// Composant Document PDF pour les menus
 const MenuPDFDocument = ({ weeklyMenu, category, menuInfos }) => {
   const formatDate = (dateString) => {
     if (!dateString) return "Non spécifiée";
@@ -314,7 +309,6 @@ const MenuPDFDocument = ({ weeklyMenu, category, menuInfos }) => {
     });
   };
 
-  // Mapping des jours
   const dayMapping = {
     SUNDAY: "Dimanche",
     MONDAY: "Lundi",
@@ -323,7 +317,6 @@ const MenuPDFDocument = ({ weeklyMenu, category, menuInfos }) => {
     THURSDAY: "Jeudi",
   };
 
-  // Fonction pour obtenir les repas d'une journée
   const getDayMeals = (dayKey) => {
     const dayMeals = weeklyMenu?.[dayKey] || [];
     const mealsByType = {
@@ -339,7 +332,6 @@ const MenuPDFDocument = ({ weeklyMenu, category, menuInfos }) => {
     return mealsByType;
   };
 
-  // Composant pour afficher un repas
   const MealComponent = ({ meal, mealType }) => {
     const isLunch = mealType === "Lunch";
     const isEmpty = !meal;
@@ -405,7 +397,7 @@ const MenuPDFDocument = ({ weeklyMenu, category, menuInfos }) => {
 
   return (
     <Document>
-      <Page size="A4" style={styles.page} orientation="portrait">
+      <Page size="A4" style={styles.page} orientation="portrait" wrap={false}>
         {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerContent}>
@@ -430,7 +422,7 @@ const MenuPDFDocument = ({ weeklyMenu, category, menuInfos }) => {
           </View>
         </View>
 
-        {/* Section Période Améliorée */}
+        {/* Section Période */}
         <View style={styles.periodSection}>
           <View style={styles.periodHeader}>
             <Text style={styles.periodLabel}>PÉRIODE</Text>
@@ -453,7 +445,7 @@ const MenuPDFDocument = ({ weeklyMenu, category, menuInfos }) => {
         </View>
 
         {/* Contenu principal */}
-        <View style={styles.content}>
+        <View style={styles.content} wrap={false}>
           {/* Grille des menus par jour */}
           <View style={styles.menuGrid}>
             {Object.entries(dayMapping).map(([dayKey, dayLabel]) => {
@@ -532,7 +524,6 @@ const MenuPDFDocument = ({ weeklyMenu, category, menuInfos }) => {
   );
 };
 
-// Hook principal pour générer et télécharger le PDF
 export const useMenuPDF = () => {
   const generatePDF = async (weeklyMenu, category, menuInfos) => {
     try {
