@@ -11,13 +11,13 @@ import {
   Trash,
   X,
 } from "lucide-react";
+import { type } from "os";
 import { useState } from "react";
 import { MdRestaurantMenu } from "react-icons/md";
 import { useMenuPDF } from "../../components/MenuPDF";
-import CreateScheduledMenuModal from "./CreateMenuPeriodModal";
+import CreateScheduledMenuModal from "./CreateScheduledMenuPeriodModal";
 import UpdateScheduledMenuModal from "./UpdateScheduledMenuModal";
 import ViewScheduledMenuModal from "./ViewScheduledMenuModal";
-import { type } from "os";
 
 const formatDate = (dateString) => {
   if (!dateString) return "Non définie";

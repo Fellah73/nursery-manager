@@ -5,10 +5,10 @@ const UserContext = createContext(null);
 
 export function UserProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [nurserySettings, setNurserySettings] = useState(null);
   const [loading, setLoading] = useState(true);
   const isFetching = useRef(false);
 
-  // access role handling function
   const accessRoles = (pageName) => {
     if (!user) return false;
     if (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN") {
@@ -20,6 +20,7 @@ export function UserProvider({ children }) {
     return true;
   };
 
+  // user
   useEffect(() => {
     if (isFetching.current) return;
 
@@ -52,13 +53,56 @@ export function UserProvider({ children }) {
     fetchUser();
   }, [isFetching]);
 
+  // nursery settings
+  useEffect(() => {
+    if (!user) return;
+
+    const fetchSettings = async () => {
+      try {
+        const res = await fetch(
+          `http://localhost:3001/settings?admin_id=${user.id}`,
+          {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+          }
+        );
+
+        if (!res.ok) {
+          console.error(
+            "Failed to fetch settings: Network response was not ok"
+          );
+          return;
+        }
+
+        const data = await res.json();
+
+        if (data.success) {
+          setNurserySettings(data.settings);
+        } else {
+          console.log(
+            "Failed to fetch settings:",
+            data.message || "Unknown error"
+          );
+        }
+      } catch (error) {
+        console.error("Error fetching settings:", error);
+      }
+    };
+
+    fetchSettings();
+  }, [user]);
+
   const revalidateUser = async (email) => {
     try {
-      const res = await fetch(`http://localhost:3001/auth/revalidate?email=${email}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-      });
+      const res = await fetch(
+        `http://localhost:3001/auth/revalidate?email=${email}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+        }
+      );
 
       const data = await res.json();
 
@@ -77,7 +121,14 @@ export function UserProvider({ children }) {
 
   return (
     <UserContext.Provider
-      value={{ user, setUser, revalidateUser, loading, accessRoles }}
+      value={{
+        user,
+        setUser,
+        nurserySettings,
+        revalidateUser,
+        loading,
+        accessRoles,
+      }}
     >
       {children}
     </UserContext.Provider>

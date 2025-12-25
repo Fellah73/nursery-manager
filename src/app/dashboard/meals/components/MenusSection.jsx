@@ -11,11 +11,11 @@ import { useEffect, useState } from "react";
 import { GiMeal } from "react-icons/gi";
 import { PiLego } from "react-icons/pi";
 import CategoryMenuCard from "./categoryMenuCard";
-import UpdateMenuModal from "./HandleMenuModal";
+import UpdateMenuModal from "./UpdateMenuModal";
 import { useMenuPDF } from "./MenuPDF";
 import ViewMenuModal from "./ViewMenuModal";
 
-const MealsManagmentPage = () => {
+const MenusManagementPage = () => {
   const { theme } = useTheme();
   const { user } = useUser();
 
@@ -239,4 +239,4 @@ const MealsManagmentPage = () => {
   );
 };
 
-export default MealsManagmentPage;
+export default MenusManagementPage;

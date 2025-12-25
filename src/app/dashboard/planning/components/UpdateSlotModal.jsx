@@ -1,17 +1,6 @@
-import React, { useState, useEffect } from "react";
-import {
-  X,
-  Save,
-  MapPin,
-  Calendar,
-  Trash2,
-  Palette,
-  Music,
-  Volleyball,
-  Book,
-  TreePine,
-  Puzzle,
-} from "lucide-react";
+import { categories, dayLabels } from "@/data/staticData";
+import { Calendar, MapPin, Save, Trash2, X } from "lucide-react";
+import React, { useEffect, useState } from "react";
 
 const UpdateSlotModal = ({
   isOpen,
@@ -19,68 +8,13 @@ const UpdateSlotModal = ({
   slot,
   onUpdate,
   currentColors,
+  timesSlots,
 }) => {
   const [formData, setFormData] = useState({
     subject: "",
     location: "",
     category: "ART",
   });
-
-  const categories = [
-    {
-      value: "ART",
-      label: "Art",
-      icon: Palette,
-      color: "from-pink-500 to-rose-600",
-    },
-    {
-      value: "MUSIC",
-      label: "Musique",
-      icon: Music,
-      color: "from-violet-500 to-purple-600",
-    },
-    {
-      value: "SPORT",
-      label: "Sport",
-      icon: Volleyball,
-      color: "from-emerald-500 to-green-600",
-    },
-    {
-      value: "READING",
-      label: "Lecture",
-      icon: Book,
-      color: "from-amber-500 to-yellow-600",
-    },
-    {
-      value: "SCIENCE",
-      label: "Science",
-      icon: TreePine,
-      color: "from-lime-500 to-green-500",
-    },
-    {
-      value: "GAME",
-      label: "Jeux",
-      icon: Puzzle,
-      color: "from-slate-500 to-gray-600",
-    },
-  ];
-
-  const timeSlots = {
-    1: "08:30 - 10:00",
-    2: "10:15 - 11:45",
-    4: "14:00 - 15:30",
-    5: "15:45 - 17:15",
-  };
-
-  const dayLabels = {
-    MONDAY: "Lundi",
-    TUESDAY: "Mardi",
-    WEDNESDAY: "Mercredi",
-    THURSDAY: "Jeudi",
-    FRIDAY: "Vendredi",
-    SATURDAY: "Samedi",
-    SUNDAY: "Dimanche",
-  };
 
   useEffect(() => {
     if (slot) {
@@ -98,13 +32,6 @@ const UpdateSlotModal = ({
       return;
     }
 
-    const timeSlotMapping = {
-      1: { startTime: "08:30", endTime: "10:00" },
-      2: { startTime: "10:15", endTime: "11:45" },
-      4: { startTime: "14:00", endTime: "15:30" },
-      5: { startTime: "15:45", endTime: "17:15" },
-    };
-
     const updatedSlot = {
       day: slot.day,
       slot: slot.slot,
@@ -112,7 +39,8 @@ const UpdateSlotModal = ({
       location: formData.location,
       category: formData.category,
       id: slot.id,
-      ...timeSlotMapping[slot.slot],
+      startTime: timesSlots.find((s) => s.slot === slot.slot).startTime,
+      endTime: timesSlots.find((s) => s.slot === slot.slot).endTime,
     };
 
     onUpdate(updatedSlot);
@@ -168,7 +96,10 @@ const UpdateSlotModal = ({
                   Modifier le créneau
                 </h3>
                 <p className={`text-sm ${currentColors.text.secondary}`}>
-                  {dayLabels[slot.day]} • {timeSlots[slot.slot]}
+                  {dayLabels[slot.day]}{" "}
+                  {timesSlots.find((s) => s.slot === slot.slot).startTime}
+                  {" - "}
+                  {timesSlots.find((s) => s.slot === slot.slot).endTime}
                 </p>
               </div>
             </div>

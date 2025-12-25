@@ -22,7 +22,7 @@ import { GiGraduateCap } from "react-icons/gi";
 import { MdOutlineForest, MdStadium } from "react-icons/md";
 import { PiLego } from "react-icons/pi";
 
-const ScheduleModal = ({ isOpen, onClose, currentColors, classroom }) => {
+const ViewScheduleSlotsModal = ({ isOpen, onClose, currentColors, classroom }) => {
   const { user } = useUser();
   const [slots, setSlots] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -32,7 +32,7 @@ const ScheduleModal = ({ isOpen, onClose, currentColors, classroom }) => {
     endDate: "",
   });
 
-  // Initial fetch
+  // initial fetch
   useEffect(() => {
     if (!user || !isOpen) return;
 
@@ -416,4 +416,4 @@ const ScheduleModal = ({ isOpen, onClose, currentColors, classroom }) => {
   );
 };
 
-export default ScheduleModal;
+export default ViewScheduleSlotsModal;

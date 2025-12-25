@@ -1,42 +1,33 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
+import { createSchedulePeriodModalVariants } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
-  Baby,
   Calendar,
   CheckCircle,
-  ChevronDown,
-  Frown,
-  GraduationCap,
   School,
   Sparkles,
-  User,
   X,
 } from "lucide-react";
-import React, { useEffect, useState } from "react";
-import { CgBoy } from "react-icons/cg";
-import { FaPeopleGroup, FaPeopleRobbery } from "react-icons/fa6";
-import { PiLego } from "react-icons/pi";
+import { useEffect, useState } from "react";
 import { z } from "zod";
-import UpdateScheduleModal from "./UpdateScheduleModal";
+import ClassRoomSelect from "./ClassRoomSelector";
+import UpdateScheduleSlotsModal from "./UpdateScheduleSlotsModal";
 
-// Helper function to convert date from dd/mm/yyyy to yyyy-mm-dd format
 const convertDateFormat = (dateString) => {
   if (!dateString) return dateString;
 
-  // Check if the date is already in yyyy-mm-dd format
   if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
     return dateString;
   }
 
-  // Check if the date is in dd/mm/yyyy format
   if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateString)) {
     const [day, month, year] = dateString.split("/");
     return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
   }
 
-  return dateString; // Return original if format is not recognized
+  return dateString;
 };
 
 const createScheduleSchema = z.object({
@@ -66,321 +57,7 @@ const createScheduleSchema = z.object({
   classroomId: z.number().min(1, "Une classe doit être sélectionnée"),
 });
 
-const mockTeachers = [
-  {
-    id: "1",
-    name: "Marie",
-    family_name: "Dupont",
-    email: "marie.dupont@education.fr",
-    image: "https://images.unsplash.com/photo-1494790108755-2616c78d4de7?w=100",
-  },
-  {
-    id: "2",
-    name: "Jean",
-    family_name: "Martin",
-    email: "jean.martin@education.fr",
-    image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100",
-  },
-  {
-    id: "3",
-    name: "Sophie",
-    family_name: "Bernard",
-    email: "sophie.bernard@education.fr",
-    image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100",
-  },
-  {
-    id: "4",
-    name: "Pierre",
-    family_name: "Dubois",
-    email: "pierre.dubois@education.fr",
-    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100",
-  },
-];
-
-const categoryOptions = [
-  {
-    value: "BEBE",
-    label: "Bébé",
-    icon: Baby,
-    color: "text-pink-500",
-    bgColor: "bg-pink-100 dark:bg-pink-900/30",
-  },
-  {
-    value: "PETIT",
-    label: "Petit",
-    icon: PiLego,
-    color: "text-blue-500",
-    bgColor: "bg-blue-100 dark:bg-blue-900/30",
-  },
-  {
-    value: "MOYEN",
-    label: "Moyen",
-    icon: CgBoy,
-    color: "text-green-500",
-    bgColor: "bg-green-100 dark:bg-green-900/30",
-  },
-  {
-    value: "GRAND",
-    label: "Grand",
-    icon: GraduationCap,
-    color: "text-purple-500",
-    bgColor: "bg-purple-100 dark:bg-purple-900/30",
-  },
-];
-
-const ClassRoomSelect = ({
-  value,
-  onChange,
-  error,
-  disabled,
-  theme,
-  availableClassRooms,
-}) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const selectedClassRoom = availableClassRooms.find(
-    (room) => room.id === value
-  );
-
-  const getClassRoomIcon = (category) => {
-    const categoryOption = categoryOptions.find(
-      (option) => option.value === category
-    );
-    return categoryOption ? categoryOption.icon : null;
-  };
-
-  const getClassRoomBgColor = (category) => {
-    const categoryOption = categoryOptions.find(
-      (option) => option.value === category
-    );
-    return categoryOption
-      ? categoryOption.bgColor
-      : "bg-gray-200 dark:bg-gray-700";
-  };
-
-  const getClassRoomTextColor = (category) => {
-    const categoryOption = categoryOptions.find(
-      (option) => option.value === category
-    );
-    return categoryOption
-      ? categoryOption.color
-      : "text-gray-500 dark:text-gray-400";
-  };
-
-  const getInCareIcon = (childInCare) => {
-    if (childInCare === 0) return Frown;
-    if (childInCare > 0 && childInCare < 5) {
-      return User;
-    } else if (childInCare >= 5 && childInCare < 10) {
-      return FaPeopleRobbery;
-    } else {
-      return FaPeopleGroup;
-    }
-  };
-
-  const getInCareTextColor = (childInCare) => {
-    if (childInCare === 0) return "text-gray-500";
-    if (childInCare > 0 && childInCare < 5) {
-      return "text-yellow-500";
-    } else if (childInCare >= 5 && childInCare < 10) {
-      return "text-green-500";
-    } else {
-      return "text-blue-500";
-    }
-  };
-
-  return (
-    <div className="relative">
-      <motion.div
-        whileHover={{ scale: 1.01 }}
-        whileTap={{ scale: 0.99 }}
-        className={`w-full pl-12 pr-4 py-3 rounded-2xl border-2 cursor-pointer transition-all duration-300 ${
-          error
-            ? "border-red-400 focus:border-red-500 bg-red-50 dark:bg-red-900/20"
-            : "border-gray-200 dark:border-gray-600 hover:border-emerald-400 dark:hover:border-emerald-500 bg-white/80 dark:bg-gray-700/50"
-        } ${disabled ? "opacity-50 cursor-not-allowed " : ""} 
-         ${
-           availableClassRooms.length === 0 && "pointer-events-none opacity-60"
-         } `}
-        onClick={() => !disabled && setIsOpen(!isOpen)}
-      >
-        {!selectedClassRoom && (
-          <School className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-        )}
-
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            {selectedClassRoom ? (
-              <>
-                <div className="relative flex-shrink-0 items-center justify-center">
-                  {getClassRoomIcon(selectedClassRoom.category) ? (
-                    <div
-                      className={`${getClassRoomBgColor(
-                        selectedClassRoom.category
-                      )} rounded-lg flex items-center justify-center p-2`}
-                    >
-                      {React.createElement(
-                        getClassRoomIcon(selectedClassRoom.category),
-                        {
-                          className: `size-10 ${getClassRoomTextColor(
-                            selectedClassRoom.category
-                          )}`,
-                        }
-                      )}
-                    </div>
-                  ) : (
-                    " "
-                  )}
-                </div>{" "}
-                <div className="ml-4 items-center justify-center flex flex-col gap-y-2">
-                  {/* name, age range */}
-                  <div className="flex flex-row justify-center gap-x-5 items-center">
-                    <span className="font-medium text-gray-800 dark:text-gray-200">
-                      {selectedClassRoom.name}{" "}
-                    </span>
-                    <span className="text-sm text-gray-700 dark:text-gray-400">
-                      {selectedClassRoom.ageMin} - {selectedClassRoom.ageMax}{" "}
-                      ans
-                    </span>
-                    <span
-                      className={`text-xs font-medium px-2 py-1 rounded-full ${getClassRoomBgColor(
-                        selectedClassRoom.category
-                      )}`}
-                    >
-                      {selectedClassRoom.category}
-                    </span>
-                  </div>
-                  <div className="flex flex-row gap-x-3 items-center">
-                    {getInCareIcon(selectedClassRoom._count.assignments) && (
-                      <div
-                        className={`rounded-lg flex items-center justify-center p-2`}
-                      >
-                        {React.createElement(
-                          getInCareIcon(selectedClassRoom._count.assignments),
-                          {
-                            className: `size-5 ${getInCareTextColor(
-                              selectedClassRoom._count.assignments
-                            )}`,
-                          }
-                        )}
-                      </div>
-                    )}
-                    <span className="text-sm text-gray-700 dark:text-gray-400">
-                      {selectedClassRoom._count.assignments} Enfants
-                    </span>
-                  </div>
-                </div>
-              </>
-            ) : availableClassRooms.length > 0 ? (
-              <span className="text-black">Sélectionner une classe</span>
-            ) : (
-              <span className="text-black">Aucune classe disponible</span>
-            )}
-          </div>
-
-          <ChevronDown
-            className={`w-5 h-5 text-gray-400 transition-transform duration-200 ${
-              isOpen ? "rotate-180" : ""
-            }`}
-          />
-        </div>
-      </motion.div>
-
-      <AnimatePresence>
-        {isOpen && availableClassRooms.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.95 }}
-            className="absolute z-50 w-full mt-2 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-600 overflow-hidden max-h-60 overflow-y-auto"
-          >
-            {availableClassRooms &&
-              availableClassRooms.length > 0 &&
-              availableClassRooms.map((classRoom) => (
-                <motion.div
-                  key={classRoom.id}
-                  whileHover={{
-                    backgroundColor: theme === "dark" ? "#374151" : "#f9fafb",
-                  }}
-                  className="p-4 cursor-pointer border-b border-gray-100 dark:border-gray-700 last:border-b-0 hover:bg-emerald-50 dark:hover:bg-emerald-900/20"
-                  onClick={() => {
-                    onChange(classRoom.id);
-                    setIsOpen(false);
-                  }}
-                >
-                  <div className="flex items-center space-x-3 gap-x-5 px-4">
-                    <div className="relative items-center justify-between flex">
-                      {getClassRoomIcon(classRoom.category) ? (
-                        <>
-                          <div className="relative flex-shrink-0 items-center justify-center">
-                            {getClassRoomIcon(classRoom.category) ? (
-                              <div
-                                className={`${getClassRoomBgColor(
-                                  classRoom.category
-                                )} rounded-lg flex items-center justify-center p-2`}
-                              >
-                                {React.createElement(
-                                  getClassRoomIcon(classRoom.category),
-                                  {
-                                    className: `size-10 ${getClassRoomTextColor(
-                                      classRoom.category
-                                    )}`,
-                                  }
-                                )}
-                              </div>
-                            ) : (
-                              " "
-                            )}
-                          </div>{" "}
-                          <div className="ml-4 items-center justify-center flex flex-col gap-y-2">
-                            {/* name, age range */}
-                            <div className="flex flex-row justify-center gap-x-5 items-center">
-                              <span className="font-medium text-gray-800 dark:text-gray-200">
-                                {classRoom.name}{" "}
-                              </span>
-                              <span
-                                className={`text-xs font-medium px-2 py-1 rounded-full ${getClassRoomBgColor(
-                                  classRoom.category
-                                )}`}
-                              >
-                                {classRoom.category}
-                              </span>
-                            </div>
-                            <div className="flex flex-row gap-x-3 items-center">
-                              {getInCareIcon(classRoom._count.assignments) && (
-                                <div
-                                  className={`rounded-lg flex items-center justify-center p-2`}
-                                >
-                                  {React.createElement(
-                                    getInCareIcon(classRoom._count.assignments),
-                                    {
-                                      className: `size-5 ${getInCareTextColor(
-                                        classRoom._count.assignments
-                                      )}`,
-                                    }
-                                  )}
-                                </div>
-                              )}
-                              <span className="text-sm text-gray-700 dark:text-gray-400">
-                                {classRoom._count.assignments} Enfants
-                              </span>
-                            </div>
-                          </div>
-                        </>
-                      ) : (
-                        " "
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-};
-
-const CreateScheduleModal = ({
+const CreateSchedulePeriodModal = ({
   isOpen,
   onClose,
   setIsUpdated,
@@ -393,7 +70,7 @@ const CreateScheduleModal = ({
     endDate: "",
     classroomId: "",
   });
-  const [availableClassRooms, setAvailableClassRooms] = useState(mockTeachers);
+  const [availableClassRooms, setAvailableClassRooms] = useState(null);
 
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({});
@@ -401,7 +78,7 @@ const CreateScheduleModal = ({
   const [createdScheduleId, setCreatedScheduleId] = useState(null);
   const [showCreateSlotsModal, setShowCreateSlotsModal] = useState(false);
 
-  // fetch available classrooms
+  // available classrooms
   useEffect(() => {
     const getAvailableClassRooms = async () => {
       try {
@@ -421,7 +98,7 @@ const CreateScheduleModal = ({
 
         const data = await response.json();
         if (data.success) {
-          setAvailableClassRooms(data.classrooms || mockTeachers);
+          setAvailableClassRooms(data.classrooms);
         } else {
           console.error("Failed to fetch available classrooms:", data.message);
         }
@@ -477,14 +154,16 @@ const CreateScheduleModal = ({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            adminId: currentUser.id,
+            admin_id: currentUser.id,
             endDate: convertDateFormat(scheduleData.endDate),
           }),
         }
       );
 
       if (!response.ok) {
-        throw new Error("Network response was not ok");
+        const responseText = await response.text();
+        console.log("Response Text:", responseText);
+        return;
       }
 
       const data = await response.json();
@@ -525,28 +204,6 @@ const CreateScheduleModal = ({
     onClose();
   };
 
-  const modalVariants = {
-    hidden: { opacity: 0, scale: 0.9, y: 50 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        duration: 0.5,
-        bounce: 0.3,
-      },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.9,
-      y: 50,
-      transition: {
-        duration: 0.3,
-      },
-    },
-  };
-
   return (
     <AnimatePresence>
       {isOpen && (
@@ -559,7 +216,7 @@ const CreateScheduleModal = ({
             onClick={handleClose}
           >
             <motion.div
-              variants={modalVariants}
+              variants={createSchedulePeriodModalVariants}
               initial="hidden"
               animate="visible"
               exit="exit"
@@ -645,7 +302,7 @@ const CreateScheduleModal = ({
                       </motion.div>
                       <div>
                         <h3 className="text-xl font-bold text-emerald-700 dark:text-emerald-400">
-                          Emplois du temps créés avec succès ! 🎉
+                          Emplois du temps créés avec succès
                         </h3>
                         <p className="text-emerald-600 dark:text-emerald-300">
                           Votre emploi du temps est maintenant configuré et prêt
@@ -826,8 +483,9 @@ const CreateScheduleModal = ({
               </form>
             </motion.div>
           </motion.div>
+          {/* create schedule slots modal */}
           {showCreateSlotsModal && (
-            <UpdateScheduleModal
+            <UpdateScheduleSlotsModal
               isOpen={showCreateSlotsModal}
               onClose={() => {
                 setShowCreateSlotsModal(false);
@@ -849,4 +507,5 @@ const CreateScheduleModal = ({
     </AnimatePresence>
   );
 };
-export default CreateScheduleModal;
+
+export default CreateSchedulePeriodModal;
