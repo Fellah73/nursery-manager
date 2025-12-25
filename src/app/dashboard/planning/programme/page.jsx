@@ -3,7 +3,7 @@
 import { useUser } from "@/contexts/UserContext";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import ProgrammingScheduleManagementPage from "./ProgrammingScheduleSection";
+import ProgrammingScheduleManagementPage from "./components/ProgrammingScheduleSection";
 
 export default function page() {
   const { user, accessRoles } = useUser();

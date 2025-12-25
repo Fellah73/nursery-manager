@@ -8,12 +8,12 @@ import {
   Eye,
   Pen,
   Trash,
-  X
+  X,
 } from "lucide-react";
 import { useState } from "react";
 import { useSchedulePDF } from "../../components/SchedulePDF";
-import UpdateScheduleModal from "./UpdateScheduleModal";
-import ScheduleModal from "./ViewSchedule";
+import UpdateProgrammedScheduleSlotsModal from "./UpdateProgrammedScheduleSlotsModal";
+import ViewProgrammedScheduleSlotsModal from "./ViewProgrammedScheduleSlotsModal";
 
 const formatDate = (dateString) => {
   if (!dateString) return "Non définie";
@@ -160,7 +160,7 @@ const ScheduleItem = ({
   );
 };
 
-const ScheduleManagementModal = ({
+const ProgrammedScheduleManagementModal = ({
   isOpen,
   setIsUpdated,
   onClose,
@@ -168,7 +168,7 @@ const ScheduleManagementModal = ({
   currentColors,
   scheduleItems,
 }) => {
-  const { user } = useUser();
+  const { user , nurserySettings } = useUser();
   const { generatePDF } = useSchedulePDF();
 
   const [schedules, setSchedules] = useState(scheduleItems || []);
@@ -214,7 +214,7 @@ const ScheduleManagementModal = ({
       console.error("No schedule details available for PDF generation.");
       return;
     }
-    const result = await generatePDF(weeklySchedule);
+    const result = await generatePDF(weeklySchedule, nurserySettings);
     if (result.success) {
       console.log(`PDF généré: ${result.fileName}`);
     } else {
@@ -257,7 +257,6 @@ const ScheduleManagementModal = ({
       setError(error.message);
     }
   };
-
 
   const CategoryIcon = getCategoryIcon(classroom?.category);
 
@@ -429,7 +428,7 @@ const ScheduleManagementModal = ({
       </AnimatePresence>
       {/* View Schedule Modal */}
       {showViewModal && selectedSchedule && (
-        <ScheduleModal
+        <ViewProgrammedScheduleSlotsModal
           currentColors={currentColors}
           isOpen={showViewModal}
           onClose={() => setShowViewModal(false)}
@@ -438,7 +437,7 @@ const ScheduleManagementModal = ({
         />
       )}
       {showUpdateModal && selectedSchedule && (
-        <UpdateScheduleModal
+        <UpdateProgrammedScheduleSlotsModal
           currentColors={currentColors}
           isOpen={showUpdateModal}
           onClose={() => setShowUpdateModal(false)}
@@ -452,4 +451,4 @@ const ScheduleManagementModal = ({
   );
 };
 
-export default ScheduleManagementModal;
+export default ProgrammedScheduleManagementModal;
