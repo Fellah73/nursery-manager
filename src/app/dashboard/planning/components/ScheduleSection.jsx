@@ -53,7 +53,7 @@ const ScheduleManagementPage = () => {
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedScheduleDetails, setSelectedScheduleDetails] = useState(null);
-  const { user } = useUser();
+  const { user, nurserySettings } = useUser();
 
   // initial fetch
   useEffect(() => {
@@ -183,7 +183,7 @@ const ScheduleManagementPage = () => {
       console.error("No schedule details available for PDF generation.");
       return;
     }
-    const result = await generatePDF(selectedScheduleDetails);
+    const result = await generatePDF(selectedScheduleDetails, nurserySettings);
     if (result.success) {
       console.log(`PDF généré: ${result.fileName}`);
     } else {
@@ -319,17 +319,14 @@ const ScheduleManagementPage = () => {
                       .category["MOYEN"]
                   } h-3 rounded-full transition-all duration-300`}
                   style={{
-                    width: `${
-                      (totalSchedules / (globalClasses + totalSchedules)) * 100
-                    }%`,
+                    width: `${(totalSchedules / globalClasses) * 100}%`,
                   }}
                 />
               </div>
               <p
                 className={`text-base lg:text-lg tracking-wider ${currentColors.text.secondary} font-semibold mt-2`}
               >
-                {totalSchedules}/{globalClasses + totalSchedules} emplois du
-                temps assignés
+                {totalSchedules}/{globalClasses} emplois du temps assignés
               </p>
             </div>
             <div className="flex flex-col lg:flex-row items-center lg:justify-between space-y-4 lg:space-y-0 lg:space-x-4">
@@ -366,7 +363,9 @@ const ScheduleManagementPage = () => {
             className={`${currentColors.card} ${currentColors.border} border rounded-2xl shadow-lg overflow-hidden`}
           >
             <div className="overflow-x-auto">
+              {/* Schedule Table */}
               <table className="w-full">
+                {/* Table Header */}
                 <thead
                   className={`text-base tracking-wider ${
                     theme === "dark" ? "bg-gray-700/50" : "bg-gray-50/50"
@@ -417,6 +416,7 @@ const ScheduleManagementPage = () => {
                     </th>
                   </tr>
                 </thead>
+                {/* Table Body */}
                 <tbody
                   className={`divide-y  ${
                     theme === "dark" ? "divide-gray-200" : "divide-pink-300"
@@ -634,7 +634,9 @@ const ScheduleManagementPage = () => {
                                   }  transition-all duration-500`}
                                   style={{
                                     width: `${
-                                      (schedule._count.schedules / 20) * 100
+                                      (schedule._count.schedules /
+                                        (nurserySettings.slotsPerDay * 5)) *
+                                      100
                                     }%`,
                                   }}
                                 />

@@ -79,12 +79,6 @@ const UpdateScheduleSlotsModal = ({
     }
   }, [nurserySettings]);
 
-  useEffect(() => {
-    if (timeSlots) {
-      console.log("Time slots:", timeSlots);
-    }
-  }, [timeSlots]);
-
   const transformApiDataToSlots = (weeklySchedule) => {
     const transformedSlots = [];
 
@@ -141,16 +135,6 @@ const UpdateScheduleSlotsModal = ({
     );
   };
 
-  useEffect(() => {
-    if (!slots) return;
-    console.log("Current slots:", slots);
-  }, [slots]);
-
-  useEffect(() => {
-    if (!selectedSlot) return;
-    console.log("Selected slot:", selectedSlot);
-  }, [selectedSlot]);
-
   const currentCategories = categoriesColors[theme] || categoriesColors.light;
 
   const getCategoryColors = (category) => {
@@ -183,8 +167,6 @@ const UpdateScheduleSlotsModal = ({
   };
 
   const handleSlotUpdate = (updatedSlot) => {
-    console.log("Updating slot:", updatedSlot);
-
     setUpdatedSlots((prev) => {
       return [...prev, { day: updatedSlot.day, slot: updatedSlot.slot }];
     });
@@ -220,8 +202,6 @@ const UpdateScheduleSlotsModal = ({
         slots: apiSlots,
       };
 
-      console.log("Payload to be sent:", payload);
-
       const response = await fetch(
         `http://localhost:3001/schedules/classroom/period/${schedule.id}/slots/bulk?admin_id=${user.id}`,
         {
@@ -245,8 +225,6 @@ const UpdateScheduleSlotsModal = ({
         console.error("Failed to update schedule", data.message);
         alert("Erreur lors de la mise à jour");
       } else {
-        console.log("Schedule updated successfully:", data);
-
         // Animation de succès
         setSaveSuccess(true);
 
@@ -264,11 +242,6 @@ const UpdateScheduleSlotsModal = ({
       setSaving(false);
     }
   };
-
-  useEffect(() => {
-    if (updatedSlots.length === 0) return;
-    console.log("Slots marked for update:", updatedSlots);
-  }, [updatedSlots]);
 
   if (!isOpen) return null;
 
@@ -443,6 +416,7 @@ const UpdateScheduleSlotsModal = ({
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.2 }}
                 >
+                  {/* Table */}
                   <table className="w-full border-collapse">
                     {/* Table Header */}
                     <thead className={`${currentColors.text.secondary}`}>

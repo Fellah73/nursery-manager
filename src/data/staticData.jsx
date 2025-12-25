@@ -674,6 +674,14 @@ export const mockSchedule = [
 
 export const days = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY"];
 
+export const dayMapping = {
+  SUNDAY: "Dimanche",
+  MONDAY: "Lundi",
+  TUESDAY: "Mardi",
+  WEDNESDAY: "Mercredi",
+  THURSDAY: "Jeudi",
+};
+
 export const allergyIcons = {
   "Lait de vache": Milk,
   Œufs: Egg,
@@ -1927,8 +1935,6 @@ export const categories = [
     color: "from-slate-500 to-gray-600",
   },
 ];
-
-
 
 // const renderActivePage = () => {
 //   switch (activeTab) {

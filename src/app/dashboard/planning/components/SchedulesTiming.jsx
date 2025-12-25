@@ -84,3 +84,13 @@ export const generateSlotTimeRanges = (nurserySettings) => {
 
   return slotsTimesRange;
 };
+
+export const SchedulePDFTimeSlots = (nurserySettings) => {
+  const timeSlots =  generateSlotTimeRanges(nurserySettings);
+  let formatedTimeSlots = [];
+  timeSlots.forEach((slot) => {
+    formatedTimeSlots.push(`${slot.startTime}-${slot.endTime}`);
+  });
+
+  return formatedTimeSlots;
+}

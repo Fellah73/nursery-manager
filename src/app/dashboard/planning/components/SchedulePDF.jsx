@@ -1,16 +1,15 @@
-// components/SchedulePDFExport.jsx
-import React from "react";
 import {
   Document,
+  Image,
   Page,
+  StyleSheet,
   Text,
   View,
-  StyleSheet,
   pdf,
-  Image,
 } from "@react-pdf/renderer";
+import { SchedulePDFTimeSlots } from "./SchedulesTiming";
+import { dayMapping } from "@/data/staticData";
 
-// Styles pour le PDF en format paysage
 const styles = StyleSheet.create({
   page: {
     flexDirection: "column",
@@ -105,7 +104,7 @@ const styles = StyleSheet.create({
   content: {
     padding: 15,
     flex: 1,
-    marginBottom: 100,
+    marginBottom: 70,
   },
 
   classInfoHeader: {
@@ -306,8 +305,7 @@ const styles = StyleSheet.create({
   },
 });
 
-// Composant Document PDF
-const SchedulePDFDocument = ({ weeklySchedule }) => {
+const SchedulePDFDocument = ({ weeklySchedule, nurserySettings }) => {
   const getCurrentDate = () => {
     return new Date().toLocaleDateString("fr-FR", {
       year: "numeric",
@@ -316,24 +314,8 @@ const SchedulePDFDocument = ({ weeklySchedule }) => {
     });
   };
 
-  // Mapping des jours (seulement du dimanche au jeudi)
-  const dayMapping = {
-    SUNDAY: "Dimanche",
-    MONDAY: "Lundi",
-    TUESDAY: "Mardi",
-    WEDNESDAY: "Mercredi",
-    THURSDAY: "Jeudi",
-  };
+  const timeSlots = SchedulePDFTimeSlots(nurserySettings);
 
-  // Créneaux horaires selon vos spécifications exactes
-  const timeSlots = [
-    "08:30-10:00",
-    "10:15-11:45",
-    "14:00-15:30",
-    "15:45-17:15",
-  ];
-
-  // Fonction pour obtenir le style de la carte selon la catégorie
   const getActivityCardStyle = (category) => {
     const baseStyle = [styles.activityCard];
     switch (category?.toUpperCase()) {
@@ -354,7 +336,6 @@ const SchedulePDFDocument = ({ weeklySchedule }) => {
     }
   };
 
-  // Fonction pour vérifier si une activité est dans un créneau donné
   const getActivityForTimeSlot = (daySlots, timeSlot) => {
     if (!daySlots) return null;
 
@@ -375,7 +356,6 @@ const SchedulePDFDocument = ({ weeklySchedule }) => {
     });
   };
 
-  // Calcul des statistiques
   const calculateStats = () => {
     let totalActivities = 0;
     let activitiesPerCategory = {};
@@ -548,12 +528,16 @@ const SchedulePDFDocument = ({ weeklySchedule }) => {
   );
 };
 
-// Hook principal pour générer et télécharger le PDF
 export const useSchedulePDF = () => {
-  const generatePDF = async (weeklySchedule) => {
+  const generatePDF = async (weeklySchedule, nurserySettings) => {
     try {
       // Créer le document PDF
-      const doc = <SchedulePDFDocument weeklySchedule={weeklySchedule} />;
+      const doc = (
+        <SchedulePDFDocument
+          weeklySchedule={weeklySchedule}
+          nurserySettings={nurserySettings}
+        />
+      );
 
       // Générer le blob PDF
       const asPdf = pdf(doc);
