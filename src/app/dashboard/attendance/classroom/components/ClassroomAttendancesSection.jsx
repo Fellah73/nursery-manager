@@ -6,16 +6,10 @@ import {
   itemVariants,
 } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Baby,
-  Ban,
-  ClockAlert,
-  Pointer,
-  Timer,
-  Users
-} from "lucide-react";
+import { Baby, Ban, ClockAlert, Pointer, Timer, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
+import { FaChild } from "react-icons/fa6";
 import { GiGraduateCap } from "react-icons/gi";
 import { MdDone } from "react-icons/md";
 import { PiLego } from "react-icons/pi";
@@ -132,6 +126,17 @@ const ClassroomAttendancesSection = () => {
     return date.toLocaleTimeString("fr-FR", options);
   };
 
+  const getNiceDate = (dateString) => {
+    if (!dateString) return "--/--/----";
+    const options = {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    };
+    const date = new Date(dateString);
+    return date.toLocaleDateString("fr-FR", options);
+  };
+
   return (
     <>
       <motion.div
@@ -166,6 +171,11 @@ const ClassroomAttendancesSection = () => {
                   >
                     {teacherClassRoom?.name} Présences
                   </h1>
+                  <h1
+                    className={`text-xl font-semibold tracking-wider ${currentColors.text.secondary}`}
+                  >
+                    {getNiceDate(Date.now())}
+                  </h1>
                 </div>
               </div>
             </div>
@@ -183,7 +193,7 @@ const ClassroomAttendancesSection = () => {
                   value: teacherClassRoom
                     ? teacherClassRoom._count.assignments
                     : 0,
-                  icon: CgBoy,
+                  icon: FaChild,
                   darkColor: "blue-200",
                   lightColor: "blue-700",
                 },

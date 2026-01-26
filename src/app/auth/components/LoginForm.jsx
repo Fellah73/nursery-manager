@@ -2,15 +2,13 @@ import { useToast } from "@/components/ui/use-toast";
 import { motion } from "framer-motion";
 import {
   Baby,
-  CircleUserRound,
   Eye,
   EyeOff,
-  Heart,
   LockIcon,
   Mail,
   Sparkles,
   Star,
-  User,
+  User
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";

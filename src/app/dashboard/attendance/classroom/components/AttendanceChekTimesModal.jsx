@@ -2,18 +2,18 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  AlertCircle,
-  CheckCircle,
-  Clock,
-  ClockAlert,
-  Pointer,
-  School,
-  Timer,
-  User,
-  X,
+    AlertCircle,
+    CheckCircle,
+    Clock,
+    ClockAlert,
+    Pointer,
+    School,
+    Timer,
+    X,
 } from "lucide-react";
-import { CgBoy, CgGirl } from "react-icons/cg";
 import { useEffect, useState } from "react";
+import { CgBoy, CgGirl } from "react-icons/cg";
+import TimePicker from "./TimePicker";
 
 const CheckTimeModal = ({
   isOpen,
@@ -23,9 +23,10 @@ const CheckTimeModal = ({
   attendance,
 }) => {
   const { theme } = useTheme();
-  const { user: currentUser } = useUser();
+  const { user: currentUser, nurserySettings } = useUser();
 
   const [time, setTime] = useState("");
+  const [hoursPlageArray, setHoursPlageArray] = useState([]);
 
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState({});
@@ -41,10 +42,46 @@ const CheckTimeModal = ({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // get time plage array
+  useEffect(() => {
+    if (!nurserySettings) return;
+    const timeArray = [];
+
+    // current hours
+    const now = new Date();
+    const currentHour = now.getHours();
+
+    // upper bound for check-in and check-out
+    const closingTime = nurserySettings.closingTime;
+    const [closingHour, closingMinute] = closingTime.split(":").map(Number);
+
+    if (type === "check In") {
+      const openingTime = nurserySettings.openingTime;
+      const [openingHour, openingMinute] = openingTime.split(":").map(Number);
+
+      // from 2 hours before opening to closing hour -1
+      for (
+        let hour = openingHour - 2;
+        hour <= Math.min(currentHour, closingHour - 1);
+        hour++
+      ) {
+        const timeString = `${String(hour).padStart(2, "0")}`;
+        timeArray.push(timeString);
+      }
+    } else {
+      // from current hour to 2 hours after closing
+      for (let hour = currentHour; hour <= Math.min(closingHour + 2, currentHour); hour++) {
+        const timeString = `${String(hour).padStart(2, "0")}`;
+        timeArray.push(timeString);
+      }
+    }
+    setHoursPlageArray(timeArray);
+  }, [nurserySettings, type]);
+
   const handleCheckTime = async () => {
     try {
       const response = await fetch(
-        `http://localhost:3001/attendances/children/${attendance.id}/${
+        `http://localhost:3001/attendance/children/${attendance.id}/${
           type === "check In" ? `check-in` : "check-out"
         }`,
         {
@@ -60,7 +97,9 @@ const CheckTimeModal = ({
       );
 
       if (!response.ok) {
-        throw new Error("Network response was not ok");
+        const textResponse = await response.text();
+        console.error("Server response:", textResponse);
+        return;
       }
 
       const data = await response.json();
@@ -137,7 +176,7 @@ const CheckTimeModal = ({
             initial="hidden"
             animate="visible"
             exit="exit"
-            className={`relative w-full max-w-xl max-h-[95vh] overflow-y-auto rounded-3xl shadow-2xl ${
+            className={`relative w-full max-w-md max-h-[95vh] overflow-y-auto rounded-3xl shadow-2xl ${
               theme === "dark"
                 ? "bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900"
                 : "bg-gradient-to-br from-pink-100 via-pink-50 to-white"
@@ -267,24 +306,14 @@ const CheckTimeModal = ({
                         <Timer className="size-8" />
                         {type} time
                       </label>
-                      <div className="relative">
-                        <User className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-                        <motion.input
-                          whileFocus={{ scale: 1.02 }}
-                          type="text"
-                          value={time}
-                          onChange={(e) => setTime(e.target.value)}
-                          className={`w-full pl-12 pr-4 py-4 rounded-2xl border-2 transition-all duration-300 font-medium ${
-                            errors.time
-                              ? "border-red-400 bg-red-50 dark:bg-red-900/20"
-                              : "border-gray-200 dark:border-gray-600 bg-white/80 dark:bg-gray-700/50 focus:border-emerald-400 dark:focus:border-emerald-500"
-                          } ${
-                            theme === "dark" ? "text-black" : "text-gray-800"
-                          } placeholder-gray-400`}
-                          placeholder={`${"HH:MM"}`}
-                          disabled={isLoading}
-                        />
-                      </div>
+                      <TimePicker
+                        hoursArray={hoursPlageArray}
+                        value={time}
+                        onChange={setTime}
+                        disabled={isLoading}
+                        type={type}
+                        theme={theme}
+                      />
                     </motion.div>
                   </div>
 
@@ -350,8 +379,8 @@ const CheckTimeModal = ({
                         </>
                       ) : (
                         <>
-                          <Clock className="size-7 mr-2" />
-                          Update {type} Time
+                          <Clock className="size-8 mr-2" />
+                          Update Time
                         </>
                       )}
                     </motion.button>
