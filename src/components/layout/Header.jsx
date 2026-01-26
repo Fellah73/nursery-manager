@@ -125,7 +125,7 @@ const NurseryHeader = () => {
   const handleLogoClick = async () => {
     try {
       const response = await fetch("http://localhost:3001/auth/logout", {
-        method: "DELETE",
+        method: "POST",
         headers: {
           "Content-Type": "application/json",
         },

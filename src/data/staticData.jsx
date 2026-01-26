@@ -49,6 +49,7 @@ import {
 } from "lucide-react";
 import { BsCalendar3WeekFill } from "react-icons/bs";
 import { CgBoy } from "react-icons/cg";
+import { FaGraduationCap } from "react-icons/fa";
 import { FaHandPointer } from "react-icons/fa6";
 import { GiPollenDust } from "react-icons/gi";
 import { IoStatsChartSharp } from "react-icons/io5";
@@ -140,16 +141,16 @@ export const sidebarItems = [
     href: "/dashboard/attendance",
     subItems: [
       {
+        id: "classroom",
+        label: "Classroom",
+        href: "/dashboard/attendance/classroom",
+        icon: FaGraduationCap,
+      },
+      {
         id: "staff",
         label: "Éducateurs",
         href: "/dashboard/attendance/staff",
         icon: User,
-      },
-      {
-        id: "children",
-        label: "Enfants",
-        href: "/dashboard/attendance/children",
-        icon: Baby,
       },
       {
         id: "stats",
@@ -1620,6 +1621,12 @@ export const classroomsSectionColors = {
       warning:
         "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white",
     },
+    status: {
+      PRESENT: "bg-emerald-100 text-emerald-800 border-emerald-200",
+      LATE: "bg-red-100 text-red-800 border-red-200",
+      ABSENT: "bg-gray-100 text-gray-800 border-gray-200",
+      PENDING: "bg-amber-50 text-amber-800 border-amber-200",
+    },
     category: {
       BEBE: "bg-indigo-100 text-indigo-800 border-indigo-300",
       PETIT: "bg-amber-100 text-amber-800 border-amber-300",
@@ -1655,6 +1662,12 @@ export const classroomsSectionColors = {
         "bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white",
       warning:
         "bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white",
+    },
+    status: {
+      PRESENT: "bg-emerald-900/40 text-emerald-300 border-emerald-700",
+      LATE: "bg-red-700/40 text-red-300 border-red-600",
+      ABSENT: "bg-gray-700/40 text-gray-300 border-gray-600",
+      PENDING: "bg-amber-900/40 text-amber-300 border-amber-900",
     },
     category: {
       BEBE: "bg-indigo-900/40 text-indigo-300 border-indigo-700",
