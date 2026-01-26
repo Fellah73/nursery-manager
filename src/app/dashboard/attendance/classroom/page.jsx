@@ -3,6 +3,7 @@ import { useUser } from "@/contexts/UserContext";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import ClassroomAttendancesSection from "./components/ClassroomAttendancesSection";
+import AdminClassroomAttendancesSection from "./components/AdminClassroomAttendancesSection";
 
 export default function page() {
   const { user, accessRoles } = useUser();
@@ -17,5 +18,15 @@ export default function page() {
 
     return <div>Access Denied</div>;
   }
-  return <ClassroomAttendancesSection />;
+
+  if (!user) {
+     console.log("User data is not available yet.");
+    return <div>Loading...</div>;
+  }
+
+  return user.role === "TEACHER" ? (
+    <ClassroomAttendancesSection />
+  ) : user.role === "ADMIN" || user.role === "SUPER_ADMIN" ? (
+    <AdminClassroomAttendancesSection />
+  ) : null;
 }
