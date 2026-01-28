@@ -1,9 +1,9 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import {
-    classroomsSectionColors,
-    containerVariants,
-    itemVariants,
+  classroomsSectionColors,
+  containerVariants,
+  itemVariants,
 } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import { Baby, Ban, ClockAlert, Pointer, Timer, Users } from "lucide-react";
@@ -14,11 +14,12 @@ import { GiGraduateCap } from "react-icons/gi";
 import { MdDone } from "react-icons/md";
 import { PiLego } from "react-icons/pi";
 import CheckTimeModal from "./AttendanceChekTimesModal";
+import ClassRoomSelector from "./ClassroomSelector";
 import CustomCategorySelector from "./CustomCategorySelector";
 
 const AdminClassroomAttendancesSection = () => {
   const { theme } = useTheme();
-  const [selectedCategory, setSelectedCategory] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedClassRoomAttendances, setSelectedClassRoomAttendances] =
     useState(null);
   const [classroomsByCategory, setClassroomsByCategory] = useState([]);
@@ -36,7 +37,6 @@ const AdminClassroomAttendancesSection = () => {
   // initial fetch
   useEffect(() => {
     if (!user) return;
-    if (!isUpdated) return;
     const fetchUsers = async () => {
       try {
         const response = await fetch(
@@ -57,19 +57,27 @@ const AdminClassroomAttendancesSection = () => {
           setSelectedClassRoomAttendances(data.attendances);
           setFilteredAttendances(data.attendances);
           setGlobalClassRooms(data.metadata.classRooms);
+          setSelectedCategory(Object.keys(data.metadata.classRooms)[0] || null);
+          setSelectedClassRoom(
+            data.metadata.classRooms[
+              Object.keys(data.metadata.classRooms)[0]
+            ]?.[0] || null
+          );
         }
       } catch (error) {
         console.error("Error fetching users:", error);
       }
     };
     fetchUsers();
-  }, [user, isUpdated]);
+  }, [user]);
 
   // filter classrooms by category
   useEffect(() => {
     if (!selectedCategory) return;
 
     const filteredClassrooms = globalClassRooms[selectedCategory] || [];
+
+    filteredClassrooms.sort((a, b) => b.capacity - a.capacity);
 
     setClassroomsByCategory(filteredClassrooms);
   }, [selectedCategory, globalClassRooms]);
@@ -78,10 +86,14 @@ const AdminClassroomAttendancesSection = () => {
   useEffect(() => {
     if (!selectedCategory || !selectedClassRoom) return;
 
+    if (!isUpdated) return;
+
     const fetchClassRoomAttendances = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/attendance/global-children?admin_id=${user.id}&classroom_id=${selectedClassRoom.id}`,
+          `http://localhost:3001/attendance/global-children?admin_id=${
+            user.id
+          }&classroom_id=${selectedClassRoom.id || -1}`,
           {
             method: "GET",
             headers: {
@@ -96,6 +108,7 @@ const AdminClassroomAttendancesSection = () => {
           console.error("Error fetching classroom attendances:", data.message);
         } else {
           setSelectedClassRoomAttendances(data.attendances);
+          setIsUpdated(false);
         }
       } catch (error) {
         console.error("Error fetching classroom attendances:", error);
@@ -103,7 +116,12 @@ const AdminClassroomAttendancesSection = () => {
     };
 
     fetchClassRoomAttendances();
-  }, [selectedClassRoom, selectedCategory]);
+  }, [selectedClassRoom, isUpdated]);
+
+  // debug
+  useEffect(() => {
+    console.log(isUpdated);
+  }, [isUpdated]);
 
   // filter
   useEffect(() => {
@@ -124,12 +142,10 @@ const AdminClassroomAttendancesSection = () => {
     setFilteredAttendances(filteredAttendances);
   }, [selectedClassRoomAttendances, attendStatusFilter, genderFilter]);
 
-  // debug
-  useEffect(() => {
-    if (selectedCategory) {
-      console.log("Selected Category:", selectedCategory);
-    }
-  }, [selectedCategory]);
+  const resetFilters = () => {
+    setAttendStatusFilter("all");
+    setGenderFilter("all");
+  };
 
   const currentColors = classroomsSectionColors[theme];
 
@@ -172,12 +188,8 @@ const AdminClassroomAttendancesSection = () => {
 
   const getNiceTime = (dateString) => {
     if (!dateString) return "--:--";
-    const options = {
-      hour: "numeric",
-      minute: "numeric",
-    };
-    const date = new Date(dateString);
-    return date.toLocaleTimeString("fr-FR", options);
+
+    return dateString.split("T")[1].split(".")[0].slice(0, 5);
   };
 
   const getNiceDate = (dateString) => {
@@ -215,7 +227,11 @@ const AdminClassroomAttendancesSection = () => {
                       );
                       return (
                         <IconComponent
-                          className={`size-8 md:size-12 ${currentColors.text.accent}`}
+                          className={`size-8 md:size-12 ${
+                            currentColors.category[selectedCategory].split(
+                              " "
+                            )[1]
+                          }`}
                         />
                       );
                     })()}
@@ -234,19 +250,25 @@ const AdminClassroomAttendancesSection = () => {
                 </div>
               </div>
               {/* Filters (Category, Classroom) */}
-              <div className="flex items-center justify-center flex-row gap-x-8">
-                {/*<ClassRoomSelector
-                  value={classRoom}
-                  onChange={setClassRoom}
-                  error={classRoomError}
-                  disabled={classRoomLoading}
+              <div className="flex items-center justify-center flex-row space-x-16">
+                {/* classroom selector */}
+                <ClassRoomSelector
+                  value={selectedClassRoom}
+                  onChange={(newClassRoom) => {
+                    setSelectedClassRoom(newClassRoom);
+                    setIsUpdated(true);
+                    resetFilters();
+                  }}
                   theme={theme}
-                  availableClassRooms={availableClassRooms}
+                  availableClassRooms={classroomsByCategory}
                   currentColors={currentColors}
-                />*/}
+                />
+                {/* category selector */}
                 <CustomCategorySelector
                   value={selectedCategory}
                   onChange={setSelectedCategory}
+                  theme={theme}
+                  currentColors={currentColors}
                 />
               </div>
             </div>
@@ -387,7 +409,7 @@ const AdminClassroomAttendancesSection = () => {
               </div>
               <div className="flex flex-col lg:flex-row items-center lg:justify-between space-y-4 lg:space-y-0 lg:space-x-4">
                 {/* Filters */}
-                <div className="flex flex-wrap gap-x-4 items-center justify-center">
+                <div className="flex flex-wrap gap-x-4 items-center justify-center text-lg tracking-wider">
                   {/* Gender Filter */}
                   <select
                     value={genderFilter}

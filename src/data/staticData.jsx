@@ -1628,8 +1628,8 @@ export const classroomsSectionColors = {
       PENDING: "bg-amber-50 text-amber-800 border-amber-200",
     },
     category: {
-      BEBE: "bg-indigo-100 text-indigo-800 border-indigo-300",
-      PETIT: "bg-amber-100 text-amber-800 border-amber-300",
+      BEBE: "bg-amber-100 text-amber-800 border-amber-300",
+      PETIT: "bg-blue-100 text-blue-800 border-blue-300",
       MOYEN: "bg-emerald-100 text-emerald-800 border-emerald-300",
       GRAND: "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-300",
     },
@@ -1670,8 +1670,8 @@ export const classroomsSectionColors = {
       PENDING: "bg-amber-900/40 text-amber-300 border-amber-900",
     },
     category: {
-      BEBE: "bg-indigo-900/40 text-indigo-300 border-indigo-700",
-      PETIT: "bg-amber-900/40 text-amber-300 border-amber-700",
+      BEBE: "bg-amber-900/40 text-amber-300 border-amber-700",
+      PETIT: "bg-blue-900/40 text-blue-300 border-blue-700",
       MOYEN: "bg-emerald-900/40 text-emerald-300 border-emerald-700",
       GRAND: "bg-fuchsia-900/40 text-fuchsia-300 border-fuchsia-700",
     },
