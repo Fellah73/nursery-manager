@@ -1,6 +1,10 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import { containerVariants, itemVariants, schedulesSectionColors } from "@/data/staticData";
+import {
+  containerVariants,
+  itemVariants,
+  schedulesSectionColors,
+} from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
@@ -144,7 +148,6 @@ const ProgrammingScheduleManagementPage = () => {
       } else {
         setSelectedScheduleDetails(data.data.upcoming);
         setShowManageModal(true);
-        console.log("data fetched successfully:", data);
       }
     } catch (error) {
       console.error("Error fetching schedule:", error);
@@ -176,7 +179,6 @@ const ProgrammingScheduleManagementPage = () => {
     if (ratio < 0.75 && ratio >= 0.5) return BiSolidCircleThreeQuarter;
     if (ratio >= 0.75 && ratio <= 1) return FaCircle;
   };
-
 
   return (
     <>
@@ -300,9 +302,8 @@ const ProgrammingScheduleManagementPage = () => {
               >
                 <div
                   className={`${
-                    schedulesSectionColors[theme === "light" ? "dark" : "light"].category[
-                      "MOYEN"
-                    ]
+                    schedulesSectionColors[theme === "light" ? "dark" : "light"]
+                      .category["MOYEN"]
                   } h-3 rounded-full transition-all duration-300`}
                   style={{
                     width: `${

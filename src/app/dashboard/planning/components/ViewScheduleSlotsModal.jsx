@@ -34,6 +34,55 @@ const ViewScheduleSlotsModal = ({
   });
   const [timeSlots, setTimeSlots] = useState([]);
 
+  // Function to transform API data structure to expected slot format
+  const transformApiDataToSlots = (weeklySchedule) => {
+    const transformedSlots = [];
+
+    // get slots time ranges
+    const slots = generateSlotTimeRanges(nurserySettings);
+
+    const generateTimeSlots = (slotsArray) => {
+      return slotsArray.reduce((acc, slotData) => {
+        const timeRange = `${slotData.startTime}-${slotData.endTime}`;
+        acc[timeRange] = slotData.slot;
+        return acc;
+      }, {});
+    };
+
+    const timeSlotsTransformed = generateTimeSlots(slots);
+
+    // Iterate through each day
+    Object.entries(weeklySchedule.slots || {}).forEach(([dayKey, daySlots]) => {
+      if (Array.isArray(daySlots)) {
+        daySlots.forEach((slotData) => {
+          const timeRange = `${slotData.startTime}-${slotData.endTime}`;
+          const slotNumber = timeSlotsTransformed[timeRange];
+
+          if (slotNumber) {
+            transformedSlots.push({
+              day: dayKey,
+              slot: slotNumber,
+              subject: slotData.activity || "Activité",
+              location: slotData.location || "Salle",
+              category: slotData.category,
+              id: slotData.id,
+              startTime: slotData.startTime,
+              endTime: slotData.endTime,
+            });
+          } else {
+            console.warn(
+              `No slot number found for time range ${timeRange} on day ${dayKey}`
+            );
+          }
+        });
+      } else {
+        console.warn(`Expected an array for day ${dayKey}, but got:`, daySlots);
+      }
+    });
+
+    return transformedSlots;
+  };
+
   // initial fetch
   useEffect(() => {
     if (!user || !isOpen) return;
@@ -84,49 +133,6 @@ const ViewScheduleSlotsModal = ({
       setTimeSlots(fetchedTimeSlots);
     }
   }, [user, nurserySettings]);
-
-  // Function to transform API data structure to expected slot format
-  const transformApiDataToSlots = (weeklySchedule) => {
-    const transformedSlots = [];
-
-    // get slots time ranges
-    const slots = generateSlotTimeRanges(nurserySettings);
-
-    const generateTimeSlots = (slotsArray) => {
-      return slotsArray.reduce((acc, slotData) => {
-        const timeRange = `${slotData.startTime}-${slotData.endTime}`;
-        acc[timeRange] = slotData.slot;
-        return acc;
-      }, {});
-    };
-
-    const timeSlotsTransformed = generateTimeSlots(slots);
-
-    // Iterate through each day
-    Object.entries(weeklySchedule.slots || {}).forEach(([dayKey, daySlots]) => {
-      if (Array.isArray(daySlots)) {
-        daySlots.forEach((slotData) => {
-          const timeRange = `${slotData.startTime}-${slotData.endTime}`;
-          const slotNumber = timeSlotsTransformed[timeRange];
-
-          if (slotNumber) {
-            transformedSlots.push({
-              day: dayKey,
-              slot: slotNumber,
-              subject: slotData.activity || "Activité",
-              location: slotData.location || "Salle",
-              category: slotData.category,
-              id: slotData.id,
-              startTime: slotData.startTime,
-              endTime: slotData.endTime,
-            });
-          }
-        });
-      }
-    });
-
-    return transformedSlots;
-  };
 
   const getClassRoomCategoryIcon = (category) => {
     switch (category) {

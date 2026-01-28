@@ -6,7 +6,15 @@ import {
   itemVariants,
 } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
-import { Baby, Ban, ClockAlert, Pointer, Timer, Users } from "lucide-react";
+import {
+  Baby,
+  Ban,
+  ClockAlert,
+  Download,
+  Pointer,
+  Timer,
+  Users,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
 import { FaChild } from "react-icons/fa6";
@@ -14,11 +22,13 @@ import { GiGraduateCap } from "react-icons/gi";
 import { MdDone } from "react-icons/md";
 import { PiLego } from "react-icons/pi";
 import CheckTimeModal from "./AttendanceChekTimesModal";
+import { useChildrenAttendanceListPDF } from "./AttendanceListPFD";
 import ClassRoomSelector from "./ClassroomSelector";
 import CustomCategorySelector from "./CustomCategorySelector";
 
 const AdminClassroomAttendancesSection = () => {
   const { theme } = useTheme();
+  const { generatePDF } = useChildrenAttendanceListPDF();
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedClassRoomAttendances, setSelectedClassRoomAttendances] =
     useState(null);
@@ -145,6 +155,19 @@ const AdminClassroomAttendancesSection = () => {
   const resetFilters = () => {
     setAttendStatusFilter("all");
     setGenderFilter("all");
+  };
+
+  const handleExportPDF = async () => {
+    if (!selectedClassRoom) {
+      console.error("No classroom details available for PDF generation.");
+      return;
+    }
+    const result = await generatePDF(selectedClassRoom, filteredAttendances);
+    if (result.success) {
+      console.log(`PDF généré: ${result.fileName}`);
+    } else {
+      console.error("Erreur:", result.error);
+    }
   };
 
   const currentColors = classroomsSectionColors[theme];
@@ -362,7 +385,7 @@ const AdminClassroomAttendancesSection = () => {
               ))}
           </motion.div>
 
-          {/* Filters */}
+          {/* Progression & Filters & Actions */}
           {selectedClassRoom && (
             <motion.div
               variants={itemVariants}
@@ -408,7 +431,7 @@ const AdminClassroomAttendancesSection = () => {
                 </p>
               </div>
               <div className="flex flex-col lg:flex-row items-center lg:justify-between space-y-4 lg:space-y-0 lg:space-x-4">
-                {/* Filters */}
+                {/* Filters & Actions */}
                 <div className="flex flex-wrap gap-x-4 items-center justify-center text-lg tracking-wider">
                   {/* Gender Filter */}
                   <select
@@ -433,6 +456,16 @@ const AdminClassroomAttendancesSection = () => {
                     <option value="LATE">En Retard</option>
                     <option value="ABSENT">Absent</option>
                   </select>
+
+                  {/* Actions */}
+                  <div className="flex flex-wrap gap-x-4 items-center justify-center text-lg tracking-wider">
+                    <button
+                      onClick={handleExportPDF}
+                      className={`p-4 tracking-wider font-semibold rounded-xl ${currentColors.input} border focus:ring-2 focus:ring-opacity-50`}
+                    >
+                      <Download size={20} />
+                    </button>
+                  </div>
                 </div>
               </div>
             </motion.div>
