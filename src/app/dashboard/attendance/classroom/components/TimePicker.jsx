@@ -178,24 +178,25 @@ const TimePicker = ({
         >
           <div style={{ height: "60px" }} />
 
-          {minutesArray.map((minute) => (
-            <div
-              key={minute}
-              onClick={() => handleMinuteClick(minute)}
-              className={`h-[60px] flex items-center justify-center cursor-pointer transition-all duration-200 ${
-                minutes === minute
-                  ? theme === "dark"
-                    ? "text-white font-bold text-3xl"
-                    : "text-gray-900 font-bold text-3xl"
-                  : theme === "dark"
-                  ? "text-gray-500 text-xl"
-                  : "text-gray-400 text-xl"
-              }`}
-              style={{ scrollSnapAlign: "center" }}
-            >
-              {String(minute).padStart(2, "0")}
-            </div>
-          ))}
+          {hoursArray && hoursArray.length > 0 &&
+            minutesArray.map((minute) => (
+              <div
+                key={minute}
+                onClick={() => handleMinuteClick(minute)}
+                className={`h-[60px] flex items-center justify-center cursor-pointer transition-all duration-200 ${
+                  minutes === minute
+                    ? theme === "dark"
+                      ? "text-white font-bold text-3xl"
+                      : "text-gray-900 font-bold text-3xl"
+                    : theme === "dark"
+                    ? "text-gray-500 text-xl"
+                    : "text-gray-400 text-xl"
+                }`}
+                style={{ scrollSnapAlign: "center" }}
+              >
+                {String(minute).padStart(2, "0")}
+              </div>
+            ))}
 
           <div style={{ height: "60px" }} />
         </div>

@@ -430,8 +430,9 @@ const AdminClassroomAttendancesSection = () => {
                   /{selectedClassRoom._count.assignments}
                 </p>
               </div>
+
+              {/* Filters & Actions */}
               <div className="flex flex-col lg:flex-row items-center lg:justify-between space-y-4 lg:space-y-0 lg:space-x-4">
-                {/* Filters & Actions */}
                 <div className="flex flex-wrap gap-x-4 items-center justify-center text-lg tracking-wider">
                   {/* Gender Filter */}
                   <select
