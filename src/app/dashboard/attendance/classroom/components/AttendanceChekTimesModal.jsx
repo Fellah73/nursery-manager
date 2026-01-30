@@ -2,14 +2,14 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-    AlertCircle,
-    CheckCircle,
-    Clock,
-    ClockAlert,
-    Pointer,
-    School,
-    Timer,
-    X,
+  AlertCircle,
+  CheckCircle,
+  Clock,
+  ClockAlert,
+  Pointer,
+  School,
+  Timer,
+  X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
@@ -68,9 +68,14 @@ const CheckTimeModal = ({
         const timeString = `${String(hour).padStart(2, "0")}`;
         timeArray.push(timeString);
       }
-    } else {
-      // from current hour to 2 hours after closing
-      for (let hour = currentHour; hour <= Math.min(closingHour + 2, currentHour); hour++) {
+    } else if (type === "check Out") {
+      // from one hour after check-in hour to 2 hours after closing
+      for (
+        let hour =
+          parseInt(attendance.checkInTime.split("T")[1].split(":")[0], 10) + 1;
+        hour <= Math.min(closingHour + 2, currentHour);
+        hour++
+      ) {
         const timeString = `${String(hour).padStart(2, "0")}`;
         timeArray.push(timeString);
       }
@@ -81,9 +86,9 @@ const CheckTimeModal = ({
   const handleCheckTime = async () => {
     try {
       const response = await fetch(
-        `http://localhost:3001/attendance/children/${attendance.id}/${
-          type === "check In" ? `check-in` : "check-out"
-        }`,
+        `http://localhost:3001/attendance/children/${attendance.id}/${type
+          .toLowerCase()
+          .replace(" ", "-")}`,
         {
           method: "PATCH",
           headers: {
@@ -163,6 +168,7 @@ const CheckTimeModal = ({
 
   return (
     <AnimatePresence>
+      {/* Modal */}
       {isOpen && (
         <motion.div
           initial={{ opacity: 0 }}
@@ -236,11 +242,11 @@ const CheckTimeModal = ({
                       {attendance.child.full_name}
                     </h2>
                     <p
-                      className={`text-lg ${
+                      className={`text-lg tracking-wider ${
                         theme === "dark" ? "text-gray-300" : "text-gray-600"
                       }`}
                     >
-                      {type} time
+                      {type} {type !== "Absent" && "time"}
                     </p>
                   </div>
                 </div>
@@ -292,30 +298,32 @@ const CheckTimeModal = ({
               {!success && (
                 <>
                   {/*Check In or Out Time */}
-                  <div className="grid grid-cols-1 gap-8 mb-4 px-8">
-                    <motion.div
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.1 }}
-                    >
-                      <label
-                        className={`block text-lg font-bold tracking-wide mb-3 ${
-                          theme === "dark" ? "text-gray-200" : "text-gray-700"
-                        } flex items-center gap-2`}
+                  {type !== "Absent" && (
+                    <div className="grid grid-cols-1 gap-8 mb-4 px-8">
+                      <motion.div
+                        initial={{ opacity: 0, x: -20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.1 }}
                       >
-                        <Timer className="size-8" />
-                        {type} time
-                      </label>
-                      <TimePicker
-                        hoursArray={hoursPlageArray}
-                        value={time}
-                        onChange={setTime}
-                        disabled={isLoading}
-                        type={type}
-                        theme={theme}
-                      />
-                    </motion.div>
-                  </div>
+                        <label
+                          className={`block text-lg font-bold tracking-wide mb-3 ${
+                            theme === "dark" ? "text-gray-200" : "text-gray-700"
+                          } flex items-center gap-2`}
+                        >
+                          <Timer className="size-8" />
+                          {type} time
+                        </label>
+                        <TimePicker
+                          hoursArray={hoursPlageArray}
+                          value={time}
+                          onChange={setTime}
+                          disabled={isLoading}
+                          type={type}
+                          theme={theme}
+                        />
+                      </motion.div>
+                    </div>
+                  )}
 
                   {/* Erreur de soumission */}
                   {errors.submit && (
@@ -361,7 +369,11 @@ const CheckTimeModal = ({
                       whileHover={{ scale: 1.05 }}
                       whileTap={{ scale: 0.95 }}
                       disabled={isLoading}
-                      className="px-8 py-4 rounded-2xl font-semibold text-base tracking-wider transition-all duration-200 bg-emerald-600 text-white shadow-lg hover:shadow-xl disabled:opacity-50 flex items-center gap-2"
+                      className={`px-8 py-4 rounded-2xl font-semibold text-base tracking-wider transition-all duration-200 ${
+                        type === "Absent"
+                          ? "bg-red-600 hover:bg-red-500"
+                          : "bg-emerald-600 hover:bg-emerald-500"
+                      } text-white shadow-lg hover:shadow-xl disabled:opacity-50 flex items-center gap-2`}
                     >
                       {isLoading ? (
                         <>
@@ -380,7 +392,7 @@ const CheckTimeModal = ({
                       ) : (
                         <>
                           <Clock className="size-8 mr-2" />
-                          Update Time
+                          {type === "Absent" ? "Mark as Absent" : `Update Time`}
                         </>
                       )}
                     </motion.button>

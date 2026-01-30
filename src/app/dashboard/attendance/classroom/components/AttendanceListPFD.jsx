@@ -314,7 +314,9 @@ const ChildrenListPDFDocument = ({ classRoomInfo, attendancesRecords }) => {
 
           {/* Liste des enfants */}
           <View style={styles.childrenSection}>
-            <Text style={styles.sectionTitle}>LISTE DE PRESENCE</Text>
+            <Text style={styles.sectionTitle}>
+              LISTE DE PRESENCE DES ENFANTS
+            </Text>
 
             {attendancesRecords && attendancesRecords.length > 0 ? (
               <View style={styles.table}>
@@ -358,10 +360,32 @@ const ChildrenListPDFDocument = ({ classRoomInfo, attendancesRecords }) => {
                     </View>
                     <View style={styles.tableCol}>
                       <Text style={styles.tableCell}>
-                        {getDuration(
-                          attendance?.checkInTime,
-                          attendance?.checkOutTime
-                        )}
+                        {(() => {
+                          // Vérifier que les deux timestamps existent
+                          if (
+                            !attendance?.checkInTime ||
+                            !attendance?.checkOutTime
+                          ) {
+                            return "--:--";
+                          }
+
+                          try {
+                            const checkInTime = attendance.checkInTime
+                              .split("T")[1]
+                              .slice(0, 5);
+                            const checkOutTime = attendance.checkOutTime
+                              .split("T")[1]
+                              .slice(0, 5);
+
+                            return getDuration(checkInTime, checkOutTime);
+                          } catch (error) {
+                            console.error(
+                              "Erreur lors de l'extraction des heures:",
+                              error
+                            );
+                            return "--:--";
+                          }
+                        })()}
                       </Text>
                     </View>
                     <View style={styles.tableCol}>

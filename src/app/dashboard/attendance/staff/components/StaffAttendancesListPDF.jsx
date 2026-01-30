@@ -1,11 +1,11 @@
 import {
-    Document,
-    Image,
-    Page,
-    StyleSheet,
-    Text,
-    View,
-    pdf,
+  Document,
+  Image,
+  Page,
+  StyleSheet,
+  Text,
+  View,
+  pdf,
 } from "@react-pdf/renderer";
 
 const styles = StyleSheet.create({
@@ -368,7 +368,6 @@ const StaffAttendanceListPDFDocument = ({ attendancesRecords }) => {
                     <View style={styles.tableCol}>
                       <Text style={styles.tableCell}>
                         {(() => {
-                          // Vérifier que les deux timestamps existent
                           if (
                             !attendance?.checkInTime ||
                             !attendance?.checkOutTime
@@ -420,25 +419,21 @@ const StaffAttendanceListPDFDocument = ({ attendancesRecords }) => {
 export const useStaffAttendanceListPDF = () => {
   const generatePDF = async (attendancesRecords) => {
     try {
-      // Créer le document PDF
       const doc = (
         <StaffAttendanceListPDFDocument
           attendancesRecords={attendancesRecords}
         />
       );
 
-      // Générer le blob PDF
       const asPdf = pdf(doc);
       const blob = await asPdf.toBlob();
 
-      // Créer le nom du fichier professionnel
       const now = new Date();
       const dateStr = now.toISOString().split("T")[0]; // YYYY-MM-DD
       const timeStr = now.toTimeString().slice(0, 5).replace(":", "h"); // HHhMM
 
       const fileName = `NURSERY__STAFF_ATTENDANCES_LIST_${dateStr}_${timeStr}.pdf`;
 
-      // Télécharger le fichier
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;

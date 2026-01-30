@@ -2,14 +2,14 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-    AlertCircle,
-    CheckCircle,
-    Clock,
-    ClockAlert,
-    Pointer,
-    School,
-    Timer,
-    X,
+  AlertCircle,
+  CheckCircle,
+  Clock,
+  ClockAlert,
+  Pointer,
+  School,
+  Timer,
+  X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
@@ -69,9 +69,10 @@ const CheckStaffTimeModal = ({
         timeArray.push(timeString);
       }
     } else if (type === "check Out") {
-      // from current hour to 2 hours after closing
+      // from one hour after check-in to 2 hours after closing
       for (
-        let hour = currentHour;
+        let hour =
+          parseInt(attendance.checkInTime.split("T")[1].split(":")[0]) + 1;
         hour <= Math.min(closingHour + 2, currentHour);
         hour++
       ) {
@@ -167,6 +168,7 @@ const CheckStaffTimeModal = ({
 
   return (
     <AnimatePresence>
+      {/* Modal */}
       {isOpen && (
         <motion.div
           initial={{ opacity: 0 }}

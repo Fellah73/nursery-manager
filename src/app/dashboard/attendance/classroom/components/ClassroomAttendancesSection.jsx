@@ -403,6 +403,11 @@ const ClassroomAttendancesSection = () => {
                             icon: ClockAlert,
                             title: "Check Out",
                           },
+                          ,
+                          {
+                            icon: Timer,
+                            title: "Mark as Absent",
+                          },
                         ];
 
                         const checkInTime = getNiceTime(attendance.checkInTime);
@@ -518,11 +523,13 @@ const ClassroomAttendancesSection = () => {
                               <div className="grid grid-cols-1 gap-y-2 justify-center items-center lg:flex lg:flex-row lg:justify-end lg:space-x-4">
                                 {actionButtons.map(
                                   (button, btnIndex) =>
-                                    ((!attendance.checkInTime &&
+                                    ((attendance.status === "PENDING" &&
                                       button.title === "Check In") ||
-                                      (attendance.checkInTime &&
+                                      (attendance.status === "PRESENT" &&
                                         !attendance.checkOutTime &&
-                                        button.title === "Check Out")) && (
+                                        button.title === "Check Out") ||
+                                      (attendance.status === "PENDING" &&
+                                        button.title === "Mark as Absent")) && (
                                       <motion.button
                                         key={btnIndex}
                                         whileHover={{ scale: 1.1 }}
@@ -530,7 +537,9 @@ const ClassroomAttendancesSection = () => {
                                         className={`p-2 rounded-lg flex items-center justify-center ${
                                           button.title === "Check Out"
                                             ? currentColors.button.warning
-                                            : currentColors.button.primary
+                                            : button.title === "Check In"
+                                            ? currentColors.button.primary
+                                            : currentColors.button.danger
                                         }`}
                                         title={button.title}
                                         onClick={async (e) => {
@@ -540,8 +549,12 @@ const ClassroomAttendancesSection = () => {
                                           setShowCheckTimesModal(true);
                                           if (button.title === "Check In") {
                                             setCheckTime("check In");
-                                          } else {
+                                          } else if (
+                                            button.title === "Check Out"
+                                          ) {
                                             setCheckTime("check Out");
+                                          } else {
+                                            setCheckTime("Absent");
                                           }
                                         }}
                                       >
