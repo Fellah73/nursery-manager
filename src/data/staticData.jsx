@@ -47,12 +47,11 @@ import {
   Wheat,
   Zap,
 } from "lucide-react";
-import { BsCalendar3WeekFill } from "react-icons/bs";
+import { BsCalendar3WeekFill, BsFillCalendarEventFill } from "react-icons/bs";
 import { CgBoy } from "react-icons/cg";
 import { FaGraduationCap } from "react-icons/fa";
 import { FaHandPointer } from "react-icons/fa6";
 import { GiPollenDust } from "react-icons/gi";
-import { IoStatsChartSharp } from "react-icons/io5";
 import { MdOutlineForest, MdStadium } from "react-icons/md";
 import { PiLego } from "react-icons/pi";
 import { TbBrandPeanut } from "react-icons/tb";
@@ -152,13 +151,13 @@ export const sidebarItems = [
         href: "/dashboard/attendance/staff",
         icon: User,
       },
-      {
-        id: "stats",
-        label: "Statistiques",
-        href: "/dashboard/attendance/stats",
-        icon: IoStatsChartSharp,
-      },
     ],
+  },
+  {
+    id: "events",
+    label: "Événements",
+    icon: BsFillCalendarEventFill,
+    href: "/dashboard/events",
   },
 ];
 
