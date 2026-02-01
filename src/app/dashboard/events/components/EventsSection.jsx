@@ -1,19 +1,33 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import {
-  containerVariants,
-  itemVariants,
-  schedulesSectionColors,
-} from "@/data/staticData";
+import { containerVariants, itemVariants } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
-import { Calendar, Edit3, Eye, GraduationCap } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  Album,
+  Cake,
+  Calendar,
+  Edit3,
+  Expand,
+  Eye,
+  EyeClosed,
+  EyeOff,
+  FireExtinguisher,
+  GraduationCap,
+  Spade,
+  Timer,
+} from "lucide-react";
+import React, { useEffect, useState } from "react";
 import { BsFillCalendarEventFill } from "react-icons/bs";
-import { eventsStats } from "./staticData";
+import { CiCalendar, CiMapPin } from "react-icons/ci";
+import {
+  eventsSectionColors,
+  eventsStats,
+  eventTypeOptions,
+} from "./staticData";
 
 const EventsSection = () => {
   const { theme } = useTheme();
-  const [eventPerPage, setEventPerPage] = useState(5);
+  const [eventPerPage, setEventPerPage] = useState(1);
   const [stats, setStats] = useState({
     total: 0,
     excursions: 0,
@@ -121,34 +135,7 @@ const EventsSection = () => {
     setFilteredEvents(filteredEvents);
   }, [events, typeEventFilter, birthCategoryFilter]);
 
-  const fetchSelectedEvent = async () => {
-    try {
-      const response = await fetch(
-        `http://localhost:3001/events/classroom/${selectedEvent.classroom.id}/week?admin_id=${user.id}`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Failed to fetch event");
-      }
-
-      const data = await response.json();
-      if (!data.success) {
-        console.error("Failed to fetch event", data.message);
-      } else {
-        setSelectedEventDetails(data.event);
-      }
-    } catch (error) {
-      console.error("Error fetching event:", error);
-    }
-  };
-
-  const currentColors = schedulesSectionColors[theme];
+  const currentColors = eventsSectionColors[theme];
 
   return (
     <>
@@ -237,24 +224,158 @@ const EventsSection = () => {
           {/* Soonest Event & Filters */}
           <motion.div
             variants={itemVariants}
-            className={`${currentColors.card} ${currentColors.border} px-16 flex flex-row items-center justify-between border rounded-2xl p-6 shadow-lg mb-8`}
+            className={`${currentColors.card} ${currentColors.border} flex flex-row items-center justify-between border rounded-2xl p-6 shadow-lg mb-8`}
           >
             {/* Soonest Event */}
-            <div className="text-start">
-              <p
-                className={`text-lg tracking-widest ${currentColors.text.secondary} mb-2`}
-              >
-                L'événement le plus proche
-              </p>
-              <p
-                className={`text-base lg:text-lg tracking-wider ${currentColors.text.secondary} font-semibold mt-2`}
-              >
-                Excursion au Zoo
-              </p>
-            </div>
+            {events && events.length > 0 && (
+              <div className="flex flex-row justify-center items-center space-x-8">
+                {/* Header */}
+                <div className="text-center">
+                  <h2
+                    className={`text-xl font-bold tracking-wider mb-2 ${currentColors.text.primary}`}
+                  >
+                    Prochain Event
+                  </h2>
+
+                  {/* Days Left */}
+                  {events &&
+                    events.length > 0 &&
+                    events[0].eventDate &&
+                    (() => {
+                      const daysLeft = Math.max(
+                        0,
+                        Math.ceil(
+                          (new Date(events[0].eventDate) - new Date()) /
+                            (1000 * 60 * 60 * 24)
+                        )
+                      );
+                      return (
+                        <motion.div
+                          initial={{ scale: 0.8, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ duration: 0.5 }}
+                          className={`
+                        px-4 py-2 font-bold flex flex-col gap-y-5 items-center
+                       `}
+                        >
+                          <span
+                            className={`font-extrabold text-lg tracking-wide ${currentColors.text.primary}`}
+                          >
+                            {daysLeft === 0
+                              ? "C'est aujourd'hui !"
+                              : daysLeft === 1
+                              ? "C'est demain !"
+                              : daysLeft < 0
+                              ? "Événement passé"
+                              : daysLeft <= 7
+                              ? `Dans ${daysLeft} jours !`
+                              : `Dans ${daysLeft} jours`}
+                          </span>
+
+                          <motion.div
+                            className={`mt-2 ${currentColors.text.primary} size-12`}
+                            animate={{ rotate: [0, -10, 10, -10, 0] }}
+                            transition={{
+                              duration: 1.5,
+                              repeat: Infinity,
+                              repeatDelay: 2,
+                            }}
+                          >
+                            {daysLeft === 0 ? (
+                              <Cake className="size-12" />
+                            ) : daysLeft === 1 ? (
+                              <FireExtinguisher className="size-12" />
+                            ) : daysLeft <= 3 ? (
+                              <Spade className="size-12" />
+                            ) : daysLeft <= 7 ? (
+                              <Timer className="size-12" />
+                            ) : (
+                              <Calendar className="size-12" />
+                            )}
+                          </motion.div>
+                        </motion.div>
+                      );
+                    })()}
+                </div>
+                {/* Event Details */}
+                <div className="text-center p-2">
+                  {/* Type Event */}
+                  <div
+                    className={`flex justify-start items-center space-x-2 ${
+                      currentColors.eventType[events[0].eventType].split(" ")[1]
+                    } mb-2`}
+                  >
+                    {React.createElement(
+                      eventTypeOptions.find(
+                        (option) => option.value === events[0].eventType
+                      )?.icon,
+                      {
+                        className: `size-10 mr-8 ${
+                          currentColors.eventType[events[0].eventType].split(
+                            " "
+                          )[1]
+                        }`,
+                      }
+                    )}
+
+                    <span className={`text-lg font-bold tracking-widest`}>
+                      {events &&
+                        events.length > 0 &&
+                        `${
+                          eventTypeOptions.find(
+                            (option) => option.value === events[0].eventType
+                          )?.label
+                        } `}
+                    </span>
+                  </div>
+
+                  {/* Event Title */}
+                  <div
+                    className={`flex justify-start items-center space-x-2 ${currentColors.text.primary} mb-2`}
+                  >
+                    {React.createElement(CiMapPin, {
+                      className: `size-10 mr-8 ${currentColors.text.primary}`,
+                    })}
+
+                    <span className={`text-lg font-bold tracking-widest`}>
+                      {events && events.length > 0 && `${events[0].title}`}
+                    </span>
+                  </div>
+
+                  {/* Event Date */}
+                  <div
+                    className={`flex justify-start items-center space-x-2 ${currentColors.text.primary} mb-2`}
+                  >
+                    {React.createElement(CiCalendar, {
+                      className: `size-10 mr-8 ${currentColors.text.primary}`,
+                    })}
+
+                    <span className={`text-lg font-bold tracking-widest`}>
+                      {events &&
+                        events.length > 0 &&
+                        `${new Date(events[0].eventDate).toLocaleDateString(
+                          "fr-FR",
+                          {
+                            year: "numeric",
+                            month: "long",
+                            day: "numeric",
+                          }
+                        )}`}
+                    </span>
+                  </div>
+                </div>{" "}
+              </div>
+            )}
+
+            {/* All Filters */}
             <div className="flex flex-col lg:flex-row items-center lg:justify-between space-y-4 lg:space-y-0 lg:space-x-4">
-              {/* All Filters */}
-              <div className="flex flex-wrap gap-x-4 items-center justify-center">
+              <div
+                className={` ${
+                  stats.anniversaires > 0
+                    ? "grid grid-cols-2 gap-8"
+                    : "flex flex-wrap gap-x-4"
+                } items-center justify-center`}
+              >
                 {/* Date Filter */}
                 <select
                   value={dateFilter}
@@ -282,7 +403,7 @@ const EventsSection = () => {
                 </select>
 
                 {/* Birthday Category Filter */}
-                {typeEventFilter === "BIRTHDAY" && (
+                {typeEventFilter === "BIRTHDAY" && stats.anniversaires > 0 && (
                   <select
                     value={birthCategoryFilter}
                     onChange={(e) => setBirthCategoryFilter(e.target.value)}
@@ -310,13 +431,12 @@ const EventsSection = () => {
             </div>
           </motion.div>
 
-          {/* Events Part */}
+          {/* Events Table */}
           <motion.div
             variants={itemVariants}
             className={`${currentColors.card} ${currentColors.border} border rounded-2xl shadow-lg overflow-hidden`}
           >
             <div className="overflow-x-auto">
-              {/* Events Table */}
               <table className="w-full">
                 {/* Table Header */}
                 <thead
@@ -327,33 +447,47 @@ const EventsSection = () => {
                   }`}
                 >
                   <tr>
+                    {/* Event Type */}
                     <th
-                      className={`px-6 py-4 text-left font-semibold ${currentColors.text.primary}`}
+                      className={`px-6 py-4 text-center font-semibold ${currentColors.text.primary}`}
                     >
                       Type
                     </th>
+
+                    {/* Event Title */}
                     <th
-                      className={`px-6 py-4 text-left font-semibold ${currentColors.text.primary}`}
+                      className={`px-6 py-4 text-center font-semibold ${currentColors.text.primary}`}
                     >
                       Titre
                     </th>
+
+                    {/* Event Date */}
                     <th
                       className={`px-6 py-4 text-left font-semibold ${currentColors.text.primary}`}
                     >
                       Date
                     </th>
+
+                    {/* Event Visibility */}
                     <th
-                      className={`px-6 py-4 text-left font-semibold ${currentColors.text.primary}`}
+                      className={`px-6 py-4 text-center font-semibold ${currentColors.text.primary}`}
                     >
-                      Location
+                      Visibilité
                     </th>
+
+                    {/* Event Child (if birthday) */}
+                    {typeEventFilter === "BIRTHDAY" &&
+                      stats.anniversaires > 0 && (
+                        <th
+                          className={`px-6 py-4 text-left font-semibold ${currentColors.text.primary}`}
+                        >
+                          Enfant
+                        </th>
+                      )}
+
+                    {/* Actions */}
                     <th
-                      className={`px-6 py-4 text-left font-semibold ${currentColors.text.primary}`}
-                    >
-                      Enfant
-                    </th>
-                    <th
-                      className={`px-6 py-4 text-right font-semibold ${currentColors.text.primary}`}
+                      className={`px-6 py-4 text-center font-semibold ${currentColors.text.primary}`}
                     >
                       Actions
                     </th>
@@ -372,9 +506,15 @@ const EventsSection = () => {
                     {filteredEvents &&
                       filteredEvents.map((event, index) => {
                         const actionButtons = [
-                          { icon: Eye, title: "Voir" },
+                          { icon: EyeOff, title: "Masquer" },
+                          { icon: Eye, title: "Publier" },
+                          { icon: Expand, title: "Voir" },
                           { icon: Edit3, title: "Modifier" },
                         ];
+
+                        const eventTypeInfos = eventTypeOptions.find(
+                          (type) => type.value === event.eventType
+                        );
 
                         return (
                           <motion.tr
@@ -388,16 +528,21 @@ const EventsSection = () => {
                             }}
                             className={`${currentColors.hover} transition-all duration-200 cursor-pointer`}
                           >
-                            {/* Event Type */}
-                            <td className="px-6 py-4">
-                              <div className="flex items-center space-x-4">
-                                <div className="relative hidden lg:block">
-                                  <div
-                                    className={`w-12 h-12 rounded-full flex items-center justify-center text-white shadow-lg`}
-                                  >
-                                    {event.eventType}
-                                  </div>
-                                </div>
+                            {/* Event type */}
+                            <td className="px-4 py-4">
+                              <div
+                                className={`flex items-center justify-between space-x-1 px-4 ${
+                                  currentColors.eventType[event.eventType]
+                                } p-2 rounded-lg border`}
+                              >
+                                {React.createElement(eventTypeInfos.icon, {
+                                  className: `size-8`,
+                                })}
+                                <span
+                                  className={`font-semibold text-lg tracking-widest`}
+                                >
+                                  {eventTypeInfos.label}
+                                </span>
                               </div>
                             </td>
 
@@ -415,29 +560,46 @@ const EventsSection = () => {
                             {/* Event Date */}
                             <td className="px-6 py-4">
                               <p
-                                className={`text-lg tracking-wider ${currentColors.text.primary}`}
+                                className={`text-base font-semibold tracking-wide ${currentColors.text.primary}`}
                               >
                                 {new Date(event.eventDate).toLocaleDateString(
                                   "fr-FR",
                                   {
                                     month: "short",
                                     day: "numeric",
+                                    year: "numeric",
                                   }
                                 )}
                               </p>
                             </td>
 
-                            {/* Event Location */}
+                            {/* Event Visibilité */}
                             <td className="px-6 py-4">
-                              <p
-                                className={`text-lg tracking-wider ${currentColors.text.primary}`}
+                              <div
+                                className={`flex items-center justify-between px-4 py-3 rounded-2xl border ${
+                                  eventsSectionColors[theme].visiblity[
+                                    event.isPublished
+                                      ? "PUBLISHED"
+                                      : "UNPUBLISHED"
+                                  ]
+                                }`}
                               >
-                                {event.location}
-                              </p>
+                                {event.isPublished ? (
+                                  <Album className="size-7" />
+                                ) : (
+                                  <EyeClosed className="size-7" />
+                                )}
+
+                                <span
+                                  className={`font-semibold text-lg tracking-widest`}
+                                >
+                                  {event.isPublished ? "Publié" : "Masqué"}
+                                </span>
+                              </div>
                             </td>
 
                             {/* Event Child */}
-                            {event.eventType === "BIRTHDAY" ? (
+                            {event.eventType === "BIRTHDAY" && (
                               <td className="px-6 py-4">
                                 <div className="flex items-center space-x-4">
                                   <div className="relative hidden lg:block">
@@ -477,40 +639,40 @@ const EventsSection = () => {
                                   </div>
                                 </div>
                               </td>
-                            ) : (
-                              <td className="px-6 py-4">
-                                <p
-                                  className={`font-semibold ${currentColors.text.primary}`}
-                                >
-                                  toute la crèche
-                                </p>
-                              </td>
                             )}
 
                             {/* Actions */}
                             <td className="px-6 py-4">
                               <div className="grid grid-cols-1 gap-y-2 justify-center items-center lg:flex lg:flex-row lg:justify-end lg:space-x-4">
-                                {actionButtons.map((button, btnIndex) => (
-                                  <motion.button
-                                    key={btnIndex}
-                                    whileHover={{ scale: 1.1 }}
-                                    whileTap={{ scale: 0.9 }}
-                                    className={`p-2 rounded-lg flex items-center justify-center ${currentColors.button.secondary}`}
-                                    title={button.title}
-                                    onClick={async (e) => {
-                                      e.stopPropagation();
-                                      setIsUpdated(false);
-                                      setSelectedEvent(event);
-                                      if (button.icon === Edit3) {
-                                        setShowUpdateModal(true);
-                                      } else if (button.icon === Eye) {
-                                        setShowViewModal(true);
-                                      }
-                                    }}
-                                  >
-                                    <button.icon className="size-4 lg:size-5" />
-                                  </motion.button>
-                                ))}
+                                {actionButtons.map(
+                                  (button, btnIndex) =>
+                                    ((button.title === "Masquer" &&
+                                      event.isPublished) ||
+                                      (button.title === "Publier" &&
+                                        !event.isPublished) ||
+                                      (button.title !== "Masquer" &&
+                                        button.title !== "Publier")) && (
+                                      <motion.button
+                                        key={btnIndex}
+                                        whileHover={{ scale: 1.1 }}
+                                        whileTap={{ scale: 0.9 }}
+                                        className={`p-2 rounded-lg flex items-center justify-center ${currentColors.button.secondary}`}
+                                        title={button.title}
+                                        onClick={async (e) => {
+                                          e.stopPropagation();
+                                          setIsUpdated(false);
+                                          setSelectedEvent(event);
+                                          if (button.icon === Edit3) {
+                                            setShowUpdateModal(true);
+                                          } else if (button.icon === Eye) {
+                                            setShowViewModal(true);
+                                          }
+                                        }}
+                                      >
+                                        <button.icon className="size-4 lg:size-5" />
+                                      </motion.button>
+                                    )
+                                )}
                               </div>
                             </td>
                           </motion.tr>

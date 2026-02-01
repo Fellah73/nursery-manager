@@ -11,7 +11,7 @@ export const eventsStats = [
     },
   },
   {
-    type: "excursion",
+    type: "excursions",
     label: "Total Excursion",
     icon: Bus,
     iconColor: {
@@ -46,4 +46,95 @@ export const eventsStats = [
       light: "pink-600",
     },
   },
+];
+
+export const eventsSectionColors = {
+  light: {
+    bg: "bg-pink-200",
+    card: "bg-pink-100 backdrop-blur-xl",
+    border: "border-gray-200",
+    text: {
+      primary: "text-gray-800",
+      secondary: "text-gray-600",
+      accent: "text-emerald-700",
+    },
+    button: {
+      primary:
+        "bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white",
+      secondary:
+        "bg-pink-200 hover:bg-gray-50 text-gray-700 border border-pink-300",
+      danger:
+        "bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white",
+      warning:
+        "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white",
+    },
+    category: {
+      BEBE: "bg-indigo-100 text-indigo-800 border-indigo-300",
+      PETIT: "bg-amber-100 text-amber-800 border-amber-300",
+      MOYEN: "bg-emerald-100 text-emerald-800 border-emerald-300",
+      GRAND: "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-300",
+    },
+    visiblity: {
+      PUBLISHED: "bg-amber-300 text-amber-800 border-amber-400",
+      UNPUBLISHED: "bg-red-300 text-red-800 border-red-400",
+    },
+    eventType: {
+      BIRTHDAY: "bg-pink-300 text-pink-800 border-pink-400",
+      FIELD_TRIP: "bg-orange-300 text-orange-800 border-orange-400",
+      CELEBRATION: "bg-purple-300 text-purple-800 border-purple-400",
+      PERFORMANCE: "bg-amber-300 text-amber-800 border-amber-400",
+      OTHER: "bg-teal-300 text-teal-800 border-teal-400",
+    },
+    hover: "hover:shadow-xl hover:shadow-emerald-100/50",
+    input:
+      "bg-white/70 border-gray-300 focus:border-emerald-500 focus:ring-emerald-500",
+  },
+  dark: {
+    bg: "bg-gradient-to-br from-gray-900 via-slate-900 to-gray-800",
+    card: "bg-gray-900/50 backdrop-blur-xl",
+    border: "border-gray-700",
+    text: {
+      primary: "text-gray-100",
+      secondary: "text-gray-300",
+      accent: "text-emerald-400",
+    },
+    button: {
+      primary:
+        "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white",
+      secondary:
+        "bg-gray-700 hover:bg-gray-600 text-gray-200 border border-gray-600",
+      danger:
+        "bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white",
+      warning:
+        "bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white",
+    },
+    category: {
+      BEBE: "bg-indigo-900/40 text-indigo-300 border-indigo-700",
+      PETIT: "bg-amber-900/40 text-amber-300 border-amber-700",
+      MOYEN: "bg-emerald-900/40 text-emerald-300 border-emerald-700",
+      GRAND: "bg-fuchsia-900/40 text-fuchsia-300 border-fuchsia-700",
+    },
+    visiblity: {
+      PUBLISHED: "bg-amber-900/40 text-amber-300 border-amber-700",
+      UNPUBLISHED: "bg-red-900/40 text-red-300 border-red-700",
+    },
+    eventType: {
+      BIRTHDAY: "bg-pink-900/40 text-pink-300 border-pink-700",
+      FIELD_TRIP: "bg-orange-900/40 text-orange-300 border-orange-700",
+      CELEBRATION: "bg-purple-900/40 text-purple-300 border-purple-700",
+      PERFORMANCE: "bg-amber-900/40 text-amber-300 border-amber-700",
+      OTHER: "bg-teal-900/40 text-teal-300 border-teal-700",
+    },
+    hover: "hover:shadow-2xl hover:shadow-emerald-500/20",
+    input:
+      "bg-gray-700/50 border-gray-600 focus:border-emerald-500 focus:ring-emerald-500 text-gray-100",
+  },
+};
+
+export const eventTypeOptions = [
+  { value: "BIRTHDAY", label: "Anniversaire", icon: Cake },
+  { value: "FIELD_TRIP", label: "Sortie", icon: Bus },
+  { value: "CELEBRATION", label: "Fête/Célébration", icon: PartyPopper },
+  { value: "PERFORMANCE", label: "Spectacle", icon: Drama },
+  { value: "OTHER", label: "Autre", icon: Calendar1 },
 ];
