@@ -9,12 +9,11 @@ import {
   Edit3,
   Expand,
   Eye,
-  EyeClosed,
   EyeOff,
   FireExtinguisher,
   GraduationCap,
   Spade,
-  Timer,
+  Timer
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { BsFillCalendarEventFill } from "react-icons/bs";
@@ -27,7 +26,7 @@ import {
 
 const EventsSection = () => {
   const { theme } = useTheme();
-  const [eventPerPage, setEventPerPage] = useState(1);
+  const [eventPerPage, setEventPerPage] = useState(5);
   const [stats, setStats] = useState({
     total: 0,
     excursions: 0,
@@ -49,7 +48,8 @@ const EventsSection = () => {
   const [showViewModal, setShowViewModal] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [selectedEventDetails, setSelectedEventDetails] = useState(null);
+  const [showSoonestBirthdays, setShowSoonestBirthdays] = useState(false);
+  const [showCalendarView, setShowCalendarView] = useState(false);
   const { user } = useUser();
 
   // initial fetch
@@ -92,7 +92,7 @@ const EventsSection = () => {
     fetchEvents();
   }, [user, currentPage, isUpdated]);
 
-  // filter by type, date, visibility
+  // filter by type , visibility
   useEffect(() => {
     if (!events) return;
 
@@ -104,21 +104,10 @@ const EventsSection = () => {
         visiblityFilter === "all" ||
         event.isPublished.toString() === visiblityFilter;
 
-      const currentMonth = new Date().getMonth();
-
-      const matchesDate =
-        dateFilter === "all" ||
-        (dateFilter === "PASSE" &&
-          Number(event.eventDate.split("T")[0]("-")[1]) < currentMonth) ||
-        (dateFilter === "NOW" &&
-          Number(event.startDate.split("T")[0]("-")[1]) === currentMonth) ||
-        (dateFilter === "LATER" &&
-          Number(event.startDate.split("T")[0]("-")[1]) > currentMonth);
-
-      return matchestype && matchesVisibility && matchesDate;
+      return matchestype && matchesVisibility;
     });
     setFilteredEvents(filteredEvents);
-  }, [events, typeEventFilter, dateFilter, visiblityFilter]);
+  }, [events, typeEventFilter, visiblityFilter]);
 
   // filter by birthday category (if type is birthday)
   useEffect(() => {
@@ -135,7 +124,84 @@ const EventsSection = () => {
     setFilteredEvents(filteredEvents);
   }, [events, typeEventFilter, birthCategoryFilter]);
 
+  // filter by date
+  useEffect(() => {
+    if (!events) return;
+
+    // Obtenir les dates de référence
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth(); // 0-11
+
+    // Début et fin du mois actuel
+    const startOfMonth = new Date(currentYear, currentMonth, 1);
+    const endOfMonth = new Date(currentYear, currentMonth + 1, 0, 23, 59, 59);
+
+    // Début et fin du mois prochain
+    const startOfNextMonth = new Date(currentYear, currentMonth + 1, 1);
+    const endOfNextMonth = new Date(
+      currentYear,
+      currentMonth + 2,
+      0,
+      23,
+      59,
+      59
+    );
+
+    const filteredEvents = events.filter((event) => {
+      const eventDate = new Date(event.eventDate);
+
+      // Appliquer le filtre par date
+      switch (dateFilter) {
+        case "PASSE":
+          // Événements avant aujourd'hui
+          return eventDate < now;
+
+        case "NOW":
+          // Événements de ce mois
+          return eventDate >= startOfMonth && eventDate <= endOfMonth;
+
+        case "SOON":
+          // Événements du mois prochain
+          return eventDate >= startOfNextMonth && eventDate <= endOfNextMonth;
+
+        case "LATER":
+          // Événements après le mois prochain
+          return eventDate > endOfNextMonth;
+
+        default:
+          return true;
+      }
+    });
+
+    setFilteredEvents(filteredEvents);
+  }, [events, dateFilter]);
+
   const currentColors = eventsSectionColors[theme];
+
+  const handlePublishEvent = async (event) => {
+    try {
+      const response = await fetch(
+        `http://localhost:3001/events/publish/${event.id}?admin_id=${user.id}`,
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!data.success) {
+        console.error("Error fetching events:", data.message);
+      } else {
+        setIsUpdated(true);
+      }
+    } catch (error) {
+      console.error("Error fetching events:", error);
+    }
+  };
 
   return (
     <>
@@ -167,22 +233,39 @@ const EventsSection = () => {
                 </div>
               </div>
 
-              {/* Calendar Event Button */}
-              <motion.button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setIsUpdated(false);
-                  setShowCreateModal(true);
-                }}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className={`px-6 py-3 rounded-xl ${
-                  theme === "dark" ? "bg-emerald-500" : "bg-emerald-700"
-                } text-white font-medium shadow-lg flex items-center space-x-3`}
-              >
-                <Calendar className={`size-5 md:size-8`} />
-                <span className="tracking-wider text-lg">Vue Calendrier</span>
-              </motion.button>
+              <div className="flex items-center space-x-4">
+                {/* Calendar Event Button */}
+                <motion.button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowCalendarView(true);
+                  }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className={`px-6 py-3 rounded-xl ${
+                    theme === "dark" ? "bg-emerald-600" : "bg-emerald-700"
+                  } text-white font-medium shadow-lg flex items-center space-x-3`}
+                >
+                  <Calendar className={`size-5 md:size-8`} />
+                  <span className="tracking-wider text-lg">Vue Calendrier</span>
+                </motion.button>
+
+                {/* Soonest Birthdays Button */}
+                <motion.button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowSoonestBirthdays(true);
+                  }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className={`px-6 py-3 rounded-xl ${
+                    theme === "dark" ? "bg-fuchsia-700" : "bg-fuchsia-900"
+                  } text-white font-medium shadow-lg flex items-center space-x-3`}
+                >
+                  <Cake className={`size-5 md:size-8`} />
+                  <span className="tracking-wider text-lg">Anniversaires</span>
+                </motion.button>
+              </div>
             </div>
           </motion.div>
 
@@ -587,7 +670,7 @@ const EventsSection = () => {
                                 {event.isPublished ? (
                                   <Album className="size-7" />
                                 ) : (
-                                  <EyeClosed className="size-7" />
+                                  <EyeOff className="size-7" />
                                 )}
 
                                 <span
@@ -664,8 +747,10 @@ const EventsSection = () => {
                                           setSelectedEvent(event);
                                           if (button.icon === Edit3) {
                                             setShowUpdateModal(true);
-                                          } else if (button.icon === Eye) {
+                                          } else if (button.icon === Expand) {
                                             setShowViewModal(true);
+                                          } else {
+                                            await handlePublishEvent(event);
                                           }
                                         }}
                                       >
