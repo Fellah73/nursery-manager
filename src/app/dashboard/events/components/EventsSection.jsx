@@ -13,7 +13,7 @@ import {
   FireExtinguisher,
   GraduationCap,
   Spade,
-  Timer
+  Timer,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { BsFillCalendarEventFill } from "react-icons/bs";
@@ -23,6 +23,7 @@ import {
   eventsStats,
   eventTypeOptions,
 } from "./staticData";
+import SoonestBirthdaysModal from "./SoonestBirthdaysModal";
 
 const EventsSection = () => {
   const { theme } = useTheme();
@@ -113,12 +114,12 @@ const EventsSection = () => {
   useEffect(() => {
     if (typeEventFilter !== "BIRTHDAY") return;
     if (!events) return;
-
     const filteredEvents = events.filter((event) => {
       const matchesBirthCategory =
         birthCategoryFilter === "all" || event.category === birthCategoryFilter;
+      const matchesEventType = event.eventType === "BIRTHDAY";
 
-      return matchesBirthCategory;
+      return matchesBirthCategory && matchesEventType;
     });
 
     setFilteredEvents(filteredEvents);
@@ -148,7 +149,7 @@ const EventsSection = () => {
       59
     );
 
-    const filteredEvents = events.filter((event) => {
+    const dateFilteredEvents = filteredEvents.filter((event) => {
       const eventDate = new Date(event.eventDate);
 
       // Appliquer le filtre par date
@@ -174,7 +175,7 @@ const EventsSection = () => {
       }
     });
 
-    setFilteredEvents(filteredEvents);
+    setFilteredEvents(dateFilteredEvents);
   }, [events, dateFilter]);
 
   const currentColors = eventsSectionColors[theme];
@@ -492,7 +493,7 @@ const EventsSection = () => {
                     onChange={(e) => setBirthCategoryFilter(e.target.value)}
                     className={`p-4 tracking-wider font-semibold rounded-xl ${currentColors.input} border focus:ring-2 focus:ring-opacity-50`}
                   >
-                    <option value="-">Catégorie d'anniversaire</option>
+                    <option value="all">Catégorie d'anniversaire</option>
                     <option value="BEBE">Bébé</option>
                     <option value="PETIT">Petit</option>
                     <option value="MOYEN">Moyen</option>
@@ -559,14 +560,13 @@ const EventsSection = () => {
                     </th>
 
                     {/* Event Child (if birthday) */}
-                    {typeEventFilter === "BIRTHDAY" &&
-                      stats.anniversaires > 0 && (
-                        <th
-                          className={`px-6 py-4 text-left font-semibold ${currentColors.text.primary}`}
-                        >
-                          Enfant
-                        </th>
-                      )}
+                    {stats.anniversaires > 0 && (
+                      <th
+                        className={`px-6 py-4 text-left font-semibold ${currentColors.text.primary}`}
+                      >
+                        Enfant
+                      </th>
+                    )}
 
                     {/* Actions */}
                     <th
@@ -682,7 +682,7 @@ const EventsSection = () => {
                             </td>
 
                             {/* Event Child */}
-                            {event.eventType === "BIRTHDAY" && (
+                            {event.eventType === "BIRTHDAY" ? (
                               <td className="px-6 py-4">
                                 <div className="flex items-center space-x-4">
                                   <div className="relative hidden lg:block">
@@ -715,13 +715,20 @@ const EventsSection = () => {
                                   </div>
                                   <div>
                                     <p
-                                      className={`font-semibold ${currentColors.text.primary}`}
+                                      className={`font-semibold text-base ${currentColors.text.primary}`}
                                     >
                                       {event.child.full_name}
+                                    </p>
+                                    <p
+                                      className={`font-thin text-sm ${currentColors.text.secondary}`}
+                                    >
+                                      {event.category}
                                     </p>
                                   </div>
                                 </div>
                               </td>
+                            ) : (
+                              stats.anniversaires > 0 && <td></td>
                             )}
 
                             {/* Actions */}
@@ -819,6 +826,14 @@ const EventsSection = () => {
           </motion.div>
         </div>
       </motion.div>
+      {/* Soonest Birthdays Modal */}
+      {showSoonestBirthdays && (
+        <SoonestBirthdaysModal
+          isOpen={showSoonestBirthdays}
+          onClose={() => setShowSoonestBirthdays(false)}
+          currentColors={currentColors}
+        />
+      )}
     </>
   );
 };

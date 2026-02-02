@@ -1,4 +1,14 @@
-import { Bus, Cake, Calendar1, Drama, PartyPopper } from "lucide-react";
+import {
+  Baby,
+  Bus,
+  Cake,
+  Calendar1,
+  Drama,
+  GraduationCap,
+  PartyPopper,
+} from "lucide-react";
+import { CgBoy } from "react-icons/cg";
+import { PiLego } from "react-icons/pi";
 
 export const eventsStats = [
   {
@@ -137,4 +147,57 @@ export const eventTypeOptions = [
   { value: "CELEBRATION", label: "Fête/Célébration", icon: PartyPopper },
   { value: "PERFORMANCE", label: "Spectacle", icon: Drama },
   { value: "OTHER", label: "Autre", icon: Calendar1 },
+];
+
+export const modalVariants = {
+  hidden: { opacity: 0, scale: 0.9, y: 50 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: {
+      type: "spring",
+      duration: 0.5,
+      bounce: 0.3,
+    },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.9,
+    y: 50,
+    transition: {
+      duration: 0.3,
+    },
+  },
+};
+
+export const categories = [
+  {
+    value: "BEBE",
+    label: "Bébé",
+    icon: Baby,
+    color: "text-pink-500",
+    bgColor: "bg-pink-100 dark:bg-pink-900/30",
+  },
+  {
+    value: "PETIT",
+    label: "Petit",
+    icon: PiLego,
+    color: "text-blue-500",
+    bgColor: "bg-blue-100 dark:bg-blue-900/30",
+  },
+  {
+    value: "MOYEN",
+    label: "Moyen",
+    icon: CgBoy,
+    color: "text-green-500",
+    bgColor: "bg-green-100 dark:bg-green-900/30",
+  },
+  {
+    value: "GRAND",
+    label: "Grand",
+    icon: GraduationCap,
+    color: "text-purple-500",
+    bgColor: "bg-purple-100 dark:bg-purple-900/30",
+  },
 ];
