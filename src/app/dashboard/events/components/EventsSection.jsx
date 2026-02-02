@@ -12,6 +12,7 @@ import {
   EyeOff,
   FireExtinguisher,
   GraduationCap,
+  Plus,
   Spade,
   Timer,
 } from "lucide-react";
@@ -24,6 +25,7 @@ import {
   eventTypeOptions,
 } from "./staticData";
 import SoonestBirthdaysModal from "./SoonestBirthdaysModal";
+import CreateEventModal from "./CreateEventModal";
 
 const EventsSection = () => {
   const { theme } = useTheme();
@@ -213,7 +215,7 @@ const EventsSection = () => {
         className={`h-[2000px] ${currentColors.bg} p-6 transition-all duration-500`}
       >
         <div className="max-w-5xl md:max-w-7xl mx-auto">
-          {/* Header */}
+          {/* Header & Feautures */}
           <motion.div variants={itemVariants} className="mb-8">
             <div className="flex items-center justify-between">
               {/* Section Title */}
@@ -235,6 +237,23 @@ const EventsSection = () => {
               </div>
 
               <div className="flex items-center space-x-4">
+                {/* Add Event Button */}
+                <motion.button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setIsUpdated(false);
+                    setShowCreateModal(true);
+                  }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                  className={`px-6 py-3 rounded-xl ${
+                    theme === "dark" ? "bg-pink-900" : "bg-pink-400"
+                  } text-white font-medium shadow-lg flex items-center space-x-3`}
+                >
+                  <Plus className={`size-5 md:size-8`} />
+                  <span className="tracking-wider text-lg">Ajouter Event</span>
+                </motion.button>
+
                 {/* Calendar Event Button */}
                 <motion.button
                   onClick={(e) => {
@@ -826,6 +845,16 @@ const EventsSection = () => {
           </motion.div>
         </div>
       </motion.div>
+
+      {/* Create Event Modal */}
+      {showCreateModal && (
+        <CreateEventModal
+          isOpen={showCreateModal}
+          onClose={() => setShowCreateModal(false)}
+          setIsUpdated={setIsUpdated}
+        />
+      )}
+
       {/* Soonest Birthdays Modal */}
       {showSoonestBirthdays && (
         <SoonestBirthdaysModal
