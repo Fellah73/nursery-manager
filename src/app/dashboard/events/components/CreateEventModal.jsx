@@ -45,7 +45,7 @@ const createEventSchema = z.object({
     .string()
     .min(1, "La date de l'événement est requise")
     .regex(/^\d{4}-\d{2}-\d{2}$/, "La date doit être au format YYYY-MM-DD"),
-  location: z.string().min(10, "Le lieu de l'événement est requis"),
+  location: z.string().min(5, "Le lieu de l'événement est requis"),
   childId: z.optional(z.string().min(1, "L'enfant doit être sélectionné")),
 });
 
@@ -955,6 +955,8 @@ const CreateEventModal = ({ isOpen, onClose, setIsUpdated }) => {
             onClose={handleMediaModalClose}
             event={eventData}
             eventID={eventID}
+            eventImages={[]}
+            type={"create"}
           />
         )}
       </>

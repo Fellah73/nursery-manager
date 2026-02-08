@@ -19,13 +19,22 @@ import {
   eventTypeOptions,
   modalVariants,
 } from "./staticData";
+import { Progress } from "@/components/ui/progress";
 
-const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
+const EventMediaModal = ({
+  isOpen,
+  onClose,
+  event,
+  eventID,
+  eventImages,
+  type,
+}) => {
   const { theme } = useTheme();
   const { user } = useUser();
   const { edgestore } = useEdgeStore();
 
   const [images, setImages] = useState([]);
+  const [existingImages, setExistingImages] = useState(eventImages || []);
   const [previews, setPreviews] = useState([]);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState({});
@@ -70,28 +79,54 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
     multiple: true,
   });
 
-  const handleRemoveImage = (imageId) => {
-    setImages((prev) => {
-      const filtered = prev.filter((img) => img.id !== imageId);
-      const removedImg = prev.find((img) => img.id === imageId);
-      if (removedImg) {
-        URL.revokeObjectURL(removedImg.preview);
-      }
-      return filtered;
-    });
+  const handleRemoveImage = (imageId, imageURL) => {
+    if (imageId) {
+      setImages((prev) => {
+        const filtered = prev.filter((img) => img.id !== imageId);
+        const removedImg = prev.find((img) => img.id === imageId);
+        if (removedImg) {
+          URL.revokeObjectURL(removedImg.preview);
+        }
+        return filtered;
+      });
+    }
+
+    if (imageURL) {
+      setExistingImages((prev) =>
+        prev.filter((img) => img.mediaUrl !== imageURL)
+      );
+    }
   };
 
   // Upload images to cloud
   const uploadEventImages = async () => {
     if (!images.length || images.length === 0) return;
+
     try {
-      const uploadPromises = images.map((img) =>
-        edgestore.publicFiles.upload({
-          file: img.file,
-          input: { type: "post" },
-        })
-      );
+      const uploadPromises = images.map((img) => {
+        return new Promise((resolve, reject) => {
+          setTimeout(() => {
+            edgestore.publicFiles
+              .upload({
+                file: img.file,
+                input: { type: "post" },
+                onProgressChange(progress) {
+                  setTimeout(() => {
+                    setUploadProgress((prev) => ({
+                      ...prev,
+                      [img.id]: progress,
+                    }));
+                  }, 800);
+                },
+              })
+              .then(resolve)
+              .catch(reject);
+          }, 400);
+        });
+      });
+
       const results = await Promise.all(uploadPromises);
+
       return results.filter(Boolean);
     } catch (error) {
       console.error("Erreur lors de l'upload de la photo de profil:", error);
@@ -104,13 +139,27 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
 
   // Upload images to server
   const uploadEventToApi = async (eventImages) => {
+    let mediaArray = [];
+
+    if (type === "create") {
+      mediaArray = eventImages ? eventImages.map((img) => img.url) : [];
+    } else {
+      const newImageUrls = eventImages ? eventImages.map((img) => img.url) : [];
+      const existingImageUrls =
+        existingImages.length > 0
+          ? existingImages.map((img) => img.mediaUrl)
+          : [];
+
+      mediaArray = [...newImageUrls, ...existingImageUrls];
+    }
+
     try {
       const response = await fetch(
         `http://localhost:3001/events/${eventID}/media?admin_id=${user.id}`,
         {
-          method: "POST",
+          method: type === "create" ? "POST" : "PUT",
           body: JSON.stringify({
-            media: eventImages.map((img) => img.url),
+            media: mediaArray,
           }),
           headers: {
             "Content-Type": "application/json",
@@ -119,7 +168,9 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
       );
 
       if (!response.ok) {
-        console.log("Response status:", response.status);
+        const responseText = await response.text();
+        console.error("respones text ", responseText);
+        return;
       }
 
       const data = await response.json();
@@ -140,13 +191,14 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
   };
 
   const handleUpload = async () => {
-    if (images.length === 0) {
+    if (type === "create" && images.length === 0) {
       setErrors({ submit: "Veuillez sélectionner au moins une image" });
       return;
     }
 
     setIsUploading(true);
     setErrors({});
+    setUploadProgress({});
 
     try {
       const eventImages = await uploadEventImages();
@@ -161,6 +213,7 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
     setImages([]);
     setPreviews([]);
     setErrors({});
+    setUploadProgress({});
     onClose(false);
   };
 
@@ -187,15 +240,13 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
               className={`w-full max-w-7xl max-h-[100vh] overflow-hidden rounded-3xl shadow-2xl ${
                 theme === "dark"
                   ? "bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900"
-                  : "bg-gradient-to-br from-white via-gray-50 to-white"
+                  : "bg-gradient-to-br from-pink-100 via-pink-50 to-white"
               }`}
             >
               {/* Header */}
               <div
                 className={`relative px-8 py-6 border-b ${
-                  theme === "dark"
-                    ? "bg-gray-800/50 border-gray-700"
-                    : "bg-white/80 border-gray-200"
+                  theme === "dark" ? "border-gray-700/50" : "border-gray-400/50"
                 }`}
               >
                 <div className="flex items-center gap-4">
@@ -222,7 +273,8 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
                         theme === "dark" ? "text-white" : "text-gray-900"
                       }`}
                     >
-                      Ajouter des Photos
+                      {type === "create" ? "Ajouter des" : "Modifier vos"}{" "}
+                      Photos
                     </motion.h2>
                     <motion.p
                       initial={{ opacity: 0, x: -20 }}
@@ -230,7 +282,7 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
                       transition={{ delay: 0.1 }}
                       className={`text-base ${currentColors.text.secondary}`}
                     >
-                      Uploadez les photos de l'évént
+                      Uploadez les photos de l'event
                     </motion.p>
                   </div>
 
@@ -240,10 +292,8 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
                     whileTap={{ scale: 0.9 }}
                     onClick={handleClose}
                     className={`p-2 rounded-xl transition-colors ${
-                      theme === "dark"
-                        ? "hover:bg-gray-700 text-gray-400 hover:text-white"
-                        : "hover:bg-gray-100 text-gray-600 hover:text-gray-900"
-                    }`}
+                      currentColors.button.secondary
+                    } ${theme === "light" && "text-pink-500"}`}
                   >
                     <X className="w-6 h-6" />
                   </motion.button>
@@ -267,7 +317,7 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
                         ? "border-red-400 bg-red-50 dark:bg-red-900/20"
                         : theme === "dark"
                         ? "border-gray-600 bg-gray-800/50 hover:border-emerald-500 hover:bg-gray-700/50"
-                        : "border-gray-300 bg-gray-50 hover:border-emerald-500 hover:bg-emerald-50/50"
+                        : "border-pink-300 bg-pink-50 hover:border-emerald-500 hover:bg-emerald-50/50"
                     }`}
                   >
                     <input {...getInputProps()} />
@@ -283,12 +333,16 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
                             ? "bg-emerald-500"
                             : theme === "dark"
                             ? "bg-gray-700"
-                            : "bg-gray-200"
+                            : "bg-pink-200"
                         }`}
                       >
                         <Upload
-                          className={`w-10 h-10 ${
-                            isDragActive ? "text-white" : "text-gray-400"
+                          className={`size-10 ${
+                            isDragActive
+                              ? "text-white"
+                              : theme === "dark"
+                              ? "text-gray-400"
+                              : "text-pink-500"
                           }`}
                         />
                       </motion.div>
@@ -304,9 +358,7 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
                             : "Glissez-déposez vos images"}
                         </p>
                         <p
-                          className={`text-xs mt-2 ${
-                            theme === "dark" ? "text-gray-500" : "text-gray-400"
-                          }`}
+                          className={`text-sm mt-2 ${currentColors.text.secondary}`}
                         >
                           PNG, JPG, GIF jusqu'à 5MB
                         </p>
@@ -326,7 +378,7 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
                   )}
 
                   {/* Images Grid */}
-                  {images.length > 0 && (
+                  {(images.length > 0 || existingImages.length > 0) && (
                     <motion.div
                       initial={{ opacity: 0, y: 20 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -337,18 +389,20 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
                           theme === "dark" ? "text-gray-200" : "text-gray-800"
                         }`}
                       >
-                        Images à Uploader ({images.length})
+                        Images à Uploader (
+                        {images.length + existingImages.length})
                       </h3>
                       <div
                         className={`grid ${
-                          images.length < 6
+                          images.length + existingImages.length < 6
                             ? "grid-cols-3 gap-4"
                             : "grid-cols-4 gap-3"
                         }`}
                       >
-                        {images.map((image, index) => (
+                        {/* Existing Images */}
+                        {existingImages.map((image, index) => (
                           <motion.div
-                            key={image.id}
+                            key={image.imageURL || image.mediaUrl}
                             initial={{ opacity: 0, scale: 0.8 }}
                             animate={{ opacity: 1, scale: 1 }}
                             transition={{ delay: index * 0.05 }}
@@ -360,7 +414,7 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
                           >
                             {/* Image */}
                             <img
-                              src={image.preview}
+                              src={image.mediaUrl}
                               alt={`Preview ${index + 1}`}
                               className="w-full h-full object-cover"
                             />
@@ -370,7 +424,9 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
                               <motion.button
                                 whileHover={{ scale: 1.1 }}
                                 whileTap={{ scale: 0.9 }}
-                                onClick={() => handleRemoveImage(image.id)}
+                                onClick={() =>
+                                  handleRemoveImage(null, image.mediaUrl)
+                                }
                                 className="p-2 bg-red-500 rounded-full text-white shadow-lg"
                               >
                                 <Trash2 className="w-5 h-5" />
@@ -382,6 +438,65 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
                               #{index + 1}
                             </div>
                           </motion.div>
+                        ))}
+
+                        {/* New Images */}
+                        {images.map((image, index) => (
+                          <div
+                            className="flex flex-col items-center gap-y-4"
+                            key={image.id}
+                          >
+                            <Progress
+                              progressColor={"bg-emerald-500"}
+                              value={uploadProgress[image.id] || 0}
+                              className={`mt-2 ${
+                                (images.length + existingImages.length) < 6
+                                  ? "w-60"
+                                  : "w-44"
+                              } bg-white rounded-full h-2.5 border ${
+                                theme === "dark"
+                                  ? "border-gray-600 bg-gray-700/50"
+                                  : "border-pink-300 bg-pink-50"
+                              }`}
+                            />
+                            <motion.div
+                              key={image.id}
+                              initial={{ opacity: 0, scale: 0.8 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              transition={{ delay: index * 0.05 }}
+                              className={`relative group aspect-square rounded-2xl overflow-hidden ${
+                                theme === "dark"
+                                  ? "bg-gray-700 border border-gray-600"
+                                  : "bg-white border border-gray-200"
+                              }`}
+                            >
+                              {/* Image */}
+                              <img
+                                src={image.preview || image.mediaUrl}
+                                alt={`Preview ${index + 1}`}
+                                className="w-full h-full object-cover"
+                              />
+
+                              {/* Overlay */}
+                              <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-center justify-center">
+                                <motion.button
+                                  whileHover={{ scale: 1.1 }}
+                                  whileTap={{ scale: 0.9 }}
+                                  onClick={() =>
+                                    handleRemoveImage(image.id, null)
+                                  }
+                                  className="p-2 bg-red-500 rounded-full text-white shadow-lg"
+                                >
+                                  <Trash2 className="w-5 h-5" />
+                                </motion.button>
+                              </div>
+
+                              {/* Order Badge */}
+                              <div className="absolute top-2 left-2 bg-emerald-500 text-white text-xs font-bold px-2 py-1 rounded-lg">
+                                #{index + 1}
+                              </div>
+                            </motion.div>
+                          </div>
                         ))}
                       </div>
                     </motion.div>
@@ -396,7 +511,7 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
                   className={`lg:col-span-1 rounded-3xl p-6 tracking-wider ${
                     theme === "dark"
                       ? "bg-gray-800/50 border border-gray-700"
-                      : "bg-white border border-gray-200"
+                      : "bg-pink-100 border border-pink-200"
                   }`}
                 >
                   <h3
@@ -470,7 +585,7 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
                           Enfant
                         </p>
 
-                        <div className="flex items-center gap-3 p-3 rounded-xl bg-gradient-to-r from-pink-100 to-purple-100 dark:from-pink-900/20 dark:to-purple-900/20">
+                        <div className="flex items-center gap-3 p-3 rounded-xl">
                           {event.child.profile_picture ? (
                             <img
                               src={event.child.profile_picture}
@@ -572,9 +687,7 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
               {/* Footer */}
               <div
                 className={`px-8 py-4 border-t ${
-                  theme === "dark"
-                    ? "bg-gray-800/50 border-gray-700"
-                    : "bg-white/80 border-gray-200"
+                  theme === "dark" ? "border-gray-700/50" : "border-gray-400/50"
                 }`}
               >
                 {/* Error Message */}
@@ -618,7 +731,9 @@ const EventMediaModal = ({ isOpen, onClose, event, eventID }) => {
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
                     onClick={handleUpload}
-                    disabled={isUploading || images.length === 0}
+                    disabled={
+                      isUploading || (type === "create" && images.length === 0)
+                    }
                     className="px-8 py-4 rounded-2xl font-semibold transition-all duration-200 bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg hover:shadow-xl disabled:opacity-50 flex items-center gap-2"
                   >
                     {isUploading ? (

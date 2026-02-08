@@ -26,6 +26,7 @@ import {
 } from "./staticData";
 import SoonestBirthdaysModal from "./SoonestBirthdaysModal";
 import CreateEventModal from "./CreateEventModal";
+import EventMediaModal from "./EventMediaModal";
 
 const EventsSection = () => {
   const { theme } = useTheme();
@@ -47,6 +48,7 @@ const EventsSection = () => {
   const [dateFilter, setDateFilter] = useState("all");
   const [visiblityFilter, setVisibilityFilter] = useState("all");
   const [selectedEvent, setSelectedEvent] = useState(null);
+  const [selectedEventDetails, setSelectedEventDetails] = useState(null);
   const [isUpdated, setIsUpdated] = useState(true);
   const [showViewModal, setShowViewModal] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
@@ -181,6 +183,30 @@ const EventsSection = () => {
   }, [events, dateFilter]);
 
   const currentColors = eventsSectionColors[theme];
+
+  const fetchEventDetails = async (event) => {
+    try {
+      const response = await fetch(
+        `http://localhost:3001/events/${event.id}?admin_id=${user.id}`,
+        {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!data.success) {
+        console.error("Error fetching events:", data.message);
+      } else {
+        setSelectedEventDetails(data.event);
+      }
+    } catch (error) {
+      console.error("Error fetching events:", error);
+    }
+  };
 
   const handlePublishEvent = async (event) => {
     try {
@@ -595,6 +621,7 @@ const EventsSection = () => {
                     </th>
                   </tr>
                 </thead>
+
                 {/* Table Body */}
                 <tbody
                   className={`divide-y  ${
@@ -772,6 +799,7 @@ const EventsSection = () => {
                                           setIsUpdated(false);
                                           setSelectedEvent(event);
                                           if (button.icon === Edit3) {
+                                            await fetchEventDetails(event);
                                             setShowUpdateModal(true);
                                           } else if (button.icon === Expand) {
                                             setShowViewModal(true);
@@ -852,6 +880,18 @@ const EventsSection = () => {
           isOpen={showCreateModal}
           onClose={() => setShowCreateModal(false)}
           setIsUpdated={setIsUpdated}
+        />
+      )}
+
+      {/* Update Event Modal */}
+      {showUpdateModal && selectedEvent && selectedEventDetails && (
+        <EventMediaModal
+          isOpen={showUpdateModal}
+          onClose={() => setShowUpdateModal(false)}
+          event={selectedEventDetails}
+          eventID={selectedEvent.id}
+          eventImages={selectedEventDetails.images}
+          type="update"
         />
       )}
 
