@@ -19,14 +19,15 @@ import {
 import React, { useEffect, useState } from "react";
 import { BsFillCalendarEventFill } from "react-icons/bs";
 import { CiCalendar, CiMapPin } from "react-icons/ci";
+import CreateEventModal from "./CreateEventModal";
+import EventMediaModal from "./EventMediaModal";
+import SoonestBirthdaysModal from "./SoonestBirthdaysModal";
 import {
   eventsSectionColors,
   eventsStats,
   eventTypeOptions,
 } from "./staticData";
-import SoonestBirthdaysModal from "./SoonestBirthdaysModal";
-import CreateEventModal from "./CreateEventModal";
-import EventMediaModal from "./EventMediaModal";
+import ViewEventModal from "./ViewEventModal";
 
 const EventsSection = () => {
   const { theme } = useTheme();
@@ -207,7 +208,6 @@ const EventsSection = () => {
       console.error("Error fetching events:", error);
     }
   };
-
   const handlePublishEvent = async (event) => {
     try {
       const response = await fetch(
@@ -798,8 +798,8 @@ const EventsSection = () => {
                                           e.stopPropagation();
                                           setIsUpdated(false);
                                           setSelectedEvent(event);
+                                          await fetchEventDetails(event);
                                           if (button.icon === Edit3) {
-                                            await fetchEventDetails(event);
                                             setShowUpdateModal(true);
                                           } else if (button.icon === Expand) {
                                             setShowViewModal(true);
@@ -873,6 +873,15 @@ const EventsSection = () => {
           </motion.div>
         </div>
       </motion.div>
+
+      {/* Calendar View Modal */}
+      {showViewModal && selectedEvent && selectedEventDetails && (
+        <ViewEventModal
+          isOpen={showViewModal}
+          onClose={() => setShowViewModal(false)}
+          event={selectedEventDetails}
+        />
+      )}
 
       {/* Create Event Modal */}
       {showCreateModal && (

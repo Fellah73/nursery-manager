@@ -1,3 +1,4 @@
+import { Progress } from "@/components/ui/progress";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { useEdgeStore } from "@/lib/edgestore";
@@ -19,7 +20,6 @@ import {
   eventTypeOptions,
   modalVariants,
 } from "./staticData";
-import { Progress } from "@/components/ui/progress";
 
 const EventMediaModal = ({
   isOpen,
