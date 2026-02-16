@@ -5,30 +5,28 @@ import {
   AlertCircle,
   Baby,
   Calendar,
-  ChevronDown,
-  Plus,
   TextCursor,
   Timer,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BiSolidCategory } from "react-icons/bi";
-import { CgBoy, CgDetailsMore, CgGirl, CgPin } from "react-icons/cg";
+import { CgDetailsMore, CgPin } from "react-icons/cg";
 import { CiMapPin, CiText } from "react-icons/ci";
 import { MdReadMore } from "react-icons/md";
 import { z } from "zod";
 import EventMediaModal from "./EventMediaModal";
-import {
-  eventsSectionColors,
-  eventTypeOptions,
-  modalVariants,
-} from "./StaticData";
+import { eventsSectionColors, modalVariants } from "./EventsStaticData";
+import { ChildSelect, CustomTypeEventSelect } from "./HandleEventComponents";
 
 const createEventSchema = z.object({
   title: z
     .string()
     .min(1, "Le titre doit contenir au moins 1 caractère")
-    .max(100, "Le titre ne doit pas dépasser 100 caractères"),
+    .max(100, "Le titre ne doit pas dépasser 100 caractères")
+    .regex(/^[A-Z]/, {
+      message: "Le titre doit commencer par une lettre majuscule",
+    }),
   description: z
     .string()
     .min(4, "La description doit contenir au moins 4 caractères")
@@ -49,280 +47,42 @@ const createEventSchema = z.object({
   childId: z.optional(z.string().min(1, "L'enfant doit être sélectionné")),
 });
 
-const CustomTypeEventSelect = ({ value, onChange, error, disabled, event }) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const selectedOption = eventTypeOptions.find(
-    (option) => option.value === value
-  );
+const updateEventSchema = z.object({
+  title: z.optional(
+    z
+      .string()
+      .min(1, "Le titre doit contenir au moins 1 caractère")
+      .max(100, "Le titre ne doit pas dépasser 100 caractères")
+      .regex(/^[A-Z]/, "Le titre doit commencer par une lettre majuscule")
+  ),
+  description: z.optional(
+    z
+      .string()
+      .min(4, "La description doit contenir au moins 4 caractères")
+      .max(200, "La description ne doit pas dépasser 200 caractères")
+  ),
 
-  const previousOption = eventTypeOptions.find(
-    (option) => option.value === event
-  );
+  eventDate: z.optional(
+    z
+      .string()
+      .min(1, "La date de l'événement est requise")
+      .regex(/^\d{4}-\d{2}-\d{2}$/, "La date doit être au format YYYY-MM-DD")
+  ),
+  location: z.optional(z.string().min(5, "Le lieu de l'événement est requis")),
+});
 
-  return (
-    <div className="relative">
-      <motion.div
-        whileHover={{ scale: 1.01 }}
-        whileTap={{ scale: 0.99 }}
-        className={`w-full pl-12 pr-4 py-4 rounded-2xl border-2 cursor-pointer transition-all duration-300 ${
-          error
-            ? "border-red-400 focus:border-red-500 bg-red-50 dark:bg-red-900/20"
-            : "border-gray-200 dark:border-gray-600 hover:border-emerald-400 dark:hover:border-emerald-500 bg-white/80 dark:bg-gray-700/50"
-        } ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}
-        onClick={() => !disabled && setIsOpen(!isOpen)}
-      >
-        <BiSolidCategory className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            {selectedOption ? (
-              <>
-                <selectedOption.icon
-                  className={`w-5 h-5 ${selectedOption.color}`}
-                />
-                <span className="font-medium text-gray-800 dark:text-gray-200">
-                  {selectedOption.label}
-                </span>
-              </>
-            ) : (
-              <>
-                <previousOption.icon
-                  className={`w-5 h-5 ${previousOption.color}`}
-                />
-                <span className="font-medium text-gray-800 dark:text-gray-200">
-                  {previousOption.label || "Sélectionner un type"}
-                </span>
-              </>
-            )}
-          </div>
-          <ChevronDown
-            className={`w-5 h-5 text-gray-400 transition-transform duration-200 ${
-              isOpen ? "rotate-180" : ""
-            }`}
-          />
-        </div>
-      </motion.div>
-
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.95 }}
-            className="absolute grid grid-cols-2 overflow-x-hidden overflow-y-auto z-50 w-full mt-2 bg-white dark:bg-gray-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-600 overflow-hidden"
-          >
-            {eventTypeOptions.slice(0, 4).map((option) => (
-              <motion.div
-                key={option.value}
-                whileHover={{
-                  scale: 1.02,
-                }}
-                className={`p-4 cursor-pointer border-b ${
-                  eventsSectionColors.light.eventType[option.value]
-                } last:border-b-0`}
-                onClick={() => {
-                  onChange(option.value);
-                  setIsOpen(false);
-                }}
-              >
-                <div className="flex items-center space-x-3">
-                  <option.icon className={`w-6 h-6`} />
-                  <div>
-                    <div className="font-semibold">{option.label}</div>
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-};
-
-const ChildSelect = ({
-  value,
-  onChange,
-  error,
-  disabled,
-  availableChildren,
-  currentColors,
-}) => {
-  const [isOpen, setIsOpen] = useState(false);
-  const selectedChild = availableChildren.find((child) => child.id === value);
-
-  return (
-    <div className="relative">
-      <motion.div
-        whileHover={{ scale: 1.01 }}
-        whileTap={{ scale: 0.99 }}
-        className={`w-full pl-12 pr-4 py-4 rounded-2xl border-2 cursor-pointer transition-all duration-300 ${
-          error
-            ? "border-red-400 focus:border-red-500 bg-red-50 dark:bg-red-900/20"
-            : "border-gray-200 dark:border-gray-600 hover:border-emerald-400 dark:hover:border-emerald-500 bg-white/80 dark:bg-gray-700/50"
-        } ${disabled ? "opacity-50 cursor-not-allowed " : ""} 
-          `}
-        onClick={() => !disabled && setIsOpen(!isOpen)}
-      >
-        {!selectedChild && (
-          <Baby className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
-        )}
-
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            {selectedChild ? (
-              <>
-                <div className="relative">
-                  {selectedChild.profile_picture ? (
-                    <img
-                      src={selectedChild.profile_picture}
-                      alt={`${selectedChild.full_name}`}
-                      className="size-10 rounded-full object-cover border-2 border-gray-200 dark:border-gray-600"
-                    />
-                  ) : (
-                    <div
-                      className={`size-10 rounded-full flex items-center justify-center ${
-                        selectedChild.gender === "H"
-                          ? "bg-blue-400"
-                          : "bg-pink-400"
-                      } ring-2 ring-white shadow-lg`}
-                    >
-                      {selectedChild.gender === "H" ? (
-                        <CgBoy className={`size-6 text-white`} />
-                      ) : (
-                        <CgGirl className={`size-6 text-white`} />
-                      )}
-                    </div>
-                  )}
-                  <div
-                    className={`absolute -bottom-1 right-0 w-4 h-4 rounded-full border-2 border-white ${
-                      selectedChild.gender === "H"
-                        ? "bg-blue-500"
-                        : "bg-pink-500"
-                    }`}
-                  />{" "}
-                </div>
-                <div>
-                  <div className="font-medium text-gray-800 dark:text-gray-200">
-                    {selectedChild.full_name}
-                  </div>
-                  <div className="text-sm text-gray-500 dark:text-gray-400">
-                    {selectedChild.category &&
-                      selectedChild.category.toLowerCase()}
-                  </div>
-                </div>
-              </>
-            ) : availableChildren.length > 0 ? (
-              <span className="text-black">Sélectionner un enfant</span>
-            ) : (
-              <span className="text-black">Aucun enfant disponible</span>
-            )}
-          </div>
-
-          <ChevronDown
-            className={`w-5 h-5 text-gray-400 transition-transform duration-200 ${
-              isOpen ? "rotate-180" : ""
-            }`}
-          />
-        </div>
-      </motion.div>
-
-      {/* Dropdown des enfants disponibles */}
-      <AnimatePresence>
-        {isOpen && availableChildren.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: -10, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.95 }}
-            className={`z-50 w-full rounded-2xl shadow-2xl border ${currentColors.border} ${currentColors.card} overflow-hidden max-h-60 overflow-y-auto`}
-          >
-            {availableChildren &&
-              availableChildren.length > 0 &&
-              availableChildren.map((birthday) => {
-                const daysLeft = Math.ceil(
-                  (new Date(birthday.birth_date).setFullYear(
-                    new Date().getFullYear()
-                  ) -
-                    new Date()) /
-                    (1000 * 60 * 60 * 24)
-                );
-
-                return (
-                  <motion.div
-                    key={birthday.id}
-                    onClick={() => {
-                      onChange(birthday.id);
-                      setIsOpen(false);
-                    }}
-                    className={`p-4 cursor-pointer border-b ${currentColors.border} last:border-b-0 ${currentColors.card}`}
-                  >
-                    <div className="flex items-center space-x-4">
-                      <div className="relative hidden lg:block">
-                        {birthday.profile_picture ? (
-                          <img
-                            src={birthday.profile_picture}
-                            alt={`${birthday.full_name}`}
-                            className="w-12 h-12 rounded-full object-cover ring-2 ring-white shadow-lg"
-                          />
-                        ) : (
-                          <div
-                            className={`w-12 h-12 rounded-full flex items-center justify-center ${
-                              birthday.gender === "H"
-                                ? "bg-blue-400"
-                                : "bg-pink-400"
-                            } ring-2 ring-white shadow-lg`}
-                          >
-                            {birthday.gender === "H" ? (
-                              <CgBoy className={`w-6 h-6 text-white`} />
-                            ) : (
-                              <CgGirl className={`w-6 h-6 text-white`} />
-                            )}
-                          </div>
-                        )}
-                        <div
-                          className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${
-                            birthday.gender === "H"
-                              ? "bg-blue-400"
-                              : "bg-pink-500"
-                          }`}
-                        />
-                      </div>
-                      <div>
-                        <p
-                          className={`font-semibold text-md ${currentColors.text.primary}`}
-                        >
-                          {birthday.full_name}
-                        </p>
-                        <p
-                          className={`font-thin text-base ${currentColors.text.secondary}`}
-                        >
-                          {daysLeft < 0 ? "il y'a" : "dans"}{" "}
-                          {Math.abs(daysLeft)} jours
-                        </p>
-                      </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-};
-
-const CreateEventModal = ({ isOpen, onClose, setIsUpdated }) => {
+const HandleEventModal = ({ isOpen, type, event, onClose, setIsUpdated }) => {
   const { theme } = useTheme();
   const { user: currentUser } = useUser();
   const currentColors = eventsSectionColors[theme];
 
   const [eventData, setEventData] = useState({
-    title: "",
-    description: "",
-    eventType: "OTHER",
-    eventDate: "",
-    location: "",
-    childId: "",
+    title: event ? event.title : "",
+    description: event ? event.description : "",
+    eventType: event ? event.eventType : "OTHER",
+    eventDate: event ? event.eventDate.split("T")[0] : "",
+    location: event ? event.location : "",
+    childId: event ? event.childId : "",
   });
   const [eventID, setEventID] = useState(null);
 
@@ -389,17 +149,25 @@ const CreateEventModal = ({ isOpen, onClose, setIsUpdated }) => {
         location: eventData.location === "" ? undefined : eventData.location,
       };
 
-      // remove childId property if eventType is not BIRTHDAY
-      if (eventData.eventType !== "BIRTHDAY") {
-        delete cleanedEventData.childId;
-      } else {
-        cleanedEventData.childId =
-          eventData.childId === "" ? undefined : eventData.childId;
-      }
+      if (type == "create") {
+        if (eventData.eventType !== "BIRTHDAY") {
+          delete cleanedEventData.childId;
+        } else {
+          cleanedEventData.childId =
+            eventData.childId === "" ? undefined : eventData.childId;
+        }
 
-      createEventSchema.parse({
-        ...cleanedEventData,
-      });
+        createEventSchema.parse({
+          ...cleanedEventData,
+        });
+      } else if (type == "update") {
+        delete cleanedEventData.eventType;
+        delete cleanedEventData.childId;
+
+        updateEventSchema.parse({
+          ...cleanedEventData,
+        });
+      }
 
       setErrors({});
       return true;
@@ -425,29 +193,41 @@ const CreateEventModal = ({ isOpen, onClose, setIsUpdated }) => {
 
   const handleEvent = async () => {
     try {
-      const response = await fetch(
-        `http://localhost:3001/events?admin_id=${currentUser.id}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            ...eventData,
-          }),
-        }
-      );
+      const responseLink =
+        type === "create"
+          ? "http://localhost:3001/events?admin_id=" + currentUser.id
+          : `http://localhost:3001/events/${event.id}?admin_id=${currentUser.id}`;
+
+      const response = await fetch(responseLink, {
+        method: type === "create" ? "POST" : "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...eventData,
+        }),
+      });
 
       if (!response.ok) {
-        throw new Error("Network response was not ok");
+        const reposeText = await response.text();
+        console.error("Network response was not ok:", reposeText);
+        setErrors({
+          submit: "Erreur lors de la création de l'événement " + reposeText,
+        });
+        return;
       }
 
       const data = await response.json();
       if (data.success) {
-        setEventID(data.event.id);
+        if (type === "create") {
+          setEventID(data.event.id);
+          setIsMediaModalOpen(true);
+        }
         setSuccess(true);
         setIsUpdated(true);
-        setIsMediaModalOpen(true);
+        if (type === "update") {
+          handleClose();
+        }
       } else {
         setErrors({
           submit: data.message || "Erreur lors de la création de l'événement",
@@ -492,7 +272,6 @@ const CreateEventModal = ({ isOpen, onClose, setIsUpdated }) => {
     if (refreshNeeded) {
       setIsUpdated(true);
     }
-    // Fermer aussi le modal de création après succès
     handleClose();
   };
 
@@ -548,15 +327,15 @@ const CreateEventModal = ({ isOpen, onClose, setIsUpdated }) => {
                           theme === "dark" ? "text-white" : "text-gray-900"
                         } flex items-center gap-2`}
                       >
-                        <Plus className="size-8 text-green-700" />
-                        Créer un Événement
+                        {type == "create" ? "Créer" : "Modifier"} un Événement
                       </h2>
                       <p
                         className={`text-lg ${
                           theme === "dark" ? "text-gray-300" : "text-gray-600"
                         }`}
                       >
-                        créez votre événement
+                        {type == "create" ? "Créez" : "Modifiez"} votre
+                        événement
                       </p>
                     </div>
                   </div>
@@ -615,7 +394,11 @@ const CreateEventModal = ({ isOpen, onClose, setIsUpdated }) => {
                             } ${
                               theme === "dark" ? "text-black" : "text-gray-800"
                             } placeholder-gray-400`}
-                            placeholder={`Excursion , Anniversaire ...`}
+                            placeholder={`${
+                              type === "create"
+                                ? "Excursion , Anniversaire ..."
+                                : eventData.title
+                            }`}
                             disabled={isLoading}
                           />
                         </div>
@@ -664,7 +447,11 @@ const CreateEventModal = ({ isOpen, onClose, setIsUpdated }) => {
                             } ${
                               theme === "dark" ? "text-black" : "text-gray-800"
                             } placeholder-gray-400`}
-                            placeholder={`Excursion au parc d'attractions qui inclut ...`}
+                            placeholder={`${
+                              type === "create"
+                                ? "Une sortie au parc d'attractions avec les enfants..."
+                                : eventData.description
+                            }`}
                             disabled={isLoading}
                           />
                         </div>
@@ -715,7 +502,11 @@ const CreateEventModal = ({ isOpen, onClose, setIsUpdated }) => {
                             } ${
                               theme === "dark" ? "text-black" : "text-gray-800"
                             } placeholder-gray-400`}
-                            placeholder={`Usine de fromage , Parc d'attractions...`}
+                            placeholder={`${
+                              type === "create"
+                                ? "Usine de fromage , Parc d'attractions..."
+                                : eventData.location
+                            }`}
                             disabled={isLoading}
                           />
                         </div>
@@ -731,48 +522,6 @@ const CreateEventModal = ({ isOpen, onClose, setIsUpdated }) => {
                         )}
                       </motion.div>
 
-                      {/* Event Type */}
-                      <motion.div
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.3 }}
-                        className="select-container"
-                      >
-                        <label
-                          className={`block text-sm font-bold tracking-wide mb-3 ${
-                            theme === "dark" ? "text-gray-200" : "text-gray-700"
-                          } flex items-center gap-2`}
-                        >
-                          <BiSolidCategory className="w-4 h-4" />
-                          Type d'Événement
-                        </label>
-                        <CustomTypeEventSelect
-                          value={eventData.eventType}
-                          onChange={(value) =>
-                            setEventData((prev) => ({
-                              ...prev,
-                              eventType: value,
-                            }))
-                          }
-                          error={errors.eventType}
-                          disabled={isLoading}
-                          event={eventData.eventType || "OTHER"}
-                        />
-                        {errors.eventType && (
-                          <motion.p
-                            initial={{ opacity: 0, y: -10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            className="text-red-500 text-sm mt-2 flex items-center gap-2"
-                          >
-                            <AlertCircle className="w-4 h-4" />
-                            {errors.eventType}
-                          </motion.p>
-                        )}
-                      </motion.div>
-                    </div>
-
-                    {/* Event Date & Child (if eventType is BIRTHDAY) */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-4">
                       {/* Event Date */}
                       <motion.div
                         initial={{ opacity: 0, x: -20 }}
@@ -806,9 +555,11 @@ const CreateEventModal = ({ isOpen, onClose, setIsUpdated }) => {
                             } ${
                               theme === "dark" ? "text-black" : "text-gray-800"
                             } placeholder-gray-400`}
-                            placeholder={`
-                          Anniversaire , Sortie , Célébration...
-                          `}
+                            placeholder={`${
+                              type === "create"
+                                ? "Sélectionner une date"
+                                : eventData.eventDate
+                            }`}
                             disabled={isLoading}
                           />
                         </div>
@@ -823,13 +574,16 @@ const CreateEventModal = ({ isOpen, onClose, setIsUpdated }) => {
                           </motion.p>
                         )}
                       </motion.div>
+                    </div>
 
-                      {/* Children with soonest birthdays */}
-                      {eventData.eventType === "BIRTHDAY" && (
+                    {/* Event Type & Child (if eventType is BIRTHDAY) */}
+                    {type === "create" && (
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-4">
+                        {/* Event Type */}
                         <motion.div
-                          initial={{ opacity: 0, x: 20 }}
+                          initial={{ opacity: 0, x: -20 }}
                           animate={{ opacity: 1, x: 0 }}
-                          transition={{ delay: 0.4 }}
+                          transition={{ delay: 0.3 }}
                           className="select-container"
                         >
                           <label
@@ -839,37 +593,80 @@ const CreateEventModal = ({ isOpen, onClose, setIsUpdated }) => {
                                 : "text-gray-700"
                             } flex items-center gap-2`}
                           >
-                            <Baby className="size-6" />
-                            Anniversaire de quel enfant ?
+                            <BiSolidCategory className="w-4 h-4" />
+                            Type d'Événement
                           </label>
-                          {children && (
-                            <ChildSelect
-                              availableChildren={children}
-                              value={eventData.childId}
-                              onChange={(value) =>
-                                setEventData((prev) => ({
-                                  ...prev,
-                                  childId: value,
-                                }))
-                              }
-                              error={errors.childId}
-                              disabled={isLoading}
-                              currentColors={currentColors}
-                            />
-                          )}
-                          {errors.childId && (
+                          <CustomTypeEventSelect
+                            value={eventData.eventType}
+                            onChange={(value) =>
+                              setEventData((prev) => ({
+                                ...prev,
+                                eventType: value,
+                              }))
+                            }
+                            error={errors.eventType}
+                            disabled={isLoading}
+                            event={eventData.eventType || "OTHER"}
+                          />
+                          {errors.eventType && (
                             <motion.p
                               initial={{ opacity: 0, y: -10 }}
                               animate={{ opacity: 1, y: 0 }}
                               className="text-red-500 text-sm mt-2 flex items-center gap-2"
                             >
                               <AlertCircle className="w-4 h-4" />
-                              {errors.childId}
+                              {errors.eventType}
                             </motion.p>
                           )}
                         </motion.div>
-                      )}
-                    </div>
+
+                        {/* Children with soonest birthdays */}
+                        {eventData.eventType === "BIRTHDAY" && (
+                          <motion.div
+                            initial={{ opacity: 0, x: 20 }}
+                            animate={{ opacity: 1, x: 0 }}
+                            transition={{ delay: 0.4 }}
+                            className="select-container"
+                          >
+                            <label
+                              className={`block text-sm font-bold tracking-wide mb-3 ${
+                                theme === "dark"
+                                  ? "text-gray-200"
+                                  : "text-gray-700"
+                              } flex items-center gap-2`}
+                            >
+                              <Baby className="size-6" />
+                              Anniversaire de quel enfant ?
+                            </label>
+                            {children && (
+                              <ChildSelect
+                                availableChildren={children}
+                                value={eventData.childId}
+                                onChange={(value) =>
+                                  setEventData((prev) => ({
+                                    ...prev,
+                                    childId: value,
+                                  }))
+                                }
+                                error={errors.childId}
+                                disabled={isLoading}
+                                currentColors={currentColors}
+                              />
+                            )}
+                            {errors.childId && (
+                              <motion.p
+                                initial={{ opacity: 0, y: -10 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                className="text-red-500 text-sm mt-2 flex items-center gap-2"
+                              >
+                                <AlertCircle className="w-4 h-4" />
+                                {errors.childId}
+                              </motion.p>
+                            )}
+                          </motion.div>
+                        )}
+                      </div>
+                    )}
 
                     {/* Erreur de soumission */}
                     {errors.submit && (
@@ -931,12 +728,14 @@ const CreateEventModal = ({ isOpen, onClose, setIsUpdated }) => {
                             >
                               <Calendar className="size-7 mr-2" />
                             </motion.div>
-                            Création d'event en cours
+                            {type === "create" ? "Création" : "Modification"}{" "}
+                            d'event en cours
                           </>
                         ) : (
                           <>
                             <Calendar className="size-7 mr-2" />
-                            Créer l'Événement
+                            {type === "create" ? "Créer" : "Modifier"}{" "}
+                            l'Événement
                           </>
                         )}
                       </motion.button>
@@ -949,7 +748,7 @@ const CreateEventModal = ({ isOpen, onClose, setIsUpdated }) => {
         )}
 
         {/* Event Media Modal */}
-        {isMediaModalOpen && (
+        {isMediaModalOpen && type == "create" && (
           <EventMediaModal
             isOpen={isMediaModalOpen}
             onClose={handleMediaModalClose}
@@ -964,4 +763,4 @@ const CreateEventModal = ({ isOpen, onClose, setIsUpdated }) => {
   );
 };
 
-export default CreateEventModal;
+export default HandleEventModal;

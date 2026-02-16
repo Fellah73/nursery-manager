@@ -12,23 +12,26 @@ import {
   EyeOff,
   FireExtinguisher,
   GraduationCap,
+  Images,
   Plus,
   Spade,
   Timer,
+  Trash,
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { BsFillCalendarEventFill } from "react-icons/bs";
 import { CiCalendar, CiMapPin } from "react-icons/ci";
-import CreateEventModal from "./CreateEventModal";
+import CalendarViewModal from "./CalendarViewModal";
+import HandleEventModal from "./HandleEventModal";
+import DeleteEventModal from "./DeleteEventModal";
 import EventMediaModal from "./EventMediaModal";
-import SoonestBirthdaysModal from "./SoonestBirthdaysModal";
 import {
   eventsSectionColors,
   eventsStats,
   eventTypeOptions,
-} from "./StaticData";
+} from "./EventsStaticData";
+import SoonestBirthdaysModal from "./SoonestBirthdaysModal";
 import ViewEventModal from "./ViewEventModal";
-import CalendarViewModal from "./CalendarViewModal";
 
 const EventsSection = () => {
   const { theme } = useTheme();
@@ -54,6 +57,8 @@ const EventsSection = () => {
   const [isUpdated, setIsUpdated] = useState(true);
   const [showViewModal, setShowViewModal] = useState(false);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
+  const [showDeleteModal, setShowDeleteModal] = useState(false);
+  const [showUpdateEventGallery, setShowUpdateEventGallery] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showSoonestBirthdays, setShowSoonestBirthdays] = useState(false);
   const [showCalendarView, setShowCalendarView] = useState(false);
@@ -88,6 +93,7 @@ const EventsSection = () => {
             setStats(data.metaData.stats);
             setTotalEvents(data.metaData.total);
             if (currentPage >= data.pagination.pages) {
+              console.log("Max page reached");
               setMaxReached(true);
             }
           }
@@ -209,6 +215,31 @@ const EventsSection = () => {
       console.error("Error fetching events:", error);
     }
   };
+
+  const deleteEvent = async (event) => {
+    try {
+      const response = await fetch(
+        `http://localhost:3001/events/${event.id}?admin_id=${user.id}`,
+        {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!data.success) {
+        console.error("Error fetching events:", data.message);
+      } else {
+        setIsUpdated(true);
+      }
+    } catch (error) {
+      console.error("Error fetching events:", error);
+    }
+  };
+
   const handlePublishEvent = async (event) => {
     try {
       const response = await fetch(
@@ -639,7 +670,9 @@ const EventsSection = () => {
                           { icon: EyeOff, title: "Masquer" },
                           { icon: Eye, title: "Publier" },
                           { icon: Expand, title: "Voir" },
-                          { icon: Edit3, title: "Modifier" },
+                          { icon: Edit3, title: "Modifier Event" },
+                          { icon: Images, title: "Gérer Médias" },
+                          { icon: Trash, title: "Supprimer" },
                         ];
 
                         const eventTypeInfos = eventTypeOptions.find(
@@ -730,30 +763,30 @@ const EventsSection = () => {
 
                             {/* Event Child */}
                             {event.eventType === "BIRTHDAY" ? (
-                              <td className="px-6 py-4">
+                              <td className="px-2 py-4">
                                 <div className="flex items-center space-x-4">
                                   <div className="relative hidden lg:block">
                                     {event.child.profile_picture ? (
                                       <img
                                         src={event.child.profile_picture}
                                         alt={`${event.child.full_name}`}
-                                        className="w-12 h-12 rounded-full object-cover ring-2 ring-white shadow-lg"
+                                        className="size-11 rounded-full object-cover ring-2 ring-white shadow-lg"
                                       />
                                     ) : (
                                       <div
-                                        className={`w-12 h-12 rounded-full flex items-center justify-center ${
+                                        className={`size-9 rounded-full flex items-center justify-center ${
                                           event.child.gender === "H"
                                             ? "bg-blue-400"
                                             : "bg-pink-400"
                                         } ring-2 ring-white shadow-lg`}
                                       >
                                         <GraduationCap
-                                          className={`w-6 h-6 text-white`}
+                                          className={`size-7 text-white`}
                                         />
                                       </div>
                                     )}
                                     <div
-                                      className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${
+                                      className={`absolute -bottom-1 -right-1 size-3 rounded-full border-2 border-white ${
                                         event.child.gender === "H"
                                           ? "bg-blue-400"
                                           : "bg-pink-500"
@@ -780,7 +813,7 @@ const EventsSection = () => {
 
                             {/* Actions */}
                             <td className="px-6 py-4">
-                              <div className="grid grid-cols-1 gap-y-2 justify-center items-center lg:flex lg:flex-row lg:justify-end lg:space-x-4">
+                              <div className="grid grid-cols-1 gap-y-2 justify-center items-center lg:flex lg:flex-row lg:justify-end lg:space-x-2">
                                 {actionButtons.map(
                                   (button, btnIndex) =>
                                     ((button.title === "Masquer" &&
@@ -804,8 +837,15 @@ const EventsSection = () => {
                                             setShowUpdateModal(true);
                                           } else if (button.icon === Expand) {
                                             setShowViewModal(true);
-                                          } else {
+                                          } else if (
+                                            button.icon === Eye ||
+                                            button.icon === EyeOff
+                                          ) {
                                             await handlePublishEvent(event);
+                                          } else if (button.icon === Images) {
+                                            setShowUpdateEventGallery(true);
+                                          } else if (button.icon === Trash) {
+                                            setShowDeleteModal(true);
                                           }
                                         }}
                                       >
@@ -875,7 +915,6 @@ const EventsSection = () => {
         </div>
       </motion.div>
 
-
       {/* Calendar View Modal */}
       {showCalendarView && (
         <CalendarViewModal
@@ -895,22 +934,11 @@ const EventsSection = () => {
 
       {/* Create Event Modal */}
       {showCreateModal && (
-        <CreateEventModal
+        <HandleEventModal
+          type={"create"}
           isOpen={showCreateModal}
           onClose={() => setShowCreateModal(false)}
           setIsUpdated={setIsUpdated}
-        />
-      )}
-
-      {/* Update Event Modal */}
-      {showUpdateModal && selectedEvent && selectedEventDetails && (
-        <EventMediaModal
-          isOpen={showUpdateModal}
-          onClose={() => setShowUpdateModal(false)}
-          event={selectedEventDetails}
-          eventID={selectedEvent.id}
-          eventImages={selectedEventDetails.images}
-          type="update"
         />
       )}
 
@@ -920,6 +948,43 @@ const EventsSection = () => {
           isOpen={showViewModal}
           onClose={() => setShowViewModal(false)}
           event={selectedEventDetails}
+        />
+      )}
+
+      {/* Update Event Modal */}
+      {showUpdateModal && (
+        <HandleEventModal
+          type={"update"}
+          isOpen={showUpdateModal}
+          onClose={() => setShowUpdateModal(false)}
+          event={selectedEventDetails}
+          setIsUpdated={setIsUpdated}
+        />
+      )}
+
+      {/* Update Event Media Modal */}
+      {showUpdateEventGallery && selectedEvent && selectedEventDetails && (
+        <EventMediaModal
+          isOpen={showUpdateEventGallery}
+          onClose={() => setShowUpdateEventGallery(false)}
+          event={selectedEventDetails}
+          eventID={selectedEvent.id}
+          eventImages={selectedEventDetails.images}
+          type="update"
+        />
+      )}
+
+      {/* Delete Event Modal */}
+      {showDeleteModal && selectedEvent && (
+        <DeleteEventModal
+          isOpen={showDeleteModal}
+          currentColors={currentColors}
+          onClose={() => setShowDeleteModal(false)}
+          event={selectedEvent}
+          onDelete={async () => {
+            await deleteEvent(selectedEvent);
+            setShowDeleteModal(false);
+          }}
         />
       )}
     </>

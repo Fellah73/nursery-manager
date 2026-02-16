@@ -5,10 +5,10 @@ import { Calendar, Camera, Eye, EyeOff, Image, MapPin, X } from "lucide-react";
 import { useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
 import {
-    eventsSectionColors,
-    eventTypeOptions,
-    modalVariants,
-} from "./StaticData";
+  eventsSectionColors,
+  eventTypeOptions,
+  modalVariants,
+} from "./EventsStaticData";
 
 const NoImagePlaceholder = ({ theme, eventType }) => {
   return (
@@ -459,27 +459,21 @@ const ViewEventModal = ({ isOpen, onClose, event }) => {
                   </div>
 
                   {/* Location */}
-                  {event.location && (
-                    <div>
+                  <div>
+                    <p
+                      className={`text-sm font-bold uppercase tracking-widest mb-2 ${currentColors.text.secondary}`}
+                    >
+                      Lieu
+                    </p>
+                    <div className={`flex items-center gap-3 p-3 rounded-xl`}>
+                      <MapPin className="size-7 text-emerald-500 flex-shrink-0" />
                       <p
-                        className={`text-xs font-bold uppercase tracking-widest mb-2 ${currentColors.text.secondary}`}
+                        className={`text-lg font-semibold ${currentColors.text.primary}`}
                       >
-                        Lieu
+                        {event.location}
                       </p>
-                      <div
-                        className={`flex items-center gap-3 p-3 rounded-xl ${
-                          theme === "dark" ? "bg-gray-700/50" : "bg-gray-50"
-                        }`}
-                      >
-                        <MapPin className="w-5 h-5 text-emerald-500 flex-shrink-0" />
-                        <p
-                          className={`font-semibold ${currentColors.text.primary}`}
-                        >
-                          {event.location}
-                        </p>
-                      </div>
                     </div>
-                  )}
+                  </div>
 
                   {/*  Photos count  */}
                   <div

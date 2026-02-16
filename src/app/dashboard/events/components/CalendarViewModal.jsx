@@ -16,7 +16,7 @@ import {
   eventTypeOptions,
   modalVariants,
   MONTHS_FR,
-} from "./staticData";
+} from "./EventsStaticData";
 import ViewEventModal from "./ViewEventModal";
 
 const buildCalendarDays = (year, month) => {

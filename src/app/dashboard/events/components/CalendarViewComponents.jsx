@@ -1,8 +1,8 @@
 import { CgBoy, CgGirl } from "react-icons/cg";
-import { MONTHS_FR } from "./staticData";
+import { MONTHS_FR } from "./EventsStaticData";
 import { motion } from "framer-motion";
 import { X, MapPin, Eye, EyeOff, Expand } from "lucide-react";
-import { eventTypeOptions } from "./staticData";
+import { eventTypeOptions } from "./EventsStaticData";
 
 export const DayCell = ({
   day,

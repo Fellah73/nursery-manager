@@ -19,7 +19,7 @@ import {
   eventsSectionColors,
   eventTypeOptions,
   modalVariants,
-} from "./StaticData";
+} from "./EventsStaticData";
 
 const EventMediaModal = ({
   isOpen,
@@ -98,7 +98,6 @@ const EventMediaModal = ({
     }
   };
 
-  // Upload images to cloud
   const uploadEventImages = async () => {
     if (!images.length || images.length === 0) return;
 

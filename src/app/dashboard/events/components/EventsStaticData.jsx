@@ -10,54 +10,7 @@ import {
 import { CgBoy } from "react-icons/cg";
 import { PiLego } from "react-icons/pi";
 
-export const eventsStats = [
-  {
-    type: "total",
-    label: "Total Evenements",
-    icon: Calendar1,
-    iconColor: {
-      dark: "teal-400",
-      light: "teal-700",
-    },
-  },
-  {
-    type: "excursions",
-    label: "Total Excursion",
-    icon: Bus,
-    iconColor: {
-      dark: "orange-300",
-      light: "orange-700",
-    },
-  },
-  {
-    type: "special_days",
-    label: "Journées Spéciales",
-    icon: PartyPopper,
-    iconColor: {
-      dark: "purple-300",
-      light: "purple-700",
-    },
-  },
-  {
-    type: "spectacles",
-    label: "Total Spectacles",
-    icon: Drama,
-    iconColor: {
-      dark: "amber-400",
-      light: "stone-600",
-    },
-  },
-  {
-    type: "anniversaires",
-    label: "Totals Anniversaires",
-    icon: Cake,
-    iconColor: {
-      dark: "pink-400",
-      light: "pink-600",
-    },
-  },
-];
-
+// design
 export const eventsSectionColors = {
   light: {
     bg: "bg-pink-200",
@@ -141,6 +94,55 @@ export const eventsSectionColors = {
   },
 };
 
+// data objects
+export const eventsStats = [
+  {
+    type: "total",
+    label: "Total Evenements",
+    icon: Calendar1,
+    iconColor: {
+      dark: "teal-400",
+      light: "teal-700",
+    },
+  },
+  {
+    type: "excursions",
+    label: "Total Excursion",
+    icon: Bus,
+    iconColor: {
+      dark: "orange-300",
+      light: "orange-700",
+    },
+  },
+  {
+    type: "special_days",
+    label: "Journées Spéciales",
+    icon: PartyPopper,
+    iconColor: {
+      dark: "purple-300",
+      light: "purple-700",
+    },
+  },
+  {
+    type: "spectacles",
+    label: "Total Spectacles",
+    icon: Drama,
+    iconColor: {
+      dark: "amber-400",
+      light: "stone-600",
+    },
+  },
+  {
+    type: "anniversaires",
+    label: "Totals Anniversaires",
+    icon: Cake,
+    iconColor: {
+      dark: "pink-400",
+      light: "pink-600",
+    },
+  },
+];
+
 export const eventTypeOptions = [
   { value: "BIRTHDAY", label: "Anniversaire", icon: Cake },
   { value: "FIELD_TRIP", label: "Sortie", icon: Bus },
@@ -148,28 +150,6 @@ export const eventTypeOptions = [
   { value: "PERFORMANCE", label: "Spectacle", icon: Drama },
   { value: "OTHER", label: "Autre", icon: Calendar1 },
 ];
-
-export const modalVariants = {
-  hidden: { opacity: 0, scale: 0.9, y: 50 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    y: 0,
-    transition: {
-      type: "spring",
-      duration: 0.5,
-      bounce: 0.3,
-    },
-  },
-  exit: {
-    opacity: 0,
-    scale: 0.9,
-    y: 50,
-    transition: {
-      duration: 0.3,
-    },
-  },
-};
 
 export const categories = [
   {
@@ -202,6 +182,7 @@ export const categories = [
   },
 ];
 
+// constants
 export const DAYS_FR = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
 export const MONTHS_FR = [
@@ -218,3 +199,91 @@ export const MONTHS_FR = [
   "Novembre",
   "Décembre",
 ];
+
+// variants
+export const deleteModalVariants = {
+  hidden: {
+    opacity: 0,
+    scale: 0.8,
+    y: 50,
+    rotateX: -15,
+  },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    rotateX: 0,
+    transition: {
+      type: "spring",
+      duration: 0.6,
+      bounce: 0.3,
+    },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.8,
+    y: 50,
+    rotateX: 15,
+    transition: {
+      duration: 0.4,
+      ease: "easeInOut",
+    },
+  },
+};
+
+export const warningIconVariants = {
+  initial: { scale: 0, rotate: -180 },
+  animate: {
+    scale: 1,
+    rotate: 0,
+    transition: {
+      type: "spring",
+      duration: 0.8,
+      bounce: 0.6,
+      delay: 0.2,
+    },
+  },
+  pulse: {
+    scale: [1, 1.1, 1],
+    transition: {
+      duration: 2,
+      repeat: Infinity,
+      ease: "easeInOut",
+    },
+  },
+};
+
+export const contentVariants = {
+  hidden: { opacity: 0, y: 20 },
+  visible: (i) => ({
+    opacity: 1,
+    y: 0,
+    transition: {
+      delay: i * 0.1 + 0.3,
+      duration: 0.5,
+      ease: "easeOut",
+    },
+  }),
+};
+
+export const modalVariants = {
+  hidden: { opacity: 0, scale: 0.9, y: 50 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: {
+      type: "spring",
+      duration: 0.5,
+      bounce: 0.3,
+    },
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.9,
+    y: 50,
+    transition: {
+      duration: 0.3,
+    },
+  },
+};
