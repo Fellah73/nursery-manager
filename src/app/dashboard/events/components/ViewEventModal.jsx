@@ -8,7 +8,7 @@ import {
     eventsSectionColors,
     eventTypeOptions,
     modalVariants,
-} from "./staticData";
+} from "./StaticData";
 
 const NoImagePlaceholder = ({ theme, eventType }) => {
   return (

@@ -26,8 +26,9 @@ import {
   eventsSectionColors,
   eventsStats,
   eventTypeOptions,
-} from "./staticData";
+} from "./StaticData";
 import ViewEventModal from "./ViewEventModal";
+import CalendarViewModal from "./CalendarViewModal";
 
 const EventsSection = () => {
   const { theme } = useTheme();
@@ -874,12 +875,21 @@ const EventsSection = () => {
         </div>
       </motion.div>
 
+
       {/* Calendar View Modal */}
-      {showViewModal && selectedEvent && selectedEventDetails && (
-        <ViewEventModal
-          isOpen={showViewModal}
-          onClose={() => setShowViewModal(false)}
-          event={selectedEventDetails}
+      {showCalendarView && (
+        <CalendarViewModal
+          isOpen={showCalendarView}
+          onClose={() => setShowCalendarView(false)}
+        />
+      )}
+
+      {/* Soonest Birthdays Modal */}
+      {showSoonestBirthdays && (
+        <SoonestBirthdaysModal
+          isOpen={showSoonestBirthdays}
+          onClose={() => setShowSoonestBirthdays(false)}
+          currentColors={currentColors}
         />
       )}
 
@@ -904,12 +914,12 @@ const EventsSection = () => {
         />
       )}
 
-      {/* Soonest Birthdays Modal */}
-      {showSoonestBirthdays && (
-        <SoonestBirthdaysModal
-          isOpen={showSoonestBirthdays}
-          onClose={() => setShowSoonestBirthdays(false)}
-          currentColors={currentColors}
+      {/* Event View Modal */}
+      {showViewModal && selectedEvent && selectedEventDetails && (
+        <ViewEventModal
+          isOpen={showViewModal}
+          onClose={() => setShowViewModal(false)}
+          event={selectedEventDetails}
         />
       )}
     </>

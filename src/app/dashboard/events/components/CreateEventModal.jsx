@@ -22,7 +22,7 @@ import {
   eventsSectionColors,
   eventTypeOptions,
   modalVariants,
-} from "./staticData";
+} from "./StaticData";
 
 const createEventSchema = z.object({
   title: z

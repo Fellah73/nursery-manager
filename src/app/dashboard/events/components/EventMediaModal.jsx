@@ -19,7 +19,7 @@ import {
   eventsSectionColors,
   eventTypeOptions,
   modalVariants,
-} from "./staticData";
+} from "./StaticData";
 
 const EventMediaModal = ({
   isOpen,

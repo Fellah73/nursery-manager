@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Cake, Calendar, Clock9, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
-import { categories, modalVariants } from "./staticData";
+import { categories, modalVariants } from "./StaticData";
 
 const BirthdayList = ({ allBirthdays, currentColors }) => {
   return (
