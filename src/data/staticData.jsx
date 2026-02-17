@@ -33,6 +33,7 @@ import {
   Pill,
   Puzzle,
   School,
+  Settings,
   Shrimp,
   SoapDispenserDroplet,
   Stethoscope,
@@ -159,6 +160,12 @@ export const sidebarItems = [
     icon: BsFillCalendarEventFill,
     href: "/dashboard/events",
   },
+  {
+    id : 'settings',
+    label : 'Paramètres',
+    icon : Settings,
+    href : '/dashboard/settings'
+  }
 ];
 
 export const children = [

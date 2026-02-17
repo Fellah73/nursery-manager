@@ -46,19 +46,28 @@ const toastVariants = cva(
 
         // Variantes spéciales pour crèche
         playful:
-          "group border-pink-300 bg-gradient-to-r from-purple-400/90 to-pink-400/90 text-white font-bold shadow-pink-200 animate-pulse hover:animate-none",
+          "group border-pink-200 bg-gradient-to-r from-pink-200/90 to-pink-300/90 text-gray-700 font-bold shadow-pink-100 animate-pulse hover:animate-none",
 
         gentle:
-          "group border-green-200 bg-gradient-to-r from-green-200/90 via-blue-200/90 to-purple-200/90 text-gray-700 font-medium shadow-green-100",
+          "group border-emerald-200 bg-gradient-to-r from-emerald-200/90 via-blue-200/90 to-purple-200/90 text-gray-700 font-medium shadow-emerald-100",
 
         celebration:
           "group border-yellow-300 bg-gradient-to-r from-yellow-300/90 to-orange-300/90 text-black font-bold shadow-yellow-200 animate-bounce hover:animate-none",
 
         calm: "group border-blue-200 bg-gradient-to-r from-blue-100/90 via-indigo-100/90 to-purple-100/90 text-gray-600 font-medium shadow-blue-100",
 
+        settingsSaved:
+          "group border-emerald-400 bg-gradient-to-r from-emerald-500/90 via-emerald-600/90 to-emerald-700/90 text-white font-semibold shadow-emerald-300",
+
+        settingsResetLight:
+          "group border-pink-300 bg-pink-200/90 text-black font-semibold shadow-pink-300",
+
+        settingsResetDark:
+          "group border-gray-400 bg-gradient-to-r from-gray-900 via-slate-900 to-gray-800 text-white font-semibold shadow-gray-600",
+
         destructive:
           "group border-red-400 bg-gradient-to-r from-red-500/90 via-red-600/90 to-red-700/90 text-white font-semibold shadow-red-300",
-      },
+            },
 
       // Tailles adaptées pour crèche
       size: {
