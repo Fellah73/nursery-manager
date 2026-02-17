@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Bed, CakeSlice, Coffee, PaintBucket, Utensils } from "lucide-react";
 import { PiDeskLight } from "react-icons/pi";
-import { SLOTS_COLORS } from "./SettingsStaticData";
+import { SLOTS_COLORS } from "./settingsStaticData";
 
 const toMinutes = (timeStr) => {
   if (!timeStr) return 0;

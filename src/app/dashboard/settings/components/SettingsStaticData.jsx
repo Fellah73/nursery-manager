@@ -1,6 +1,6 @@
 import { Bed, CakeSlice, Coffee, Timer, User, Utensils } from "lucide-react";
-import { FaFacebook, FaInstagram, FaWhatsapp, FaYoutube } from "react-icons/fa";
-import { FaXTwitter } from "react-icons/fa6";
+import { FaFacebook, FaInstagram, FaYoutube, FaLinkedin } from "react-icons/fa";
+import { FaTiktok, FaXTwitter } from "react-icons/fa6";
 import { MdLanguage } from "react-icons/md";
 
 // design
@@ -40,11 +40,12 @@ export const settingsColors = {
     social: {
       FACEBOOK: "bg-blue-100 text-blue-700 border-blue-300 hover:bg-blue-200",
       INSTAGRAM: "bg-pink-100 text-pink-700 border-pink-300 hover:bg-pink-200",
-      WHATSAPP:
-        "bg-green-100 text-green-700 border-green-300 hover:bg-green-200",
+      TIKTOK:
+        "bg-neutral-300 text-neutral-700 border-neutral-300 hover:bg-neutral-400",
       TWITTER: "bg-sky-100 text-sky-700 border-sky-300 hover:bg-sky-200",
       YOUTUBE: "bg-red-100 text-red-700 border-red-300 hover:bg-red-200",
       WEBSITE: "bg-gray-100 text-gray-700 border-gray-300 hover:bg-gray-200",
+      LINKEDIN: "bg-blue-100 text-blue-700 border-blue-300 hover:bg-blue-200",
     },
   },
   dark: {
@@ -84,12 +85,14 @@ export const settingsColors = {
         "bg-blue-900/40 text-blue-300 border-blue-700 hover:bg-blue-800/50",
       INSTAGRAM:
         "bg-pink-900/40 text-pink-300 border-pink-700 hover:bg-pink-800/50",
-      WHATSAPP:
-        "bg-green-900/40 text-green-300 border-green-700 hover:bg-green-800/50",
+      TIKTOK:
+        "bg-neutral-800/40 text-neutral-300 border-neutral-600 hover:bg-neutral-700/50",
       TWITTER: "bg-sky-900/40 text-sky-300 border-sky-700 hover:bg-sky-800/50",
       YOUTUBE: "bg-red-900/40 text-red-300 border-red-700 hover:bg-red-800/50",
       WEBSITE:
         "bg-gray-700/40 text-gray-300 border-gray-600 hover:bg-gray-600/50",
+      LINKEDIN:
+        "bg-blue-900/40 text-blue-300 border-blue-700 hover:bg-blue-800/50",
     },
   },
 };
@@ -177,11 +180,11 @@ export const socialNetworks = [
     color: "text-pink-500",
   },
   {
-    key: "WHATSAPP",
-    label: "WhatsApp",
-    icon: FaWhatsapp,
-    placeholder: "+213 555 123 456",
-    color: "text-green-500",
+    key: "TIKTOK",
+    label: "TikTok",
+    icon: FaTiktok,
+    placeholder: "https://tiktok.com/@votre-creche",
+    color: "text-neutral-500",
   },
   {
     key: "TWITTER",
@@ -196,6 +199,13 @@ export const socialNetworks = [
     icon: FaYoutube,
     placeholder: "https://youtube.com/@votre-creche",
     color: "text-red-500",
+  },
+  {
+    key: "LINKEDIN",
+    label: "LinkedIn",
+    icon: FaLinkedin,
+    placeholder: "https://linkedin.com/company/votre-creche",
+    color: "text-blue-700",
   },
   {
     key: "WEBSITE",

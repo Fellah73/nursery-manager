@@ -6,8 +6,9 @@ import {
   itemVariants,
   navigationTabs,
   settingsColors,
-} from "./SettingsStaticData";
+} from "./settingsStaticData";
 import { useState } from "react";
+import NurseryProfilePanel from "./NurseryProfilePanel";
 
 const SettingsSection = () => {
   const { theme } = useTheme();
@@ -15,7 +16,7 @@ const SettingsSection = () => {
   const [activeTab, setActiveTab] = useState("schedule");
 
   return (
-    <div className={`min-h-[1200px] ${currentColors.bg} p-6`}>
+    <div className={`min-h-[1300px] ${currentColors.bg} p-6`}>
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header & Feautures */}
         <motion.div variants={itemVariants} className="mb-8">
@@ -42,9 +43,9 @@ const SettingsSection = () => {
                 </div>
               </div>
 
-              {/* Switching between setting & profile */}
+              {/* Switcher (Settings & Profile) */}
               <div
-                className={`${currentColors.card} ${currentColors.border} border rounded-2xl shadow-lg mb-8`}
+                className={`rounded-2xl shadow-lg mb-8`}
               >
                 <div className="p-2">
                   <div className={`flex ${currentColors.bg}  rounded-xl`}>
@@ -74,24 +75,28 @@ const SettingsSection = () => {
         {/* Nursery Tabs */}
         <div className="flex flex-col gap-6">
           {/* Nursery Settings */}
-          <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="h-full"
-          >
-            <NurserySettingsPanel />
-          </motion.div>
+          {activeTab === "schedule" && (
+            <motion.div
+              initial={{ opacity: 0, x: -30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.4, delay: 0.1 }}
+              className="h-full"
+            >
+              <NurserySettingsPanel />
+            </motion.div>
+          )}
 
           {/* Nursery Profile */}
-          {/*<motion.div
-            initial={{ opacity: 0, x: 30 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.4, delay: 0.2 }}
-            className="h-full"
-          >
-            <NurseryProfilePanel />
-          </motion.div>*/}
+          {activeTab === "profile" && (
+            <motion.div
+              initial={{ opacity: 0, x: 30 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.4, delay: 0.2 }}
+              className="h-full"
+            >
+              <NurseryProfilePanel />
+            </motion.div>
+          )}
         </div>
       </div>
     </div>
