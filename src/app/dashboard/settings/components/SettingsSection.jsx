@@ -16,9 +16,9 @@ const SettingsSection = () => {
   const [activeTab, setActiveTab] = useState("schedule");
 
   return (
-    <div className={`min-h-[1300px] ${currentColors.bg} p-6`}>
+    <div className={`min-h-[1400px] ${currentColors.bg} p-6`}>
       <div className="max-w-7xl mx-auto space-y-6">
-        {/* Header & Feautures */}
+        {/* Header */}
         <motion.div variants={itemVariants} className="mb-8">
           <div className="flex items-center">
             {/* Title & Switching */}
@@ -45,7 +45,9 @@ const SettingsSection = () => {
 
               {/* Switcher (Settings & Profile) */}
               <div
-                className={`rounded-2xl shadow-lg mb-8`}
+                className={`rounded-2xl shadow-2xl ${
+                  theme === "dark" ? "shadow-slate-800" : "shadow-pink-400"
+                } mb-8 border-2 ${currentColors.border}`}
               >
                 <div className="p-2">
                   <div className={`flex ${currentColors.bg}  rounded-xl`}>
@@ -56,7 +58,9 @@ const SettingsSection = () => {
                         className={`flex-1 flex items-center justify-center gap-x-3 space-x-2 p-5 rounded-xl font-medium text-sm tracking-wider transition-all duration-300 ${
                           activeTab === tab.id
                             ? `${currentColors.button.primary} shadow-lg transform scale-[1.08]`
-                            : `${currentColors.text.secondary} hover:${currentColors.text.primary} hover:bg-white/50 dark:hover:bg-gray-600`
+                            : `${currentColors.text.secondary} hover:${
+                                theme === "dark" ? "bg-gray-700" : "bg-white/50"
+                              } hover:shadow-md`
                         }`}
                       >
                         <tab.icon className="size-7" />

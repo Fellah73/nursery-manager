@@ -1,7 +1,7 @@
-import { Plus, X } from "lucide-react";
-import { socialNetworks } from "./settingsStaticData";
-import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
+import { Plus, X } from "lucide-react";
+import { useState } from "react";
+import { socialNetworks } from "./settingsStaticData";
 
 export const FormField = ({ label, icon: Icon, children, colors }) => (
   <div className="space-y-4">
@@ -31,12 +31,18 @@ export const TextInput = ({
   />
 );
 
-export const SocialNetworkManager = ({ links, onChange, colors, theme }) => {
+export const SocialNetworkManager = ({
+  links,
+  onChange,
+  colors,
+  theme,
+  errors,
+}) => {
   const [showPicker, setShowPicker] = useState(false);
 
   const addNetwork = (net) => {
-    if (!links[net.key]) {
-      onChange({ ...links, [net.key]: "" });
+    if (!links[net.integrationKey]) {
+      onChange({ ...links, [net.integrationKey]: "" });
     }
     setShowPicker(false);
   };
@@ -49,10 +55,10 @@ export const SocialNetworkManager = ({ links, onChange, colors, theme }) => {
   };
 
   const activeNetworks = socialNetworks.filter(
-    (n) => links[n.key] !== undefined
+    (n) => links[n.integrationKey] !== undefined
   );
   const availableNetworks = socialNetworks.filter(
-    (n) => links[n.key] === undefined
+    (n) => links[n.integrationKey] === undefined
   );
 
   return (
@@ -112,36 +118,52 @@ export const SocialNetworkManager = ({ links, onChange, colors, theme }) => {
       <AnimatePresence>
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
           {activeNetworks.map((net) => (
-            <motion.div
-              key={net.key}
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2 }}
-            >
-              <div
-                className={`flex items-center gap-3 p-3 rounded-2xl border ${
-                  colors.social[net.key]
-                }`}
+            <div className="flex flex-col space-y-2" key={net.key}>
+              {/* Active Link */}
+              <motion.div
+                key={net.key}
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.2 }}
               >
-                <net.icon className={`size-7 flex-shrink-0 ${net.color}`} />
-                <input
-                  type="url"
-                  value={links[net.key] || ""}
-                  onChange={(e) => updateLink(net.key, e.target.value)}
-                  placeholder={net.placeholder}
-                  className={`flex-1 bg-transparent border-none outline-none text-sm font-medium placeholder-current placeholder-opacity-40`}
-                />
-                <motion.button
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.9 }}
-                  onClick={() => removeLink(net.key)}
-                  className="p-1 rounded-lg opacity-60 hover:opacity-100 transition-opacity"
+                <div
+                  className={`flex items-center gap-3 p-3 rounded-2xl border ${
+                    colors.social[net.key]
+                  }`}
                 >
-                  <X className="w-4 h-4" />
-                </motion.button>
-              </div>
-            </motion.div>
+                  <net.icon className={`size-7 flex-shrink-0 ${net.color}`} />
+                  <input
+                    type="url"
+                    value={links[net.integrationKey] || ""}
+                    onChange={(e) =>
+                      updateLink(net.integrationKey, e.target.value)
+                    }
+                    placeholder={net.placeholder}
+                    className={`flex-1 bg-transparent border-none outline-none text-sm font-medium placeholder-current placeholder-opacity-40`}
+                  />
+                  <motion.button
+                    whileHover={{ scale: 1.1 }}
+                    whileTap={{ scale: 0.9 }}
+                    onClick={() => removeLink(net.integrationKey)}
+                    className="p-1 rounded-lg opacity-60 hover:opacity-100 transition-opacity"
+                  >
+                    <X className="w-4 h-4" />
+                  </motion.button>
+                </div>
+              </motion.div>
+
+              {/* Active Link Error */}
+              {errors && errors[net.integrationKey] && (
+                <motion.p
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="pl-4 text-red-500 text-base mt-2 flex items-center gap-2"
+                >
+                  {errors[net.integrationKey]}
+                </motion.p>
+              )}
+            </div>
           ))}
         </div>
       </AnimatePresence>

@@ -167,6 +167,7 @@ export const navigationTabs = [
 export const socialNetworks = [
   {
     key: "FACEBOOK",
+    integrationKey: "facebook",
     label: "Facebook",
     icon: FaFacebook,
     placeholder: "https://facebook.com/votre-creche",
@@ -174,6 +175,7 @@ export const socialNetworks = [
   },
   {
     key: "INSTAGRAM",
+    integrationKey: 'instagram',
     label: "Instagram",
     icon: FaInstagram,
     placeholder: "https://instagram.com/votre-creche",
@@ -181,6 +183,7 @@ export const socialNetworks = [
   },
   {
     key: "TIKTOK",
+    integrationKey: 'tiktok',
     label: "TikTok",
     icon: FaTiktok,
     placeholder: "https://tiktok.com/@votre-creche",
@@ -188,6 +191,7 @@ export const socialNetworks = [
   },
   {
     key: "TWITTER",
+    integrationKey: 'twitter',
     label: "Twitter / X",
     icon: FaXTwitter,
     placeholder: "https://x.com/votre-creche",
@@ -195,6 +199,7 @@ export const socialNetworks = [
   },
   {
     key: "YOUTUBE",
+    integrationKey: 'youtube',
     label: "YouTube",
     icon: FaYoutube,
     placeholder: "https://youtube.com/@votre-creche",
@@ -202,6 +207,7 @@ export const socialNetworks = [
   },
   {
     key: "LINKEDIN",
+    integrationKey: 'linkedin',
     label: "LinkedIn",
     icon: FaLinkedin,
     placeholder: "https://linkedin.com/company/votre-creche",
@@ -209,6 +215,7 @@ export const socialNetworks = [
   },
   {
     key: "WEBSITE",
+    integrationKey: 'website',
     label: "Site Web",
     icon: MdLanguage,
     placeholder: "https://votre-creche.com",
