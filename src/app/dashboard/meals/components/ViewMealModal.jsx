@@ -1,18 +1,12 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { motion } from "framer-motion";
+import { Baby, Calendar, Coffee, X } from "lucide-react";
 import {
-  Baby,
-  Beaker,
-  Calendar,
-  ChefHat,
-  Coffee,
-  Cookie,
-  IceCreamBowl,
-  Salad,
-  Soup,
-  UtensilsCrossed,
-  X,
-} from "lucide-react";
+  componentLabels,
+  mealColors,
+  mealComponentIcons,
+  mealTypeIcons,
+} from "./mealsStaticData";
 
 const ViewMealModal = ({
   isOpen,
@@ -22,48 +16,6 @@ const ViewMealModal = ({
   category,
 }) => {
   const { theme } = useTheme();
-
-  const mealTypeIcons = {
-    Breakfast: Coffee,
-    Lunch: UtensilsCrossed,
-    Gouter: Cookie,
-  };
-
-  const mealComponentIcons = {
-    drink: Beaker,
-    snack: Cookie,
-    starter: Soup,
-    main_course: ChefHat,
-    side_dish: Salad,
-    dessert: IceCreamBowl,
-  };
-
-  const componentLabels = {
-    drink: "Boisson",
-    snack: "Collation",
-    starter: "Entrée",
-    main_course: "Plat principal",
-    side_dish: "Accompagnement",
-    dessert: "Dessert",
-  };
-
-  const mealColors = {
-    Breakfast: {
-      light: "bg-gradient-to-br from-orange-400 via-amber-400 to-yellow-400",
-      dark: "bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-500",
-      accent: "from-orange-500 to-amber-600",
-    },
-    Lunch: {
-      light: "bg-gradient-to-br from-cyan-400 via-teal-400 to-emerald-400",
-      dark: "bg-gradient-to-br from-cyan-500 via-teal-500 to-emerald-500",
-      accent: "from-cyan-500 to-emerald-600",
-    },
-    Gouter: {
-      light: "bg-gradient-to-br from-violet-400 via-purple-400 to-pink-400",
-      dark: "bg-gradient-to-br from-violet-500 via-purple-500 to-pink-500",
-      accent: "from-violet-500 to-pink-600",
-    },
-  };
 
   const getMealColor = (mealType) => {
     const isDark = theme === "dark";

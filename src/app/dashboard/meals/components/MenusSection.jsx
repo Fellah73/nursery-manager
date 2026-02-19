@@ -1,18 +1,18 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import {
-  containerVariants,
-  currentMealsSectionColors,
-  itemVariants,
-} from "@/data/staticData";
 import { motion } from "framer-motion";
-import { Baby, GraduationCap, Pen, Puzzle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { GiMeal } from "react-icons/gi";
-import { PiLego } from "react-icons/pi";
 import CategoryMenuCard from "./categoryMenuCard";
-import UpdateMenuModal from "./UpdateMenuModal";
+import {
+  categoryOrder,
+  containerVariants,
+  getClassCategoryIcon,
+  itemVariants,
+  mealsSectionColors,
+} from "./mealsStaticData";
 import { useMenuPDF } from "./MenuPDF";
+import UpdateMenuModal from "./UpdateMenuModal";
 import ViewMenuModal from "./ViewMenuModal";
 
 const MenusManagementPage = () => {
@@ -32,7 +32,12 @@ const MenusManagementPage = () => {
       return;
     }
     try {
-      const result = await generatePDF(weeklyMenu, category, menuInfos , 'hebdomadaire');
+      const result = await generatePDF(
+        weeklyMenu,
+        category,
+        menuInfos,
+        "hebdomadaire"
+      );
       if (result.success) {
         console.log(`PDF généré: ${result.fileName}`);
       } else {
@@ -108,24 +113,7 @@ const MenusManagementPage = () => {
     }
   }, [user, isUpdated]);
 
-  const currentColors = currentMealsSectionColors[theme];
-
-  const getClassCategoryIcon = (spec) => {
-    switch (spec) {
-      case "BEBE":
-        return Baby;
-      case "PETIT":
-        return Puzzle;
-      case "MOYEN":
-        return PiLego;
-      case "GRAND":
-        return GraduationCap;
-      default:
-        return Pen;
-    }
-  };
-
-  const categoryOrder = ["BEBE", "PETIT", "MOYEN", "GRAND"];
+  const currentColors = mealsSectionColors[theme];
 
   return (
     <>

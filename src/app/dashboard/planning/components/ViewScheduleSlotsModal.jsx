@@ -1,22 +1,18 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import { categoriesColors, categoriesIcons, days } from "@/data/staticData";
-import {
-  Baby,
-  Brush,
-  Library,
-  MicVocal,
-  Puzzle,
-  Users,
-  Utensils,
-  X,
-} from "lucide-react";
+import { Utensils, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
-import { CgBoy } from "react-icons/cg";
-import { GiGraduateCap } from "react-icons/gi";
-import { MdOutlineForest, MdStadium } from "react-icons/md";
 import { PiLego } from "react-icons/pi";
 import { generateSlotTimeRanges } from "./SchedulesTiming";
+import {
+  categoriesColors,
+  categoriesIcons,
+  dayLabels,
+  days,
+  generateNicerDate,
+  getCategoryIcon as getClassRoomCategoryIcon,
+  slotIcons,
+} from "./planningStaticData";
 
 const ViewScheduleSlotsModal = ({
   isOpen,
@@ -134,21 +130,6 @@ const ViewScheduleSlotsModal = ({
     }
   }, [user, nurserySettings]);
 
-  const getClassRoomCategoryIcon = (category) => {
-    switch (category) {
-      case "BEBE":
-        return Baby;
-      case "PETIT":
-        return PiLego;
-      case "MOYEN":
-        return CgBoy;
-      case "GRAND":
-        return GiGraduateCap;
-      default:
-        return Users;
-    }
-  };
-
   const ClassRoomIcon = getClassRoomCategoryIcon(classroom.category);
 
   const { theme } = useTheme();
@@ -166,25 +147,6 @@ const ViewScheduleSlotsModal = ({
     );
   };
 
-  const slotIcons = {
-    ART: Brush,
-    MUSIC: MicVocal,
-    SPORT: MdStadium,
-    READING: Library,
-    SCIENCE: MdOutlineForest,
-    GAME: Puzzle,
-  };
-
-  const dayLabels = {
-    MONDAY: "Lundi",
-    TUESDAY: "Mardi",
-    WEDNESDAY: "Mercredi",
-    THURSDAY: "Jeudi",
-    FRIDAY: "Vendredi",
-    SATURDAY: "Samedi",
-    SUNDAY: "Dimanche",
-  };
-
   const getDayLabel = (day) => {
     return dayLabels[day] || day;
   };
@@ -195,12 +157,6 @@ const ViewScheduleSlotsModal = ({
 
   const getCategoryIcon = (category) => {
     return categoriesIcons[category] || PiLego;
-  };
-
-  const generateNicerDate = (dateString) => {
-    if (!dateString) return "Prochaine Année";
-    const options = { year: "numeric", month: "long", day: "numeric" };
-    return new Date(dateString).toLocaleDateString(undefined, options);
   };
 
   if (!isOpen) return null;

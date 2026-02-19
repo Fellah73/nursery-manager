@@ -1,23 +1,18 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
+import { Utensils, X } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { PiLego } from "react-icons/pi";
+import { generateSlotTimeRanges } from "../../components/SchedulesTiming";
 import {
   categoriesColors,
   categoriesIcons,
   dayLabels,
   days,
+  generateNicerDate,
+  getCategoryIcon as getClassRoomCategoryIcon,
   slotIcons,
-} from "@/data/staticData";
-import {
-  Baby,
-  Users,
-  Utensils,
-  X
-} from "lucide-react";
-import React, { useEffect, useState } from "react";
-import { CgBoy } from "react-icons/cg";
-import { GiGraduateCap } from "react-icons/gi";
-import { PiLego } from "react-icons/pi";
-import { generateSlotTimeRanges } from "../../components/SchedulesTiming";
+} from "../../components/planningStaticData";
 
 const ViewProgrammedScheduleSlotsModal = ({
   isOpen,
@@ -130,21 +125,6 @@ const ViewProgrammedScheduleSlotsModal = ({
     return transformedSlots;
   };
 
-  const getClassRoomCategoryIcon = (category) => {
-    switch (category) {
-      case "BEBE":
-        return Baby;
-      case "PETIT":
-        return PiLego;
-      case "MOYEN":
-        return CgBoy;
-      case "GRAND":
-        return GiGraduateCap;
-      default:
-        return Users;
-    }
-  };
-
   const ClassRoomIcon = getClassRoomCategoryIcon(classroom.category);
 
   const { theme } = useTheme();
@@ -174,11 +154,6 @@ const ViewProgrammedScheduleSlotsModal = ({
     return categoriesIcons[category] || PiLego;
   };
 
-  const generateNicerDate = (dateString) => {
-    if (!dateString) return "Prochaine Année";
-    const options = { year: "numeric", month: "long", day: "numeric" };
-    return new Date(dateString).toLocaleDateString(undefined, options);
-  };
 
   if (!isOpen) return null;
 

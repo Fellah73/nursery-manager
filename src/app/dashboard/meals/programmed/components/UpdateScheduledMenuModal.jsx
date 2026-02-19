@@ -1,14 +1,5 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import {
-  allergyIcons,
-  categoryColors,
-  dayLabels,
-  days,
-  getCategoryIcon,
-  mealColors,
-  mealTypes,
-} from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -25,6 +16,7 @@ import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
 import UpdateMealModal from "../../components/UpdateMealModal";
 import ViewMealModal from "../../components/ViewMealModal";
+import { allergyIcons, categoryColors, dayLabels, days, getCategoryIcon, mealColors, mealTypes } from "../../components/mealsStaticData";
 
 const UpdateScheduledMenuModal = ({
   isOpen,

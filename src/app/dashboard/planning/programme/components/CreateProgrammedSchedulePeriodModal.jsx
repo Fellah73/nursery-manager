@@ -16,6 +16,7 @@ import { FaHourglassEnd, FaHourglassStart } from "react-icons/fa";
 import { z } from "zod";
 import UpdateScheduleModal from "./UpdateProgrammedScheduleSlotsModal";
 import ClassRoomSelect from "../../components/ClassRoomSelector";
+import { scheduleModalVariants } from "../../components/planningStaticData";
 
 const convertDateFormat = (dateString) => {
   if (!dateString) return dateString;
@@ -233,28 +234,6 @@ const CreateSchedulePeriodModal = ({
     onClose();
   };
 
-  const modalVariants = {
-    hidden: { opacity: 0, scale: 0.9, y: 50 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        duration: 0.5,
-        bounce: 0.3,
-      },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.9,
-      y: 50,
-      transition: {
-        duration: 0.3,
-      },
-    },
-  };
-
   return (
     <AnimatePresence>
       {isOpen && (
@@ -267,7 +246,7 @@ const CreateSchedulePeriodModal = ({
             onClick={handleClose}
           >
             <motion.div
-              variants={modalVariants}
+              variants={scheduleModalVariants}
               initial="hidden"
               animate="visible"
               exit="exit"

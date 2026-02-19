@@ -1,40 +1,10 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Baby, ChevronDown, GraduationCap } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useState } from "react";
 import { BiSolidCategory } from "react-icons/bi";
-import { CgBoy } from "react-icons/cg";
-import { PiLego } from "react-icons/pi";
+import { categoryOptions } from "../../components/attendanceStaticData";
 
-const categoryOptions = [
-  {
-    value: "BEBE",
-    label: "Bébé",
-    icon: Baby,
-    color: "text-amber-500",
-    bgColor: "bg-amber-100 dark:bg-amber-900/30",
-  },
-  {
-    value: "PETIT",
-    label: "Petit",
-    icon: PiLego,
-    color: "text-blue-500",
-    bgColor: "bg-blue-100 dark:bg-blue-900/30",
-  },
-  {
-    value: "MOYEN",
-    label: "Moyen",
-    icon: CgBoy,
-    color: "text-green-500",
-    bgColor: "bg-green-100 dark:bg-green-900/30",
-  },
-  {
-    value: "GRAND",
-    label: "Grand",
-    icon: GraduationCap,
-    color: "text-purple-500",
-    bgColor: "bg-purple-100 dark:bg-purple-900/30",
-  },
-];
+
 
 const CustomCategorySelector = ({ value, onChange, theme, currentColors }) => {
   const [isOpen, setIsOpen] = useState(false);

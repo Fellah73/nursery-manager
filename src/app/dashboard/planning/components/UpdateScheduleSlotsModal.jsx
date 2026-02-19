@@ -1,18 +1,12 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import {
-  categoriesColors,
-  categoriesIcons,
-  dayLabels,
-  days,
-  slotIcons,
-} from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, Pen, Save, Utensils, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { PiLego } from "react-icons/pi";
 import { generateSlotTimeRanges } from "./SchedulesTiming";
 import UpdateSlotModal from "./UpdateSlotModal";
+import { categoriesColors, categoriesIcons, dayLabels, days, slotIcons } from "./planningStaticData";
 
 const UpdateScheduleSlotsModal = ({
   isOpen,

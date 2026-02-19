@@ -1,6 +1,6 @@
-import { categories, dayLabels } from "@/data/staticData";
 import { Calendar, MapPin, Save, Trash2, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { categories, dayLabels } from "./planningStaticData";
 
 const UpdateSlotModal = ({
   isOpen,

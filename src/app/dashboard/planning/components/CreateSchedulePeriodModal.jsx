@@ -1,6 +1,5 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import { createSchedulePeriodModalVariants } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
@@ -14,6 +13,7 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import ClassRoomSelect from "./ClassRoomSelector";
 import UpdateScheduleSlotsModal from "./UpdateScheduleSlotsModal";
+import { scheduleModalVariants } from "./planningStaticData";
 
 const convertDateFormat = (dateString) => {
   if (!dateString) return dateString;
@@ -216,7 +216,7 @@ const CreateSchedulePeriodModal = ({
             onClick={handleClose}
           >
             <motion.div
-              variants={createSchedulePeriodModalVariants}
+              variants={scheduleModalVariants}
               initial="hidden"
               animate="visible"
               exit="exit"

@@ -1,15 +1,15 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import {
-  containerVariants,
-  currentMealsSectionColors,
-  itemVariants,
-} from "@/data/staticData";
 import { motion } from "framer-motion";
-import { Baby, GraduationCap, Pen, Puzzle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { MdOutlineRestaurantMenu } from "react-icons/md";
-import { PiLego } from "react-icons/pi";
+import {
+  categoryOrder,
+  containerVariants,
+  getClassCategoryIcon,
+  itemVariants,
+  mealsSectionColors,
+} from "../../components/mealsStaticData";
 import ScheduledMenuCategoryCard from "./ScheduledMenuCategoryCard";
 import ScheduledMenusManagementModal from "./ScheduledMenusManagementModal";
 
@@ -55,25 +55,8 @@ const ScheduledMenusManagementPage = () => {
     }
   }, [user, isUpdated]);
 
-  const currentColors = currentMealsSectionColors[theme];
-
-  const getClassCategoryIcon = (spec) => {
-    switch (spec) {
-      case "BEBE":
-        return Baby;
-      case "PETIT":
-        return Puzzle;
-      case "MOYEN":
-        return PiLego;
-      case "GRAND":
-        return GraduationCap;
-      default:
-        return Pen;
-    }
-  };
-
-  const categoryOrder = ["BEBE", "PETIT", "MOYEN", "GRAND"];
-
+  const currentColors = mealsSectionColors[theme];
+  
   return (
     <>
       <motion.div

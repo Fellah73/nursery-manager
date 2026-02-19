@@ -1,6 +1,5 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import { containerVariants, itemVariants } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Album,
@@ -22,14 +21,16 @@ import React, { useEffect, useState } from "react";
 import { BsFillCalendarEventFill } from "react-icons/bs";
 import { CiCalendar, CiMapPin } from "react-icons/ci";
 import CalendarViewModal from "./CalendarViewModal";
-import HandleEventModal from "./HandleEventModal";
 import DeleteEventModal from "./DeleteEventModal";
 import EventMediaModal from "./EventMediaModal";
 import {
+  containerVariants,
   eventsSectionColors,
   eventsStats,
   eventTypeOptions,
+  itemVariants,
 } from "./EventsStaticData";
+import HandleEventModal from "./HandleEventModal";
 import SoonestBirthdaysModal from "./SoonestBirthdaysModal";
 import ViewEventModal from "./ViewEventModal";
 

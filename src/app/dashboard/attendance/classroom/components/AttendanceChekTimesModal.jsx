@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
+import { modalVariants } from "../../components/attendanceStaticData";
 import TimePicker from "./TimePicker";
 
 const CheckTimeModal = ({
@@ -142,28 +143,6 @@ const CheckTimeModal = ({
     setSuccess(false);
     setErrors({});
     onClose();
-  };
-
-  const modalVariants = {
-    hidden: { opacity: 0, scale: 0.9, y: 50 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        duration: 0.5,
-        bounce: 0.3,
-      },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.9,
-      y: 50,
-      transition: {
-        duration: 0.3,
-      },
-    },
   };
 
   return (

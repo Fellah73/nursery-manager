@@ -1,5 +1,10 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
+import { motion } from "framer-motion";
+import { AlertTriangle, Apple, Eye, LoaderCircle, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { CgBoy, CgGirl } from "react-icons/cg";
+import ViewMealModal from "./ViewMealModal";
 import {
   allergyIcons,
   categoryColors,
@@ -8,12 +13,7 @@ import {
   getCategoryIcon,
   mealColors,
   mealTypes,
-} from "@/data/staticData";
-import { motion } from "framer-motion";
-import { AlertTriangle, Apple, Eye, LoaderCircle, X } from "lucide-react";
-import { useEffect, useState } from "react";
-import { CgBoy, CgGirl } from "react-icons/cg";
-import ViewMealModal from "./ViewMealModal";
+} from "./mealsStaticData";
 
 const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
   const { user } = useUser();

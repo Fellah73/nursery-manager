@@ -1,14 +1,5 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import {
-  allergyIcons,
-  categoryColors,
-  dayLabels,
-  days,
-  getCategoryIcon,
-  mealColors,
-  mealTypes,
-} from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
@@ -25,6 +16,15 @@ import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
 import HandleMealModal from "./UpdateMealModal";
 import ViewMealModal from "./ViewMealModal";
+import {
+  allergyIcons,
+  categoryColors,
+  dayLabels,
+  days,
+  getCategoryIcon,
+  mealColors,
+  mealTypes,
+} from "./mealsStaticData";
 
 const UpdateMenuModal = ({
   isOpen,
@@ -240,7 +240,7 @@ const UpdateMenuModal = ({
 
       if (!response.ok) {
         const responseText = await response.text();
-        console.log('erreur update menu meals',responseText)
+        console.log("erreur update menu meals", responseText);
         return;
       }
 

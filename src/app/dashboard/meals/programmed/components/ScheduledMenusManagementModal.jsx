@@ -1,5 +1,4 @@
 import { useUser } from "@/contexts/UserContext";
-import { getCategoryIcon } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
@@ -11,9 +10,9 @@ import {
   Trash,
   X,
 } from "lucide-react";
-import { type } from "os";
 import { useState } from "react";
 import { MdRestaurantMenu } from "react-icons/md";
+import { getCategoryIcon, modalVariants2 } from "../../components/mealsStaticData";
 import { useMenuPDF } from "../../components/MenuPDF";
 import CreateScheduledMenuModal from "./CreateScheduledMenuPeriodModal";
 import UpdateScheduledMenuModal from "./UpdateScheduledMenuModal";
@@ -222,8 +221,12 @@ const ScheduledMenusManagementModal = ({
       return;
     }
     try {
-      console.log("Génération du PDF pour la catégorie:", category);
-      const result = await generatePDF(weeklyMenu, category, menuInfos , type="Scheduled");
+      const result = await generatePDF(
+        weeklyMenu,
+        category,
+        menuInfos,
+        "Scheduled"
+      );
       if (result.success) {
         console.log(`PDF généré: ${result.fileName}`);
       } else {
@@ -274,28 +277,6 @@ const ScheduledMenusManagementModal = ({
 
   const CategoryIcon = getCategoryIcon(category);
 
-  const modalVariants = {
-    hidden: { opacity: 0, scale: 0.9, y: 50 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        duration: 0.5,
-        bounce: 0.3,
-      },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.9,
-      y: 50,
-      transition: {
-        duration: 0.3,
-      },
-    },
-  };
-
   return (
     <>
       <AnimatePresence>
@@ -308,7 +289,7 @@ const ScheduledMenusManagementModal = ({
             onClick={handleClose}
           >
             <motion.div
-              variants={modalVariants}
+              variants={modalVariants2}
               initial="hidden"
               animate="visible"
               exit="exit"

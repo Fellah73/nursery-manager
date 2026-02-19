@@ -1,14 +1,8 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import {
-  containerVariants,
-  itemVariants,
-  schedulesSectionColors,
-} from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
-  Baby,
   Calendar,
   CalendarArrowUp,
   CalendarCog,
@@ -16,23 +10,20 @@ import {
   Edit3,
   Eye,
   GraduationCap,
-  Plus,
-  Users,
+  Plus
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-  BiSolidCircleHalf,
-  BiSolidCircleQuarter,
-  BiSolidCircleThreeQuarter,
-} from "react-icons/bi";
-import { CgBoy } from "react-icons/cg";
-import { FaCircle, FaRegCircle } from "react-icons/fa";
-import { GiGraduateCap } from "react-icons/gi";
-import { PiLego } from "react-icons/pi";
 import CreateSchedulePeriodModal from "./CreateSchedulePeriodModal";
 import { useSchedulePDF } from "./SchedulePDF";
 import UpdateScheduleModal from "./UpdateScheduleSlotsModal";
 import ViewScheduleSlotsModal from "./ViewScheduleSlotsModal";
+import {
+  containerVariants,
+  getCategoryIcon,
+  getRatioIcon,
+  itemVariants,
+  schedulesSectionColors,
+} from "./planningStaticData";
 
 const ScheduleManagementPage = () => {
   const { theme } = useTheme();
@@ -154,29 +145,6 @@ const ScheduleManagementPage = () => {
 
   const currentColors = schedulesSectionColors[theme];
 
-  const getCategoryIcon = (category) => {
-    switch (category) {
-      case "BEBE":
-        return Baby;
-      case "PETIT":
-        return PiLego;
-      case "MOYEN":
-        return CgBoy;
-      case "GRAND":
-        return GiGraduateCap;
-      default:
-        return Users;
-    }
-  };
-
-  const getRatioIcon = (assignments, capacity) => {
-    const ratio = assignments / capacity;
-    if (ratio == 0) return FaRegCircle;
-    if (ratio <= 0.25) return BiSolidCircleQuarter;
-    if (ratio < 0.5 && ratio >= 0.25) return BiSolidCircleHalf;
-    if (ratio < 0.75 && ratio >= 0.5) return BiSolidCircleThreeQuarter;
-    if (ratio >= 0.75 && ratio <= 1) return FaCircle;
-  };
 
   const handleExportPDF = async () => {
     if (!selectedScheduleDetails) {

@@ -1,24 +1,23 @@
 import { useTheme } from "@/contexts/ThemeContext";
-import { mealColors, suggestions } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Baby,
-  Beaker,
   Calendar,
   Check,
-  ChefHat,
   Coffee,
-  Cookie,
-  IceCreamBowl,
   Lightbulb,
   RefreshCw,
-  Salad,
   Save,
-  Soup,
-  UtensilsCrossed,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import {
+  componentLabels,
+  mealColors,
+  mealComponentIcons,
+  mealTypeIcons,
+  suggestions,
+} from "./mealsStaticData";
 
 const UpdateMealModal = ({
   isOpen,
@@ -34,30 +33,6 @@ const UpdateMealModal = ({
   const [saving, setSaving] = useState(false);
   const [saveSuccess, setSaveSuccess] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState({});
-
-  const mealTypeIcons = {
-    Breakfast: Coffee,
-    Lunch: UtensilsCrossed,
-    Gouter: Cookie,
-  };
-
-  const mealComponentIcons = {
-    drink: Beaker,
-    snack: Cookie,
-    starter: Soup,
-    main_course: ChefHat,
-    side_dish: Salad,
-    dessert: IceCreamBowl,
-  };
-
-  const componentLabels = {
-    drink: "Boisson",
-    snack: "Collation",
-    starter: "Entrée",
-    main_course: "Plat principal",
-    side_dish: "Accompagnement",
-    dessert: "Dessert",
-  };
 
   const getMealColor = (mealType) => {
     const isDark = theme === "dark";

@@ -1,5 +1,4 @@
 import { useUser } from "@/contexts/UserContext";
-import { getCategoryIcon } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
@@ -11,19 +10,11 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { formatDate, getCategoryIcon, scheduleModalVariants } from "../../components/planningStaticData";
 import { useSchedulePDF } from "../../components/SchedulePDF";
 import UpdateProgrammedScheduleSlotsModal from "./UpdateProgrammedScheduleSlotsModal";
 import ViewProgrammedScheduleSlotsModal from "./ViewProgrammedScheduleSlotsModal";
 
-const formatDate = (dateString) => {
-  if (!dateString) return "Non définie";
-  const date = new Date(dateString);
-  return date.toLocaleDateString("fr-FR", {
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-  });
-};
 
 const ScheduleItem = ({
   schedule,
@@ -260,27 +251,6 @@ const ProgrammedScheduleManagementModal = ({
 
   const CategoryIcon = getCategoryIcon(classroom?.category);
 
-  const modalVariants = {
-    hidden: { opacity: 0, scale: 0.9, y: 50 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        duration: 0.5,
-        bounce: 0.3,
-      },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.9,
-      y: 50,
-      transition: {
-        duration: 0.3,
-      },
-    },
-  };
 
   return (
     <>
@@ -294,7 +264,7 @@ const ProgrammedScheduleManagementModal = ({
             onClick={handleClose}
           >
             <motion.div
-              variants={modalVariants}
+              variants={scheduleModalVariants}
               initial="hidden"
               animate="visible"
               exit="exit"

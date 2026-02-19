@@ -15,23 +15,10 @@ import { useEffect, useState } from "react";
 import { FaHourglassEnd, FaHourglassStart } from "react-icons/fa";
 import { z } from "zod";
 import UpdateMenuModal from "./UpdateScheduledMenuModal";
-
-const convertDateFormat = (dateString) => {
-  if (!dateString) return dateString;
-
-  // Check if the date is already in yyyy-mm-dd format
-  if (/^\d{4}-\d{2}-\d{2}$/.test(dateString)) {
-    return dateString;
-  }
-
-  // Check if the date is in dd/mm/yyyy format
-  if (/^\d{2}\/\d{2}\/\d{4}$/.test(dateString)) {
-    const [day, month, year] = dateString.split("/");
-    return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
-  }
-
-  return dateString; // Return original if format is not recognized
-};
+import {
+  convertDateFormat,
+  modalVariants,
+} from "../../components/mealsStaticData";
 
 const createProgrammedMenuPeriodSchema = z.object({
   startDate: z
@@ -197,28 +184,6 @@ const CreateScheduledMenuModal = ({
     setSuccess(false);
     setErrors({});
     onClose();
-  };
-
-  const modalVariants = {
-    hidden: { opacity: 0, scale: 0.9, y: 50 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        duration: 0.5,
-        bounce: 0.3,
-      },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.9,
-      y: 50,
-      transition: {
-        duration: 0.3,
-      },
-    },
   };
 
   return (

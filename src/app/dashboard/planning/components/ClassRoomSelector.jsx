@@ -1,10 +1,10 @@
-import { categoryOptions } from "@/data/staticData";
 import { Frown } from "lucide-react";
 import { useState } from "react";
 import { FaPeopleGroup, FaPeopleRobbery } from "react-icons/fa6";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, School, User } from "lucide-react";
 import React from "react";
+import { categoryOptions } from "./planningStaticData";
 
 const ClassRoomSelect = ({
   value,

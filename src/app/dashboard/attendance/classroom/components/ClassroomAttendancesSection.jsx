@@ -1,18 +1,21 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import {
-  classroomsSectionColors,
-  containerVariants,
-  itemVariants,
-} from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
-import { Baby, Ban, ClockAlert, Pointer, Timer, Users } from "lucide-react";
+import { Ban, ClockAlert, Pointer, Timer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
 import { FaChild } from "react-icons/fa6";
-import { GiGraduateCap } from "react-icons/gi";
 import { MdDone } from "react-icons/md";
-import { PiLego } from "react-icons/pi";
+import {
+  attendanceSectionColors,
+  containerVariants,
+  getCategoryIcon,
+  getNiceDate,
+  getNiceTime,
+  getStatusIcon,
+  itemVariants,
+  statusLabels,
+} from "../../components/attendanceStaticData";
 import CheckTimeModal from "./AttendanceChekTimesModal";
 
 const ClassroomAttendancesSection = () => {
@@ -77,65 +80,7 @@ const ClassroomAttendancesSection = () => {
     setFilteredAttendances(filteredAttendances);
   }, [attendances, attendStatusFilter, genderFilter]);
 
-  const currentColors = classroomsSectionColors[theme];
-
-  const statusLabels = {
-    PRESENT: "Présent",
-    ABSENT: "Absent",
-    PENDING: "Pas Encore",
-    LATE: "En Retard",
-  };
-
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case "PRESENT":
-        return MdDone;
-      case "ABSENT":
-        return Ban;
-      case "PENDING":
-        return Timer;
-      case "LATE":
-        return ClockAlert;
-      default:
-        return Users;
-    }
-  };
-
-  const getCategoryIcon = (category) => {
-    switch (category) {
-      case "BEBE":
-        return Baby;
-      case "PETIT":
-        return PiLego;
-      case "MOYEN":
-        return CgBoy;
-      case "GRAND":
-        return GiGraduateCap;
-      default:
-        return Users;
-    }
-  };
-
-  const getNiceTime = (dateString) => {
-    if (!dateString) return "--:--";
-    const options = {
-      hour: "numeric",
-      minute: "numeric",
-    };
-    const date = new Date(dateString);
-    return date.toLocaleTimeString("fr-FR", options);
-  };
-
-  const getNiceDate = (dateString) => {
-    if (!dateString) return "--/--/----";
-    const options = {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    };
-    const date = new Date(dateString);
-    return date.toLocaleDateString("fr-FR", options);
-  };
+  const currentColors = attendanceSectionColors[theme];
 
   return (
     <>
@@ -288,7 +233,7 @@ const ClassroomAttendancesSection = () => {
                   <div
                     className={`h-3 rounded-full transition-all duration-300 
                       ${
-                        classroomsSectionColors[
+                        attendanceSectionColors[
                           theme === "light" ? "dark" : "light"
                         ].category["MOYEN"]
                       }`}
