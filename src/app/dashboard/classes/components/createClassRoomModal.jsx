@@ -3,11 +3,9 @@ import { useUser } from "@/contexts/UserContext";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
-  Baby,
   BookOpen,
   CheckCircle,
   ChevronDown,
-  GraduationCap,
   Plus,
   School,
   User,
@@ -16,11 +14,14 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BiSolidCategory } from "react-icons/bi";
-import { CgBoy } from "react-icons/cg";
 import { FaPeopleRobbery } from "react-icons/fa6";
 import { IoIosSettings } from "react-icons/io";
-import { PiLego } from "react-icons/pi";
 import { z } from "zod";
+import {
+  categoryOptions,
+  classRoomModalVariants,
+  mockTeachers,
+} from "./classesStaticData";
 
 const createUserSchema = z.object({
   name: z
@@ -62,68 +63,6 @@ const updateUserSchema = z.object({
     .optional(),
   teacherId: z.number().min(1, "L'ID de l'enseignant est requis").optional(),
 });
-
-const mockTeachers = [
-  {
-    id: "1",
-    name: "Marie",
-    family_name: "Dupont",
-    email: "marie.dupont@education.fr",
-    image: "https://images.unsplash.com/photo-1494790108755-2616c78d4de7?w=100",
-  },
-  {
-    id: "2",
-    name: "Jean",
-    family_name: "Martin",
-    email: "jean.martin@education.fr",
-    image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100",
-  },
-  {
-    id: "3",
-    name: "Sophie",
-    family_name: "Bernard",
-    email: "sophie.bernard@education.fr",
-    image: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100",
-  },
-  {
-    id: "4",
-    name: "Pierre",
-    family_name: "Dubois",
-    email: "pierre.dubois@education.fr",
-    image: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100",
-  },
-];
-
-const categoryOptions = [
-  {
-    value: "BEBE",
-    label: "Bébé",
-    icon: Baby,
-    color: "text-pink-500",
-    bgColor: "bg-pink-100 dark:bg-pink-900/30",
-  },
-  {
-    value: "PETIT",
-    label: "Petit",
-    icon: PiLego,
-    color: "text-blue-500",
-    bgColor: "bg-blue-100 dark:bg-blue-900/30",
-  },
-  {
-    value: "MOYEN",
-    label: "Moyen",
-    icon: CgBoy,
-    color: "text-green-500",
-    bgColor: "bg-green-100 dark:bg-green-900/30",
-  },
-  {
-    value: "GRAND",
-    label: "Grand",
-    icon: GraduationCap,
-    color: "text-purple-500",
-    bgColor: "bg-purple-100 dark:bg-purple-900/30",
-  },
-];
 
 const CustomCategorySelect = ({
   value,
@@ -506,6 +445,7 @@ const ClassRoomModal = ({ isOpen, onClose, setIsUpdated, type, classRoom }) => {
       return false;
     }
   };
+
   const getClassRoomIcon = (category) => {
     const categoryOption = categoryOptions.find(
       (option) => option.value === category
@@ -591,28 +531,6 @@ const ClassRoomModal = ({ isOpen, onClose, setIsUpdated, type, classRoom }) => {
     onClose();
   };
 
-  const modalVariants = {
-    hidden: { opacity: 0, scale: 0.9, y: 50 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        duration: 0.5,
-        bounce: 0.3,
-      },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.9,
-      y: 50,
-      transition: {
-        duration: 0.3,
-      },
-    },
-  };
-
   return (
     <AnimatePresence>
       {isOpen && (
@@ -624,7 +542,7 @@ const ClassRoomModal = ({ isOpen, onClose, setIsUpdated, type, classRoom }) => {
           onClick={handleClose}
         >
           <motion.div
-            variants={modalVariants}
+            variants={classRoomModalVariants}
             initial="hidden"
             animate="visible"
             exit="exit"

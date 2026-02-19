@@ -1,6 +1,5 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import { categoryOptions } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
@@ -12,13 +11,13 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-  BiSolidCircle,
-  BiSolidCircleHalf,
-  BiSolidCircleQuarter,
-  BiSolidCircleThreeQuarter,
-} from "react-icons/bi";
 import { CgBoy } from "react-icons/cg";
+import {
+  categoryOptions,
+  getCapacityIcon,
+  getRatioString,
+  transfertModalVariants,
+} from "../../../components/classesStaticData";
 
 const ClassRoomSelect = ({
   value,
@@ -34,22 +33,6 @@ const ClassRoomSelect = ({
   const selectedClassRoom = availableClassRooms.find(
     (classRoom) => classRoom === value
   );
-
-  const getRatioString = (assignments, capacity) => {
-    const ratio = assignments / capacity;
-    if (ratio == 0) return "EMPTY";
-    if (ratio <= 0.25) return "QUARTER";
-    if (ratio < 0.5 && ratio >= 0.25) return "HALF";
-    if (ratio < 0.75 && ratio >= 0.5) return "THREE_QUARTER";
-    if (ratio >= 0.75 && ratio <= 1) return "FULL";
-  };
-
-  const getCapacityIcon = (capacity) => {
-    if (capacity <= 5) return BiSolidCircleQuarter;
-    if (capacity <= 10 && capacity > 5) return BiSolidCircleHalf;
-    if (capacity <= 15 && capacity > 10) return BiSolidCircleThreeQuarter;
-    return BiSolidCircle;
-  };
 
   const SelectedRatioIcon = getCapacityIcon(
     classRoom?._count?.assignments || 0
@@ -318,28 +301,6 @@ const TransfertChildModal = ({
     onClose();
   };
 
-  const modalVariants = {
-    hidden: { opacity: 0, scale: 0.9, y: 50 },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        duration: 0.5,
-        bounce: 0.3,
-      },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.9,
-      y: 50,
-      transition: {
-        duration: 0.3,
-      },
-    },
-  };
-
   return (
     <AnimatePresence>
       {isOpen && (
@@ -351,7 +312,7 @@ const TransfertChildModal = ({
           onClick={handleClose}
         >
           <motion.div
-            variants={modalVariants}
+            variants={transfertModalVariants}
             initial="hidden"
             animate="visible"
             exit="exit"

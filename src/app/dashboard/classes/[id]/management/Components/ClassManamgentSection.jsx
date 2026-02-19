@@ -1,23 +1,15 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import { assignmentsColors as colors } from "@/data/staticData";
-import {
-  ArrowRightLeft,
-  Baby,
-  BarChart3,
-  Building,
-  Calendar,
-  Check,
-  GraduationCap,
-  Users,
-} from "lucide-react";
+import { motion } from "framer-motion";
+import { BarChart3, Building, Check, GraduationCap, Users } from "lucide-react";
 import { useEffect, useState } from "react";
-import { CgBoy } from "react-icons/cg";
-import { GiGraduateCap } from "react-icons/gi";
-import { PiLego } from "react-icons/pi";
+import {
+  assignmentsColors as colors,
+  getCategoryIcon,
+  tabs,
+} from "../../../components/classesStaticData";
 import ChildrenAssignmentsSection from "./childrenAssignmentsSection";
 import Schedule from "./ClassroomSchedule";
-import { motion } from "framer-motion";
 
 const ManagementSection = ({ classId }) => {
   const { theme } = useTheme();
@@ -61,41 +53,11 @@ const ManagementSection = ({ classId }) => {
 
   const currentColors = colors[theme];
 
-  const getCategoryIcon = (category) => {
-    switch (category) {
-      case "BEBE":
-        return Baby;
-      case "PETIT":
-        return PiLego;
-      case "MOYEN":
-        return CgBoy;
-      case "GRAND":
-        return GiGraduateCap;
-      default:
-        return Users;
-    }
-  };
-
   if (!classRoomInfo) {
     return <div>Loading...</div>;
   }
 
   const CategoryIcon = getCategoryIcon(classRoomInfo.category);
-
-  const tabs = [
-    {
-      id: "assignments",
-      label: "Assignations",
-      icon: ArrowRightLeft,
-      description: "Gestion des enfants assignés",
-    },
-    {
-      id: "schedule",
-      label: "Schedule",
-      icon: Calendar,
-      description: "Planning et horaires",
-    },
-  ];
 
   return (
     <div

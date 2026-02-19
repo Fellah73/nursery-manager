@@ -3,18 +3,14 @@ import { useUser } from "@/contexts/UserContext";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
-  Baby,
   CheckCircle,
   School,
   Shield,
   Trash2,
-  Users,
-  X,
+  X
 } from "lucide-react";
 import { useState } from "react";
-import { CgBoy } from "react-icons/cg";
-import { GiGraduateCap } from "react-icons/gi";
-import { PiLego } from "react-icons/pi";
+import { contentVariants, getCategoryIcon, modalVariants, warningIconVariants } from "./classesStaticData";
 
 const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
   const { theme } = useTheme();
@@ -22,71 +18,6 @@ const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
 
   const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-
-  const modalVariants = {
-    hidden: {
-      opacity: 0,
-      scale: 0.8,
-      y: 50,
-      rotateX: -15,
-    },
-    visible: {
-      opacity: 1,
-      scale: 1,
-      y: 0,
-      rotateX: 0,
-      transition: {
-        type: "spring",
-        duration: 0.6,
-        bounce: 0.3,
-      },
-    },
-    exit: {
-      opacity: 0,
-      scale: 0.8,
-      y: 50,
-      rotateX: 15,
-      transition: {
-        duration: 0.4,
-        ease: "easeInOut",
-      },
-    },
-  };
-
-  const warningIconVariants = {
-    initial: { scale: 0, rotate: -180 },
-    animate: {
-      scale: 1,
-      rotate: 0,
-      transition: {
-        type: "spring",
-        duration: 0.8,
-        bounce: 0.6,
-        delay: 0.2,
-      },
-    },
-    pulse: {
-      scale: [1, 1.1, 1],
-      transition: {
-        duration: 2,
-        repeat: Infinity,
-        ease: "easeInOut",
-      },
-    },
-  };
-
-  const contentVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: (i) => ({
-      opacity: 1,
-      y: 0,
-      transition: {
-        delay: i * 0.1 + 0.3,
-        duration: 0.5,
-        ease: "easeOut",
-      },
-    }),
-  };
 
   const handleDelete = async () => {
     setIsLoading(true);
@@ -131,21 +62,6 @@ const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
   const handleClose = () => {
     setSuccess(false);
     onClose();
-  };
-
-  const getCategoryIcon = (category) => {
-    switch (category) {
-      case "BEBE":
-        return Baby;
-      case "PETIT":
-        return PiLego;
-      case "MOYEN":
-        return CgBoy;
-      case "GRAND":
-        return GiGraduateCap;
-      default:
-        return Users;
-    }
   };
 
   const CategoryIcon = getCategoryIcon(classroom.category);
@@ -279,10 +195,7 @@ const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
 
             {/* Contenu principal */}
             {!success && (
-              <div
-                className="p-6 space-y-6"
-                style={{ pointerEvents: "auto" }}
-              >
+              <div className="p-6 space-y-6" style={{ pointerEvents: "auto" }}>
                 {/* Informations de la classe */}
                 <motion.div
                   variants={contentVariants}
