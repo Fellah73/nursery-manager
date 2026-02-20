@@ -52,6 +52,7 @@ export const ResetPasswordForm = () => {
   const [newPassword, setNewPassword] = useState("");
   const { toast } = useToast();
   const router = useRouter();
+
   const handlePasswordReset = async (validatedData) => {
     switch (steps) {
       case 1:

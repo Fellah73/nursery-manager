@@ -8,11 +8,12 @@ import {
   Mail,
   Sparkles,
   Star,
-  User
+  User,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { z } from "zod";
+
 const loginSchema = z.object({
   email: z
     .string()
@@ -49,7 +50,8 @@ export const LoginFormNursery = ({ toggleForm }) => {
   const router = useRouter();
   const handleLogin = async (validatedData) => {
     try {
-      const backendUrl = process.env.NEXT_PUBLIC_BACK_URL || "http://localhost:3001";
+      const backendUrl =
+        process.env.NEXT_PUBLIC_BACK_URL || "http://localhost:3001";
       const response = await fetch(`${backendUrl}/auth/login`, {
         method: "POST",
         headers: {
@@ -63,7 +65,7 @@ export const LoginFormNursery = ({ toggleForm }) => {
       });
 
       const data = await response.json();
-    
+
       console.log("Réponse du serveur:", data);
       if (data.success) {
         console.log("Connexion réussie:", data);
@@ -75,7 +77,7 @@ export const LoginFormNursery = ({ toggleForm }) => {
           animation: "bounce",
           duration: 4000,
         });
-         router.push("/dashboard");
+        router.push("/dashboard");
       } else {
         toast({
           title: "Oups, petit problème !",
