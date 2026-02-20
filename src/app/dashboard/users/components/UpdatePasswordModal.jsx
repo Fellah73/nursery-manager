@@ -1,22 +1,25 @@
-import React from "react";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useUser } from "@/contexts/UserContext";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  AlertCircle,
+  CheckCircle,
   Eye,
   EyeOff,
   Lock,
+  LockIcon,
   Shield,
   X,
-  CheckCircle,
-  AlertCircle,
-  LockIcon,
 } from "lucide-react";
-import {modalVariants, overlayVariants, updatePasswordModalColors} from "@/data/staticData";
 import { useState } from "react";
-import { useTheme } from "@/contexts/ThemeContext";
 import { z } from "zod";
-import { useUser } from "@/contexts/UserContext";
+import {
+  modalVariants,
+  overlayVariants,
+  updatePasswordModalColors,
+} from "./usersStaticData";
 
- const passwordSchema = z
+const passwordSchema = z
   .object({
     newPassword: z
       .string()
@@ -49,7 +52,6 @@ const PasswordUpdateModal = ({ isOpen, onClose, user }) => {
 
   const { user: currentUser } = useUser();
 
-  
   const currentColors = updatePasswordModalColors[theme];
 
   const validatePasswords = () => {
@@ -167,7 +169,6 @@ const PasswordUpdateModal = ({ isOpen, onClose, user }) => {
 
     return baseClass;
   };
-
 
   return (
     <AnimatePresence>
@@ -402,6 +403,7 @@ const PasswordUpdateModal = ({ isOpen, onClose, user }) => {
               <div className="flex items-center justify-end space-x-4 pt-4">
                 {!success && (
                   <>
+                    {/* Close Button */}
                     <motion.button
                       type="button"
                       whileHover={{ scale: 1.05 }}
@@ -413,6 +415,7 @@ const PasswordUpdateModal = ({ isOpen, onClose, user }) => {
                       Annuler
                     </motion.button>
 
+                    {/* Submit Button */}
                     <motion.button
                       type="submit"
                       whileHover={{ scale: 1.05 }}

@@ -2,6 +2,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { motion } from "framer-motion";
 import { CgBoy, CgGirl } from "react-icons/cg";
 import { FaChildren } from "react-icons/fa6";
+import { EnhancedChildrenColors } from "./overviewStaticData";
 
 const EnhancedChildrenCard = ({ childrensData }) => {
   const { theme } = useTheme();
@@ -17,72 +18,7 @@ const EnhancedChildrenCard = ({ childrensData }) => {
       100
   );
 
-  const colors = {
-    light: {
-      bg: "bg-pink-50",
-      card: "bg-pink-100 backdrop-blur-xl",
-      border: "border-pink-300",
-      text: {
-        primary: "text-gray-800",
-        secondary: "text-gray-600",
-        accent: "text-emerald-700",
-      },
-      hover: "hover:shadow-xl hover:shadow-emerald-100/50",
-      gradient: {
-        primary: "from-emerald-500 to-teal-500",
-        secondary: "from-gray-100 to-gray-200",
-      },
-      sections: {
-        boys: {
-          bg: "bg-gradient-to-r from-blue-50/80 to-cyan-50/80 backdrop-blur-sm",
-          border: "border-blue-200/50",
-          icon: "from-blue-500 to-cyan-500",
-          text: "text-blue-600",
-          badge: "bg-blue-100/80",
-        },
-        girls: {
-          bg: "bg-gradient-to-r from-pink-50/80 to-rose-50/80 backdrop-blur-sm",
-          border: "border-pink-200/50",
-          icon: "from-pink-400 to-rose-400",
-          text: "text-pink-600",
-          badge: "bg-pink-100/80",
-        },
-      },
-    },
-    dark: {
-      bg: "bg-gradient-to-b from-gray-900 via-slate-900 to-gray-900",
-      card: "bg-gray-800/95 backdrop-blur-xl",
-      border: "border-gray-700",
-      text: {
-        primary: "text-gray-100",
-        secondary: "text-gray-300",
-        accent: "text-emerald-400",
-      },
-      hover: "hover:shadow-xl hover:shadow-emerald-900/50",
-      gradient: {
-        primary: "from-emerald-500 to-teal-500",
-        secondary: "from-gray-700 to-gray-800",
-      },
-      sections: {
-        boys: {
-          bg: "bg-gradient-to-r from-blue-900/40 to-cyan-900/40 backdrop-blur-sm",
-          border: "border-blue-400/30",
-          icon: "from-blue-400 to-cyan-400",
-          text: "text-blue-300",
-          badge: "bg-blue-900/60",
-        },
-        girls: {
-          bg: "bg-gradient-to-r from-pink-900/40 to-rose-900/40 backdrop-blur-sm",
-          border: "border-pink-400/30",
-          icon: "from-pink-400 to-rose-400",
-          text: "text-pink-300",
-          badge: "bg-pink-900/60",
-        },
-      },
-    },
-  };
-
-  const currentColors = colors[theme];
+  const currentColors = EnhancedChildrenColors[theme];
 
   return (
     <motion.div
@@ -137,14 +73,18 @@ const EnhancedChildrenCard = ({ childrensData }) => {
 
           <div className="text-center">
             <motion.h2
-              className={`text-4xl sm:text-5xl font-bold ${theme === "dark" ? "text-emerald-300" : "text-emerald-500"} mb-2`}
+              className={`text-4xl sm:text-5xl font-bold ${
+                theme === "dark" ? "text-emerald-300" : "text-emerald-500"
+              } mb-2`}
               animate={{ scale: [1, 1.02, 1] }}
               transition={{ duration: 3, repeat: Infinity }}
             >
               {childrensData.totalChildren}
             </motion.h2>
             <p
-              className={`text-base sm:text-lg font-medium  tracking-widest ${theme === "dark" ? "text-emerald-300" : "text-emerald-500"}`}
+              className={`text-base sm:text-lg font-medium  tracking-widest ${
+                theme === "dark" ? "text-emerald-300" : "text-emerald-500"
+              }`}
             >
               Enfants inscrits
             </p>

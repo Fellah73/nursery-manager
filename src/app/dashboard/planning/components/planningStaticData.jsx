@@ -227,6 +227,14 @@ export const categoriesIcons = {
 
 export const days = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY"];
 
+export const dayMapping = {
+  SUNDAY: "Dimanche",
+  MONDAY: "Lundi",
+  TUESDAY: "Mardi",
+  WEDNESDAY: "Mercredi",
+  THURSDAY: "Jeudi",
+};
+
 // functions
 export const getCategoryIcon = (category) => {
   switch (category) {

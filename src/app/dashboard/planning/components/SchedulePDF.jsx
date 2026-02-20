@@ -8,7 +8,7 @@ import {
   pdf,
 } from "@react-pdf/renderer";
 import { SchedulePDFTimeSlots } from "./SchedulesTiming";
-import { dayMapping } from "@/data/staticData";
+import { dayMapping } from "./planningStaticData";
 
 const styles = StyleSheet.create({
   page: {

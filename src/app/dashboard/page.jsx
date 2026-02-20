@@ -2,9 +2,9 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { AnimatePresence } from "framer-motion";
 import { useState } from "react";
-import EnfantsCards from "./components/childrenSections";
-import NurseryOverviewNavbar from "./components/navbar";
-import StaffCards from "./components/staffSection";
+import EnfantsCards from "./components/ChildrenSections";
+import NurseryOverviewNavbar from "./components/Navbar";
+import StaffCards from "./components/StaffSection";
 
 export default function page() {
   const { theme } = useTheme();

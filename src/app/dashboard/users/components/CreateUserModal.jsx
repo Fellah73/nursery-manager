@@ -1,10 +1,5 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import {
-  createUserModalColors,
-  modalVariants,
-  overlayVariants,
-} from "@/data/staticData";
 import { useEdgeStore } from "@/lib/edgestore";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -28,8 +23,12 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { FaGenderless } from "react-icons/fa";
-
 import { z } from "zod";
+import {
+  createUserModalColors,
+  modalVariants,
+  overlayVariants,
+} from "./usersStaticData";
 
 const createUserSchema = z
   .object({
@@ -766,6 +765,7 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
                     </div>
                   </div>
 
+                  {/* Gender & Role */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Gender */}
                     <div>
@@ -866,6 +866,7 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
                     </div>
                   </div>
 
+                  {/* Phone & Address */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Phone */}
                     <div>
@@ -973,6 +974,7 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
 
                   {/* Action Buttons */}
                   <div className="flex justify-end space-x-4 pt-4">
+                    {/* Cancel Button */}
                     <motion.button
                       type="button"
                       whileHover={{ scale: 1.05 }}
@@ -983,6 +985,8 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
                     >
                       Annuler
                     </motion.button>
+
+                    {/* Submit Button */}
                     <motion.button
                       type="submit"
                       whileHover={{ scale: 1.05 }}

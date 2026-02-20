@@ -1,21 +1,20 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import {
-  editChildMedicalInfoColors,
-  modalVariants,
-  overlayVariants,
-} from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   CheckCircle,
   Plus,
-  Rows4,
   Save,
-  Scroll,
-  Stethoscope,
-  X,
+  X
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import {
+  editChildMedicalInfoColors,
+  getIconBackground,
+  getModalConfig,
+  modalVariants,
+  overlayVariants,
+} from "../../components/childrenStaticData";
 
 const EditMedicalModal = ({
   isOpen,
@@ -58,39 +57,6 @@ const EditMedicalModal = ({
   }, [childData, isOpen, type]);
 
   const currentColors = editChildMedicalInfoColors[theme];
-
-  const getModalConfig = () => {
-    switch (type) {
-      case "notes":
-        return {
-          title: "Modifier les Notes",
-          icon: <Scroll className="w-6 h-6 text-fuchsia-600" />,
-          placeholder: "Ajouter une note...",
-          emptyMessage: "Aucune note ajoutée",
-        };
-      case "special_needs":
-        return {
-          title: "Modifier les Besoins Spéciaux",
-          icon: <Rows4 className="w-6 h-6 text-emerald-600" />,
-          placeholder: "Ajouter un besoin spécial...",
-          emptyMessage: "Aucun besoin spécial spécifié",
-        };
-      case "medical_info":
-        return {
-          title: "Modifier les Maladies",
-          icon: <Stethoscope className="w-6 h-6 text-violet-600" />,
-          placeholder: "Ajouter une allergie/maladie...",
-          emptyMessage: "Aucune allergie/maladie répertoriée",
-        };
-      default:
-        return {
-          title: "Modifier les Informations",
-          icon: <Stethoscope className="w-6 h-6 text-blue-600" />,
-          placeholder: "Ajouter une information...",
-          emptyMessage: "Aucune information",
-        };
-    }
-  };
 
   const addItem = () => {
     if (!newItem.trim()) return;
@@ -197,26 +163,7 @@ const EditMedicalModal = ({
     onClose();
   };
 
-  const config = getModalConfig();
-
-  const getIconBackground = () => {
-    if (type === "notes") {
-      return theme === "dark"
-        ? "bg-fuchsia-900/40 border-fuchsia-700"
-        : "bg-fuchsia-100 border-fuchsia-200";
-    } else if (type === "special_needs") {
-      return theme === "dark"
-        ? "bg-emerald-900/40 border-emerald-700"
-        : "bg-emerald-100 border-emerald-200";
-    } else if (type === "medical_info") {
-      return theme === "dark"
-        ? "bg-violet-900/40 border-violet-700"
-        : "bg-violet-100 border-violet-200";
-    }
-    return theme === "dark"
-      ? "bg-blue-900/40 border-blue-700"
-      : "bg-blue-100 border-blue-200";
-  };
+  const config = getModalConfig(type);
 
   return (
     <AnimatePresence>
@@ -242,7 +189,10 @@ const EditMedicalModal = ({
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
                   <div
-                    className={`p-3 rounded-2xl ${getIconBackground()} border`}
+                    className={`p-3 rounded-2xl ${getIconBackground(
+                      type,
+                      theme
+                    )} border`}
                   >
                     {config.icon}
                   </div>

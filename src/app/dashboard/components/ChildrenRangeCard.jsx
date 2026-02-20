@@ -2,6 +2,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { motion } from "framer-motion";
 import { Baby, Calendar, CalendarRange, Users } from "lucide-react";
 import { useState } from "react";
+import { AgeDistributionColors } from "./overviewStaticData";
 
 const AgeDistributionCard = ({ childrenData }) => {
   const { theme } = useTheme();
@@ -31,46 +32,7 @@ const AgeDistributionCard = ({ childrenData }) => {
     },
   };
 
-  const colors = {
-    light: {
-      bg: "bg-pink-50",
-      card: "bg-pink-100 backdrop-blur-xl",
-      border: "border-pink-300",
-      text: {
-        primary: "text-gray-800",
-        secondary: "text-gray-600",
-        accent: "text-emerald-700",
-      },
-      hover: "hover:shadow-xl hover:shadow-emerald-100/50",
-      gradient: {
-        primary: "from-emerald-500 to-teal-500",
-        secondary: "from-gray-100 to-gray-200",
-      },
-      progressBg: "bg-gray-200/50",
-      categoryBg: "bg-gradient-to-r from-gray-50/80 to-slate-50/80",
-      categoryBorder: "border-gray-200/50",
-    },
-    dark: {
-      bg: "bg-gradient-to-b from-gray-900 via-slate-900 to-gray-900",
-      card: "bg-gray-800/95 backdrop-blur-xl",
-      border: "border-gray-700",
-      text: {
-        primary: "text-gray-100",
-        secondary: "text-gray-300",
-        accent: "text-emerald-400",
-      },
-      hover: "hover:shadow-xl hover:shadow-emerald-900/50",
-      gradient: {
-        primary: "from-emerald-500 to-teal-500",
-        secondary: "from-gray-700 to-gray-800",
-      },
-      progressBg: "bg-gray-700/50",
-      categoryBg: "bg-gradient-to-r from-gray-800/50 to-slate-800/50",
-      categoryBorder: "border-gray-600/30",
-    },
-  };
-
-  const currentColors = colors[theme];
+  const currentColors = AgeDistributionColors[theme];
 
   const gradients = [
     {

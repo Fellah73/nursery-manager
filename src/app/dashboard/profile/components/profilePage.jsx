@@ -1,27 +1,26 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import {
-  containerVariants,
-  itemVariants,
-  profileColors,
-} from "@/data/staticData";
 import { useEdgeStore } from "@/lib/edgestore";
 import { motion } from "framer-motion";
 import {
   AlertCircle,
   Camera,
   CheckCircle,
-  Crown,
   Edit3,
   Mail,
   Save,
-  Shield,
   User,
   X,
 } from "lucide-react";
 import { useRef, useState } from "react";
-import { RiParentFill } from "react-icons/ri";
 import { z } from "zod";
+import {
+  containerVariants,
+  getRoleIcon,
+  getRoleLabel,
+  itemVariants,
+  profileColors,
+} from "./profileStaticData";
 
 const userDataSchema = z.object({
   name: z
@@ -72,32 +71,6 @@ const ProfilePage = () => {
   const [editedData, setEditedData] = useState(null);
 
   const currentColors = profileColors[theme];
-
-  const getRoleIcon = (role) => {
-    switch (role) {
-      case "SUPER_ADMIN":
-        return Crown;
-      case "ADMIN":
-        return Shield;
-      case "PARENT":
-        return RiParentFill;
-      default:
-        return User;
-    }
-  };
-
-  const getRoleLabel = (role) => {
-    switch (role) {
-      case "SUPER_ADMIN":
-        return "Super Admin";
-      case "ADMIN":
-        return "Admin";
-      case "PARENT":
-        return "Parent";
-      default:
-        return "Utilisateur";
-    }
-  };
 
   const handleImageUpload = (event) => {
     const file = event.target.files[0];
@@ -298,6 +271,18 @@ const ProfilePage = () => {
       <span>{message}</span>
     </motion.div>
   );
+
+  if (!user) {
+    return (
+      <div
+        className={`h-[2000px] ${currentColors.bg} p-4 md:p-6 transition-all duration-500`}
+      >
+        <p className="text-center text-gray-500">
+          Chargement des données utilisateur...
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div

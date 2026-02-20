@@ -1,10 +1,5 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import {
-  editChildContactModal,
-  modalVariants,
-  overlayVariants,
-} from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
@@ -17,6 +12,11 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
+import {
+  editChildContactModal,
+  modalVariants,
+  overlayVariants,
+} from "../../components/childrenStaticData";
 
 const contactSchema = z.object({
   emergency_contact: z.string().min(1, "Le contact d'urgence est requis"),
@@ -24,8 +24,7 @@ const contactSchema = z.object({
     .string()
     .min(10, "Le numéro de téléphone d'urgence doit contenir 10 chiffres")
     .refine((value) => /^(05|06|07)[0-9]{8}$/.test(value), {
-      message:
-        "Le numéro doit commencer par 05, 06 ou 07 puis 8 chiffres",
+      message: "Le numéro doit commencer par 05, 06 ou 07 puis 8 chiffres",
     }),
   secondary_emergency_contact: z.string().optional(),
   secondary_emergency_phone: z

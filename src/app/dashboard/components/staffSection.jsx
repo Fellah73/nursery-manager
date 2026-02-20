@@ -2,14 +2,7 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
-import {
-  FaUserShield,
-  FaChalkboardTeacher,
-  FaUsers,
-  FaCrown,
-  FaGraduationCap,
-  FaHeart,
-} from "react-icons/fa";
+import { staffCards, staffColors } from "./overviewStaticData";
 
 const StaffCards = () => {
   const { theme } = useTheme();
@@ -53,108 +46,7 @@ const StaffCards = () => {
     console.log("Staff Data:", staffData);
   }, [staffData]);
 
-  const colors = {
-    light: {
-      bg: "bg-pink-200",
-      text: {
-        primary: "text-gray-800",
-        secondary: "text-gray-600",
-      },
-    },
-    dark: {
-      bg: "bg-gradient-to-br from-gray-900 to-slate-900",
-      text: {
-        primary: "text-gray-100",
-        secondary: "text-gray-300",
-      },
-    },
-  };
-
-  const currentColors = colors[theme];
-
-  const staffCards = [
-    {
-      id: "admins",
-      title: "Administrateurs",
-      count: staffData?.byRole?.admins || 0,
-      image: "/dashboard/overview/admin.png",
-      mainIcon: FaUserShield,
-      decorativeIcons: [FaCrown, FaUserShield],
-      colors: {
-        light: {
-          card: "bg-gradient-to-br from-pink-100 to-pink-100",
-          border: "border-pink-50",
-          accent: "text-pink-600",
-          iconBg: "bg-gradient-to-r from-pink-400 to-pink-300",
-          countBg: "bg-pink-400/10",
-          decorative: "text-pink-300/30",
-        },
-        dark: {
-          card: "bg-gradient-to-br from-pink-500/20 to-pink-900/20",
-          border: "border-pink-500/30",
-          accent: "text-pink-400",
-          iconBg: "bg-gradient-to-r from-pink-600 to-pink-500",
-          countBg: "bg-pink-500/20",
-          decorative: "text-pink-400/20",
-        },
-      },
-      delay: 0.1,
-    },
-    {
-      id: "teachers",
-      title: "Enseignants",
-      count: staffData?.byRole?.teachers || 0,
-      image: "/dashboard/overview/teacher.png",
-      mainIcon: FaChalkboardTeacher,
-      decorativeIcons: [FaGraduationCap, FaChalkboardTeacher],
-      colors: {
-        light: {
-          card: "bg-gradient-to-br from-emerald-100 to-emerald-100",
-          border: "border-emerald-200",
-          accent: "text-emerald-600",
-          iconBg: "bg-gradient-to-r from-emerald-500 to-emerald-500",
-          countBg: "bg-emerald-500/10",
-          decorative: "text-emerald-300/30",
-        },
-        dark: {
-          card: "bg-gradient-to-br from-emerald-900/20 to-emerald-900/20",
-          border: "border-emerald-500/30",
-          accent: "text-emerald-400",
-          iconBg: "bg-gradient-to-r from-emerald-600 to-emerald-600",
-          countBg: "bg-emerald-500/20",
-          decorative: "text-emerald-400/20",
-        },
-      },
-      delay: 0.3,
-    },
-    {
-      id: "parents",
-      title: "Parents",
-      count: staffData?.byRole?.parents || 0,
-      image: "/dashboard/overview/parent.png",
-      mainIcon: FaUsers,
-      decorativeIcons: [FaHeart, FaUsers],
-      colors: {
-        light: {
-          card: "bg-gradient-to-br from-blue-100 to-cyan-100",
-          border: "border-blue-200",
-          accent: "text-blue-600",
-          iconBg: "bg-gradient-to-r from-blue-500 to-cyan-500",
-          countBg: "bg-blue-500/10",
-          decorative: "text-blue-300/30",
-        },
-        dark: {
-          card: "bg-gradient-to-br from-blue-900/20 to-cyan-900/20",
-          border: "border-blue-500/30",
-          accent: "text-blue-400",
-          iconBg: "bg-gradient-to-r from-blue-600 to-cyan-600",
-          countBg: "bg-blue-500/20",
-          decorative: "text-blue-400/20",
-        },
-      },
-      delay: 0.5,
-    },
-  ];
+  const currentColors = staffColors[theme];
 
   return (
     <div className={`min-h-screen ${currentColors.bg} p-6`}>
@@ -249,7 +141,7 @@ const StaffCards = () => {
                         animate={{ scale: [1, 1.1, 1] }}
                         transition={{ duration: 3, repeat: Infinity }}
                       >
-                        {card.count}
+                        {staffData?.byRole?.[card.id] || 0}
                       </motion.div>
                       <p
                         className={`${currentColors.text.secondary} font-medium tracking-wider text-sm`}
@@ -294,12 +186,12 @@ const StaffCards = () => {
                       animate={{ scale: [1, 1.1, 1] }}
                       transition={{ duration: 3, repeat: Infinity }}
                     >
-                      {card.count}
+                      {staffData?.byRole?.[card.id] || 0}
                     </motion.div>
                     <p
                       className={`${currentColors.text.secondary} font-medium tracking-wider text-lg`}
                     >
-                      {card.count <= 1
+                      {staffData?.byRole?.[card.id] <= 1
                         ? card.title.slice(0, -1) // Remove the last letter for singular form
                         : card.title}
                     </p>

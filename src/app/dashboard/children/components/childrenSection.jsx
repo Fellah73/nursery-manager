@@ -1,17 +1,10 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import {
-  ChildrenSectionColors,
-  containerVariants,
-  itemVariants,
-} from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Baby,
   Cake,
   CalendarIcon,
-  ChevronRight,
-  Crown,
   Mars,
   Plus,
   Search,
@@ -20,6 +13,16 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
+import {
+  actionButtons,
+  ChildrenSectionColors,
+  containerVariants,
+  formatDate,
+  getAge,
+  getGenderIcon,
+  itemVariants,
+  roleLabels,
+} from "./childrenStaticData";
 import CreateChildModal from "./createChildModal";
 
 const ChildrenManagementPage = () => {
@@ -145,46 +148,6 @@ const ChildrenManagementPage = () => {
   }, [children, searchTerm, search]);
 
   const currentColors = ChildrenSectionColors[theme];
-
-  const roleLabels = {
-    H: "Garçon",
-    F: "Fille",
-  };
-
-  const getGenderIcon = (gender) => {
-    switch (gender) {
-      case "H":
-        return Mars;
-      case "F":
-        return Venus;
-      default:
-        return Crown;
-    }
-  };
-
-  const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    const options = {
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    };
-    return date.toLocaleDateString("fr-FR", options).replace(/\//g, "-");
-  };
-
-  const getAge = (birthDate) => {
-    const today = new Date();
-    const birth = new Date(birthDate);
-    let age = today.getFullYear() - birth.getFullYear();
-    const monthDiff = today.getMonth() - birth.getMonth();
-    if (
-      monthDiff < 0 ||
-      (monthDiff === 0 && today.getDate() < birth.getDate())
-    ) {
-      age--;
-    }
-    return age;
-  };
 
   return (
     <>
@@ -439,10 +402,6 @@ const ChildrenManagementPage = () => {
                           child.gender ?? child.role
                         );
 
-                        const actionButtons = [
-                          { icon: ChevronRight, title: "Détails" },
-                        ];
-
                         return (
                           <motion.tr
                             key={child.id}
@@ -629,6 +588,7 @@ const ChildrenManagementPage = () => {
         </div>
       </motion.div>
 
+      {/* Create Child Modal */}
       {showCreateModal && (
         <CreateChildModal
           isOpen={showCreateModal}

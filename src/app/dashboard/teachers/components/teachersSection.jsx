@@ -1,32 +1,32 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import {
-  containerVariants,
-  itemVariants,
-  teachersSectionColors,
-} from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Baby,
   BookMarked,
   Edit3,
-  Frown,
   GraduationCap,
   Lock,
   Pen,
   Plus,
   Puzzle,
   Search,
-  User,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { FaPeopleGroup, FaPeopleRobbery } from "react-icons/fa6";
 import { GiGraduateCap } from "react-icons/gi";
 import { PiLego } from "react-icons/pi";
 import CreateUserModal from "../../users/components/CreateUserModal";
 import PasswordUpdateModal from "../../users/components/UpdatePasswordModal";
 import UpdateProfileModal from "../../users/components/UpdateProfileModal";
+import {
+  actionButtons,
+  containerVariants,
+  getClassCategoryIcon,
+  getInCareIcon,
+  itemVariants,
+  teachersSectionColors,
+} from "./teachersStaticData";
 
 const TeachersManagementPage = () => {
   const { theme } = useTheme();
@@ -46,7 +46,7 @@ const TeachersManagementPage = () => {
   const [selectedUser, setSelectedUser] = useState(null);
   const [isUpdated, setIsUpdated] = useState(true);
   const { user } = useUser();
- 
+
   // initial teachers fetch
   useEffect(() => {
     if (!user) return;
@@ -142,32 +142,6 @@ const TeachersManagementPage = () => {
   }, [users, searchTerm, search]);
 
   const currentColors = teachersSectionColors[theme];
-
-  const getClassCategoryIcon = (spec) => {
-    switch (spec) {
-      case "BEBE":
-        return Baby;
-      case "PETIT":
-        return Puzzle;
-      case "MOYEN":
-        return PiLego;
-      case "GRAND":
-        return Pen;
-      default:
-        return Pen;
-    }
-  };
-
-  const getInCareIcon = (childInCare) => {
-    if (childInCare === 0) return Frown;
-    if (childInCare > 0 && childInCare < 5) {
-      return User;
-    } else if (childInCare >= 5 && childInCare < 10) {
-      return FaPeopleRobbery;
-    } else {
-      return FaPeopleGroup;
-    }
-  };
 
   return (
     <>
@@ -483,14 +457,6 @@ const TeachersManagementPage = () => {
                         const childInCare = user.classroom?._count?.assignments;
                         const InCareIcon = getInCareIcon(childInCare || 0);
 
-                        const actionButtons = [
-                          { icon: Edit3, title: "Modifier" },
-                          {
-                            icon: Lock,
-                            title: "Réinitialiser mot de passe",
-                          },
-                        ];
-
                         return (
                           <motion.tr
                             key={user.id}
@@ -684,6 +650,10 @@ const TeachersManagementPage = () => {
           </motion.div>
         </div>
       </motion.div>
+
+      {/* Modals */}
+
+      {/* Password Update Modal */}
       {showModal && (
         <PasswordUpdateModal
           isOpen={showModal}
@@ -691,6 +661,8 @@ const TeachersManagementPage = () => {
           user={selectedUser}
         />
       )}
+
+      {/* Update Profile Modal */}
       {showUpdateModal && (
         <UpdateProfileModal
           isOpen={showUpdateModal}
@@ -699,6 +671,8 @@ const TeachersManagementPage = () => {
           setIsUpdated={setIsUpdated}
         />
       )}
+
+      {/* Create User Modal */}
       {showCreateModal && (
         <CreateUserModal
           type={"teachers"}

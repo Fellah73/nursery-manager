@@ -2,12 +2,12 @@
 import { useSidebar } from "@/contexts/SideBardContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import { sidebarItems } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight, ChevronDown } from "lucide-react";
 import { usePathname } from "next/navigation";
 import PropTypes from "prop-types";
 import { useEffect, useState } from "react";
+import { sidebarItems } from "./layoutStaticData";
 
 const Sidebar = () => {
   const [activeTab, setActiveTab] = useState("dashboard");

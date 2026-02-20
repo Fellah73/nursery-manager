@@ -2,7 +2,6 @@
 
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import { allergyData, mockChildData } from "@/data/staticData";
 import { motion } from "framer-motion";
 import {
   Cake,
@@ -25,6 +24,12 @@ import {
 } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { FaAllergies, FaVirus } from "react-icons/fa";
+import {
+  allergyData,
+  mockChildData,
+  getAge as calculateAge,
+  formatDate2,
+} from "../components/childrenStaticData";
 import EditContactModal from "./components/editContactModal";
 import EditMedicalModal from "./components/editMedicalModal";
 import VaccinationStatusSection from "./components/vaccinationStatusSelection";
@@ -126,30 +131,6 @@ export default function ChildDetailPage({ params }) {
       }
     }
   }, [childData]);
-
-  const calculateAge = (birthDate) => {
-    const today = new Date();
-    const birth = new Date(birthDate);
-    let age = today.getFullYear() - birth.getFullYear();
-    const monthDiff = today.getMonth() - birth.getMonth();
-
-    if (
-      monthDiff < 0 ||
-      (monthDiff === 0 && today.getDate() < birth.getDate())
-    ) {
-      age--;
-    }
-
-    return age;
-  };
-
-  const formatDate = (dateString) => {
-    return new Date(dateString).toLocaleDateString("fr-FR", {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  };
 
   return (
     <div
@@ -260,7 +241,7 @@ export default function ChildDetailPage({ params }) {
                     }`}
                   >
                     <Calendar className="size-6" />
-                    Né le {formatDate(childData.birth_date)}
+                    Né le {formatDate2(childData.birth_date)}
                   </motion.div>
                 </div>
               </div>
@@ -984,7 +965,6 @@ export default function ChildDetailPage({ params }) {
                   </div>
                 </div>
 
-                
                 {/* Special Needs */}
                 <div
                   className={`p-3 rounded-lg ${
@@ -1096,6 +1076,9 @@ export default function ChildDetailPage({ params }) {
         </div>
       </div>
 
+      {/* Modals */}
+
+      {/* Edit Modals */}
       {editModal.contactModals.address && (
         <EditContactModal
           isOpen={true}
@@ -1105,6 +1088,8 @@ export default function ChildDetailPage({ params }) {
           type={"address"}
         />
       )}
+
+      {/* Edit Contact Modal */}
       {editModal.contactModals.contact && (
         <EditContactModal
           isOpen={true}
@@ -1114,6 +1099,8 @@ export default function ChildDetailPage({ params }) {
           type={"contact"}
         />
       )}
+
+      {/* Edit Medical Modal */}
       {editModal.otherModals.medical && (
         <EditMedicalModal
           isOpen={true}
@@ -1123,6 +1110,8 @@ export default function ChildDetailPage({ params }) {
           type={"medical_info"}
         />
       )}
+
+      {/* Edit Special Needs Modal */}
       {editModal.otherModals.special_needs && (
         <EditMedicalModal
           isOpen={true}
@@ -1132,6 +1121,8 @@ export default function ChildDetailPage({ params }) {
           type={"special_needs"}
         />
       )}
+
+      {/* Edit Notes Modal */}
       {editModal.otherModals.notes && (
         <EditMedicalModal
           isOpen={true}

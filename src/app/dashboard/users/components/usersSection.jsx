@@ -3,9 +3,7 @@ import { useUser } from "@/contexts/UserContext";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   BanIcon,
-  CheckCircle,
   CheckIcon,
-  Crown,
   Edit3,
   Lock,
   Plus,
@@ -18,11 +16,18 @@ import {
   XCircleIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { MdBlock } from "react-icons/md";
 import CreateUserModal from "./CreateUserModal";
 import PasswordUpdateModal from "./UpdatePasswordModal";
 import UpdateProfileModal from "./UpdateProfileModal";
-import { containerVariants, itemVariants, userSectionColors } from "@/data/staticData";
+import {
+  containerVariants,
+  getRoleIcon,
+  getStatusIcon,
+  itemVariants,
+  roleLabels,
+  statusLabels,
+  userSectionColors,
+} from "./usersStaticData";
 
 const UserManagementPage = () => {
   const { theme } = useTheme();
@@ -144,40 +149,7 @@ const UserManagementPage = () => {
     searchedUsers();
   }, [users, searchTerm, search]);
 
- 
-
   const currentColors = userSectionColors[theme];
-
-  const roleLabels = {
-    SUPER_ADMIN: "Super Admin",
-    ADMIN: "Administrateur",
-  };
-
-  const statusLabels = {
-    active: "Actif",
-    inactive: "Inactif",
-  };
-
-  const getRoleIcon = (role) => {
-    switch (role) {
-      case "SUPER_ADMIN":
-        return Crown;
-      case "ADMIN":
-        return Shield;
-      default:
-        return Users;
-    }
-  };
-
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case true:
-        return CheckCircle;
-      case false:
-        return MdBlock;
-    }
-  };
-
 
   const handleUpdateUserStatus = async (userId, isActive) => {
     try {

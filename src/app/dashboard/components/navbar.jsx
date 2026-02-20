@@ -1,90 +1,16 @@
 "use client";
 import { useTheme } from "@/contexts/ThemeContext";
-import { sections } from "@/data/staticData";
 import { motion } from "framer-motion";
+import {
+  navbarColors,
+  navbarSectionColors as sectionColors,
+  sections,
+} from "./overviewStaticData";
 
 const NurseryNavbar = ({ activeSection, setActiveSection }) => {
-  const { theme } = useTheme(); // Vous pouvez connecter ceci à votre contexte de thème
+  const { theme } = useTheme();
 
-  const colors = {
-    light: {
-      bg: "bg-pink-50",
-      card: "bg-gradient-to-r from-gray-900 via-slate-900 to-gray-900",
-      border: "border-gray-200",
-      text: {
-        primary: "text-gray-800",
-        secondary: "text-gray-600",
-        accent: "text-emerald-700",
-      },
-      navbar: "bg-white border-gray-200",
-      hover: "hover:bg-gray-300",
-    },
-    dark: {
-      bg: "bg-gradient-to-r from-gray-900 via-slate-900 to-gray-900",
-      card: "bg-gray-800",
-      border: "border-gray-200",
-      text: {
-        primary: "text-gray-200",
-        secondary: "text-black",
-        accent: "text-emerald-400",
-      },
-      navbar: "bg-gray-800  border-gray-600",
-      hover: "hover:bg-gray-300/80",
-    },
-  };
-
-  const sectionColors = {
-    emerald: {
-      light: {
-        bg: "from-emerald-500 to-teal-500",
-        hover: "from-emerald-600 to-teal-600",
-        text: "text-emerald-600",
-        border: "border-emerald-200",
-        bgLight: "bg-emerald-50",
-      },
-      dark: {
-        bg: "from-emerald-400 to-teal-400",
-        hover: "from-emerald-500 to-teal-500",
-        text: "text-emerald-600",
-        border: "border-emerald-400",
-        bgLight: "bg-emerald-900",
-      },
-    },
-    orange: {
-      light: {
-        bg: "from-orange-500 to-amber-500",
-        hover: "from-orange-600 to-amber-600",
-        text: "text-orange-700",
-        border: "border-orange-200",
-        bgLight: "bg-orange-50",
-      },
-      dark: {
-        bg: "from-orange-500 to-amber-500",
-        hover: "from-orange-500 to-amber-500",
-        text: "text-orange-600",
-        border: "border-orange-600",
-        bgLight: "bg-orange-100",
-      },
-    },
-    purple: {
-      light: {
-        bg: "from-purple-500 to-pink-500",
-        hover: "from-purple-600 to-pink-600",
-        text: "text-purple-600",
-        border: "border-purple-200",
-        bgLight: "bg-purple-50",
-      },
-      dark: {
-        bg: "from-purple-600 to-pink-600",
-        hover: "from-purple-500 to-pink-500",
-        text: "text-purple-200",
-        border: "border-purple-600",
-        bgLight: "bg-purple-900",
-      },
-    },
-  };
-
-  const currentColors = colors[theme];
+  const currentColors = navbarColors[theme];
 
   return (
     <div className={`w-full`}>

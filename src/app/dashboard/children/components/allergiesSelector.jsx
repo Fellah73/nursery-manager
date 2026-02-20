@@ -1,12 +1,8 @@
 import { useTheme } from "@/contexts/ThemeContext";
-import { allergyData } from "@/data/staticData";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  AlertTriangle,
-  ChevronDown,
-  X
-} from "lucide-react";
+import { AlertTriangle, ChevronDown, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
+import { allergyData, AllergySelectorColors } from "./childrenStaticData";
 
 const AllergySelector = ({ setChildData }) => {
   const { theme } = useTheme();
@@ -18,53 +14,8 @@ const AllergySelector = ({ setChildData }) => {
     addAllergy();
   }, [selectedAllergy]);
 
-  const colors = {
-    light: {
-      bg: "bg-pink-200",
-      card: "bg-pink-100 backdrop-blur-xl",
-      border: "border-gray-200",
-      text: {
-        primary: "text-gray-800",
-        secondary: "text-gray-600",
-        accent: "text-emerald-700",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white",
-        secondary:
-          "bg-pink-200 hover:bg-gray-50 text-gray-700 border border-pink-300",
-        danger:
-          "bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white",
-      },
-      input:
-        "bg-white/70 border-gray-300 focus:border-emerald-500 focus:ring-emerald-500",
-      allergyTag: "bg-red-100 border-red-300 text-red-800",
-    },
-    dark: {
-      bg: "bg-gradient-to-br from-gray-900 via-slate-900 to-gray-800",
-      card: "bg-gray-900/50 backdrop-blur-xl",
-      border: "border-gray-700",
-      text: {
-        primary: "text-gray-100",
-        secondary: "text-gray-300",
-        accent: "text-emerald-400",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white",
-        secondary:
-          "bg-gray-700 hover:bg-gray-600 text-gray-200 border border-gray-600",
-        danger:
-          "bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white",
-      },
-      input:
-        "bg-gray-700/50 border-gray-600 focus:border-emerald-500 focus:ring-emerald-500 text-gray-100",
-      allergyTag: "bg-red-900/40 border-red-700 text-red-300",
-    },
-  };
+  const currentColors = AllergySelectorColors[theme];
 
-  const currentColors = colors[theme];
-  
   const addAllergy = () => {
     if (selectedCategory && selectedAllergy) {
       const allergyObj = {
@@ -122,6 +73,7 @@ const AllergySelector = ({ setChildData }) => {
       animate={{ opacity: 1, y: 0 }}
       className={`${currentColors.card} ${currentColors.border} border rounded-2xl  max-w-md p-4`}
     >
+      {/* Header */}
       <div className="flex items-center space-x-3 mb-4">
         <h2 className={`text-lg font-bold ${currentColors.text.primary}`}>
           Allergies

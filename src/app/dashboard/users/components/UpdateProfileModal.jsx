@@ -1,6 +1,5 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
-import { colors, modalVariants, overlayVariants } from "@/data/staticData";
 import { useEdgeStore } from "@/lib/edgestore";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -15,6 +14,11 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { z } from "zod";
+import {
+  modalVariants,
+  overlayVariants,
+  updateUserModalColors,
+} from "./usersStaticData";
 
 const profileSchema = z.object({
   email: z
@@ -57,7 +61,7 @@ const UpdateProfileModal = ({ isOpen, onClose, user, setIsUpdated }) => {
   const { user: currentUser } = useUser();
   const { edgestore } = useEdgeStore();
 
-  const currentColors = colors[theme];
+  const currentColors = updateUserModalColors[theme];
 
   const validateProfile = () => {
     try {
@@ -585,6 +589,7 @@ const UpdateProfileModal = ({ isOpen, onClose, user, setIsUpdated }) => {
               <div className="flex flex-col sm:flex-row items-center justify-end space-y-3 sm:space-y-0 sm:space-x-4 pt-4">
                 {!success && (
                   <>
+                    {/* Cancel Button */}
                     <motion.button
                       type="button"
                       whileHover={{ scale: 1.05 }}
@@ -596,6 +601,7 @@ const UpdateProfileModal = ({ isOpen, onClose, user, setIsUpdated }) => {
                       Annuler
                     </motion.button>
 
+                    {/* Submit Button */}
                     <motion.button
                       type="submit"
                       whileHover={{ scale: 1.05 }}

@@ -24,15 +24,10 @@ import {
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { FaGenderless } from "react-icons/fa";
-
-import {
-  createChildModalColors,
-  modalVariants,
-  overlayVariants,
-} from "@/data/staticData";
 import { z } from "zod";
 import AllergySelector from "./allergiesSelector";
 import ListInput from "./listeInput";
+import { createChildModalColors, modalVariants, overlayVariants } from "./childrenStaticData";
 
 const createChildSchema = z.object({
   full_name: z
@@ -1082,6 +1077,7 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
 
                   {/* Action Buttons */}
                   <div className="flex justify-end space-x-4 pt-4">
+                    {/* Cancel Button */}
                     <motion.button
                       type="button"
                       whileHover={{ scale: 1.05 }}
@@ -1092,6 +1088,8 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
                     >
                       Annuler
                     </motion.button>
+
+                    {/* Create Button */}
                     <motion.button
                       type="submit"
                       whileHover={{ scale: 1.05 }}

@@ -9,76 +9,24 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { listInputColors, suggestions } from "./childrenStaticData";
 
-const ListInput = ({ type , setchildData }) => {
+const ListInput = ({ type, setchildData }) => {
   const { theme } = useTheme();
   const [items, setItems] = useState([]);
   const [currentInput, setCurrentInput] = useState("");
 
-  const colors = {
-    light: {
-      bg: "bg-pink-200",
-      card: "bg-pink-100 backdrop-blur-xl",
-      border: "border-gray-200",
-      text: {
-        primary: "text-gray-800",
-        secondary: "text-gray-600",
-        accent: "text-emerald-700",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white",
-        secondary:
-          "bg-pink-200 hover:bg-gray-50 text-gray-700 border border-pink-300",
-        danger:
-          "bg-gradient-to-r from-red-500 to-pink-500 hover:from-red-600 hover:to-pink-600 text-white",
-      },
-      input:
-        "bg-white/70 border-gray-300 focus:border-emerald-500 focus:ring-emerald-500",
-      itemTag: "bg-blue-100 border-blue-300 text-blue-800",
-    },
-    dark: {
-      bg: "bg-gradient-to-br from-gray-900 via-slate-900 to-gray-800",
-      card: "bg-gray-900/50 backdrop-blur-xl",
-      border: "border-gray-700",
-      text: {
-        primary: "text-gray-100",
-        secondary: "text-gray-300",
-        accent: "text-emerald-400",
-      },
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white",
-        secondary:
-          "bg-gray-700 hover:bg-gray-600 text-gray-200 border border-gray-600",
-        danger:
-          "bg-gradient-to-r from-red-600 to-pink-600 hover:from-red-700 hover:to-pink-700 text-white",
-      },
-      input:
-        "bg-gray-700/50 border-gray-600 focus:border-emerald-500 focus:ring-emerald-500 text-gray-100",
-      itemTag: "bg-blue-900/40 border-blue-700 text-blue-300",
-    },
-  };
-
-  const currentColors = colors[theme];
-
-  // Suggestions communes de besoins médicaux
-  const suggestions = {
-    Information: ["Asthme", "TDAH", "Épilepsie", "Bronchite"],
-    Besoins: [
-      "pompe à insuline",
-      "régime alimentaire sans gluten",
-      "utilisation de lunettes",
-    ],
-    Notes: ["aime danser", "préférences alimentaires", "activités favorites"],
-  };
+  const currentColors = listInputColors[theme];
 
   const addItem = () => {
     if (currentInput.trim() && !items.includes(currentInput.trim())) {
       setItems([...items, currentInput.trim()]);
       setchildData((prevData) => ({
         ...prevData,
-        [type.toLowerCase()]: [...(prevData[type.toLowerCase()] || []), currentInput.trim()],
+        [type.toLowerCase()]: [
+          ...(prevData[type.toLowerCase()] || []),
+          currentInput.trim(),
+        ],
       }));
       setCurrentInput("");
     }
@@ -99,7 +47,10 @@ const ListInput = ({ type , setchildData }) => {
       setItems([...items, suggestion]);
       setchildData((prevData) => ({
         ...prevData,
-        [type.toLowerCase()]: [...(prevData[type.toLowerCase()] || []), suggestion],
+        [type.toLowerCase()]: [
+          ...(prevData[type.toLowerCase()] || []),
+          suggestion,
+        ],
       }));
     }
   };
