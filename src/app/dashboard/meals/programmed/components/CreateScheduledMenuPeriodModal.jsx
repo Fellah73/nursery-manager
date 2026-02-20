@@ -151,7 +151,6 @@ const CreateScheduledMenuModal = ({
         setSuccess(true);
         setCreatedScheduleId(data.data);
         onSuccess();
-        console.log("Created Schedule ID:", data.data);
         setTimeout(() => {
           setShowCreateMenuModal(true);
         }, 2000);

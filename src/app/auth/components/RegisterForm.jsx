@@ -131,14 +131,12 @@ export const RegisterFormNursery = ({ toggleForm }) => {
     setTimeout(() => {
       handleSecretAnswerSubmit();
     }, 5000);
-
   }, [steps]);
 
   useEffect(() => {
     if (!isRegistered) return;
     setTimeout(() => {
       router.push("/dashboard");
-      console.log("Redirection to /dashboard");
     }, 9000);
   }, [isRegistered]);
 
@@ -206,7 +204,6 @@ export const RegisterFormNursery = ({ toggleForm }) => {
   };
 
   const onDropAccepted = async (acceptedFiles) => {
-    console.log("Fichiers acceptés:", acceptedFiles);
     if (acceptedFiles) {
       setIsUploading(true);
       const uploadedUrl = await startUploadImageToCloud(acceptedFiles[0]);

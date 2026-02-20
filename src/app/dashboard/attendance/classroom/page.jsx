@@ -20,7 +20,6 @@ export default function page() {
   }
 
   if (!user) {
-     console.log("User data is not available yet.");
     return <div>Loading...</div>;
   }
 

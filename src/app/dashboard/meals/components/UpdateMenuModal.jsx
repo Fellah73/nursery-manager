@@ -240,7 +240,7 @@ const UpdateMenuModal = ({
 
       if (!response.ok) {
         const responseText = await response.text();
-        console.log("erreur update menu meals", responseText);
+        console.error("erreur update menu meals", responseText);
         return;
       }
 

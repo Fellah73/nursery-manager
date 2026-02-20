@@ -1,18 +1,21 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Ban,
-  ClockAlert,
-  Download,
-  Pointer,
-  Timer
-} from "lucide-react";
+import { Ban, ClockAlert, Download, Pointer, Timer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
 import { FaChild } from "react-icons/fa6";
 import { MdDone } from "react-icons/md";
-import { attendanceSectionColors, containerVariants, getCategoryIcon, getNiceDate, getNiceTime, getStatusIcon, itemVariants, statusLabels } from "../../components/attendanceStaticData";
+import {
+  attendanceSectionColors,
+  containerVariants,
+  getCategoryIcon,
+  getNiceDate,
+  getNiceTime,
+  getStatusIcon,
+  itemVariants,
+  statusLabels,
+} from "../../components/attendanceStaticData";
 import CheckTimeModal from "./AttendanceChekTimesModal";
 import { useChildrenAttendanceListPDF } from "./AttendanceListPFD";
 import ClassRoomSelector from "./ClassroomSelector";
@@ -120,11 +123,6 @@ const AdminClassroomAttendancesSection = () => {
     fetchClassRoomAttendances();
   }, [selectedClassRoom, isUpdated]);
 
-  // debug
-  useEffect(() => {
-    console.log(isUpdated);
-  }, [isUpdated]);
-
   // filter
   useEffect(() => {
     if (!selectedClassRoomAttendances) return;
@@ -155,9 +153,7 @@ const AdminClassroomAttendancesSection = () => {
       return;
     }
     const result = await generatePDF(selectedClassRoom, filteredAttendances);
-    if (result.success) {
-      console.log(`PDF généré: ${result.fileName}`);
-    } else {
+    if (!result.success) {
       console.error("Erreur:", result.error);
     }
   };

@@ -12,7 +12,10 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { MdRestaurantMenu } from "react-icons/md";
-import { getCategoryIcon, modalVariants2 } from "../../components/mealsStaticData";
+import {
+  getCategoryIcon,
+  modalVariants2,
+} from "../../components/mealsStaticData";
 import { useMenuPDF } from "../../components/MenuPDF";
 import CreateScheduledMenuModal from "./CreateScheduledMenuPeriodModal";
 import UpdateScheduledMenuModal from "./UpdateScheduledMenuModal";
@@ -227,9 +230,7 @@ const ScheduledMenusManagementModal = ({
         menuInfos,
         "Scheduled"
       );
-      if (result.success) {
-        console.log(`PDF généré: ${result.fileName}`);
-      } else {
+      if (!result.success) {
         console.error("Erreur:", result.error);
       }
     } catch (error) {
@@ -243,7 +244,6 @@ const ScheduledMenusManagementModal = ({
   };
 
   const handleDeleteMenu = async (menuId) => {
-    console.log("Deleting menu with ID:", menuId);
     try {
       const response = await fetch(
         `http://localhost:3001/menu/period/${menuId}?admin_id=${user.id}`,

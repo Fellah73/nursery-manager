@@ -170,9 +170,7 @@ const ProfilePage = () => {
       }
 
       const data = await response.json();
-      console.log("Response data:", data);
       if (data.success) {
-        console.log("Profil mis à jour avec succès");
         setIsEditing(false);
         setSuccess(true);
 

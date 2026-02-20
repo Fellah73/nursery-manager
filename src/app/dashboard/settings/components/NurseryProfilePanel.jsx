@@ -285,13 +285,6 @@ const NurseryProfilePanel = () => {
     fetchProfile();
   }, [user]);
 
-  // debug
-  useEffect(() => {
-    if (!profile) return;
-
-    console.log("profile debugging", profile);
-  }, [profile]);
-
   // previewUrl
   useEffect(() => {
     if (!imageFile) return;

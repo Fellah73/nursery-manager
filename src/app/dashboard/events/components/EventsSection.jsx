@@ -94,7 +94,6 @@ const EventsSection = () => {
             setStats(data.metaData.stats);
             setTotalEvents(data.metaData.total);
             if (currentPage >= data.pagination.pages) {
-              console.log("Max page reached");
               setMaxReached(true);
             }
           }

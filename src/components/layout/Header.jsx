@@ -14,7 +14,7 @@ import {
   Sun,
   User,
   UserCheck,
-  X
+  X,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -133,7 +133,6 @@ const NurseryHeader = () => {
       });
       const data = await response.json();
       if (data.success) {
-        console.log("Redirection successful");
         setTimeout(() => {
           router.push("/auth");
         }, 4000);
@@ -176,9 +175,17 @@ const NurseryHeader = () => {
               transition={{ duration: 0.3 }}
             >
               {isSidebarOpen ? (
-                <X className={`size-6.5 ${theme === "light" ? "text-white" : "text-gray-900"}`} />
+                <X
+                  className={`size-6.5 ${
+                    theme === "light" ? "text-white" : "text-gray-900"
+                  }`}
+                />
               ) : (
-                <Menu className={`size-6.5 ${theme === "light" ? "text-white" : "text-gray-900"}`} />
+                <Menu
+                  className={`size-6.5 ${
+                    theme === "light" ? "text-white" : "text-gray-900"
+                  }`}
+                />
               )}
             </motion.div>
           </motion.button>
@@ -246,7 +253,9 @@ const NurseryHeader = () => {
               >
                 <div
                   className={`w-6 h-6 ${
-                    theme === "dark" ? "bg-emerald-900 border-white" : "bg-emerald-500"
+                    theme === "dark"
+                      ? "bg-emerald-900 border-white"
+                      : "bg-emerald-500"
                   }
                           border rounded-full flex items-center justify-center shadow-md`}
                 >

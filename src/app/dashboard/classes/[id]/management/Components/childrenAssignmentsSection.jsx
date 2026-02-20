@@ -196,9 +196,7 @@ const ChildrenAssignmentsSection = ({
     try {
       const result = await generatePDF(classRoomInfo, assignedChildren);
 
-      if (result.success) {
-        console.log(`PDF généré avec succès: ${result.fileName}`);
-      } else {
+      if (!result.success) {
         alert("Erreur lors de la génération du PDF: " + result.error);
       }
     } catch (error) {

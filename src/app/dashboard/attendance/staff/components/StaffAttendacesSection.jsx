@@ -100,9 +100,7 @@ const StaffAttendancesSection = () => {
       return;
     }
     const result = await generatePDF(filteredAttendances);
-    if (result.success) {
-      console.log(`PDF généré: ${result.fileName}`);
-    } else {
+    if (!result.success) {
       console.error("Erreur:", result.error);
     }
   };

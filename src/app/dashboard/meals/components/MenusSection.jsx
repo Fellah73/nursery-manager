@@ -38,9 +38,7 @@ const MenusManagementPage = () => {
         menuInfos,
         "hebdomadaire"
       );
-      if (result.success) {
-        console.log(`PDF généré: ${result.fileName}`);
-      } else {
+      if (!result.success) {
         console.error("Erreur:", result.error);
       }
     } catch (error) {
@@ -71,7 +69,6 @@ const MenusManagementPage = () => {
         console.error("Failed to fetch menu", data.message);
       } else {
         if (data.meals) {
-          console.log("Fetched meals for PDF export:", data.meals);
           await handleExportPDF(data.meals, data.menuInfos, category);
         }
       }
@@ -185,7 +182,6 @@ const MenusManagementPage = () => {
                           setShowEditModal(true);
                         }}
                         onExport={async () => {
-                          console.log("Exporting PDF for category:", category);
                           await fetchSelectedMenu(category);
                         }}
                         onSelect={() => setSelectedCategory(category)}

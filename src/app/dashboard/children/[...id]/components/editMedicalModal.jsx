@@ -1,12 +1,7 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  CheckCircle,
-  Plus,
-  Save,
-  X
-} from "lucide-react";
+import { CheckCircle, Plus, Save, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   editChildMedicalInfoColors,
@@ -110,7 +105,7 @@ const EditMedicalModal = ({
 
       if (!response.ok) {
         const responseText = await response.text();
-        console.log("erreur : ", responseText);
+        console.error("erreur : ", responseText);
         setIsLoading(false);
         return;
       }

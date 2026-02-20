@@ -39,7 +39,7 @@ export function UserProvider({ children }) {
         if (res.ok && data.success) {
           setUser(data.user);
         } else {
-          console.log("Failed to fetch user:", data.message || "Unknown error");
+          console.error("Failed to fetch user:", data.message || "Unknown error");
           setUser(null);
         }
       } catch (error) {
@@ -80,7 +80,7 @@ export function UserProvider({ children }) {
         if (data.success) {
           setNurserySettings(data.settings);
         } else {
-          console.log(
+          console.error(
             "Failed to fetch settings:",
             data.message || "Unknown error"
           );
@@ -109,7 +109,7 @@ export function UserProvider({ children }) {
       if (res.ok && data.success) {
         setUser(data.user);
       } else {
-        console.log(
+        console.error(
           "Failed to revalidate user:",
           data.message || "Unknown error"
         );

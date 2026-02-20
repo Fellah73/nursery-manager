@@ -41,11 +41,6 @@ const StaffCards = () => {
     fetchStaffData();
   }, []);
 
-  useEffect(() => {
-    if (!staffData) return;
-    console.log("Staff Data:", staffData);
-  }, [staffData]);
-
   const currentColors = staffColors[theme];
 
   return (

@@ -80,7 +80,6 @@ const Schedule = ({ classRoomInfo, currentColors, theme }) => {
 
     const handleSubmit = () => {
       // Add logic to save new slot
-      console.log("Adding new slot:", newSlot);
       setShowAddModal(false);
       setNewSlot({
         day: "Lundi",

@@ -162,7 +162,7 @@ const CreateSchedulePeriodModal = ({
 
       if (!response.ok) {
         const responseText = await response.text();
-        console.log("Response Text:", responseText);
+        console.error("Response Text:", responseText);
         return;
       }
 

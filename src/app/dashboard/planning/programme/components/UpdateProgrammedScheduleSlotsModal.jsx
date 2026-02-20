@@ -215,7 +215,7 @@ const UpdateProgrammedScheduleSlotsModal = ({
 
       if (!response.ok) {
         const responseText = await response.text();
-        console.log("Response text:", responseText);
+        console.error("Response text:", responseText);
         return;
       }
 

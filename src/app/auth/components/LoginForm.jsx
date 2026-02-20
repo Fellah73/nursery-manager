@@ -66,9 +66,7 @@ export const LoginFormNursery = ({ toggleForm }) => {
 
       const data = await response.json();
 
-      console.log("Réponse du serveur:", data);
       if (data.success) {
-        console.log("Connexion réussie:", data);
         toast({
           title: "Connexion réussie !",
           description: "Bienvenue dans votre espace créche",

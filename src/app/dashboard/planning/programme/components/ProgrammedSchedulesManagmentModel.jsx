@@ -10,11 +10,14 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
-import { formatDate, getCategoryIcon, scheduleModalVariants } from "../../components/planningStaticData";
+import {
+  formatDate,
+  getCategoryIcon,
+  scheduleModalVariants,
+} from "../../components/planningStaticData";
 import { useSchedulePDF } from "../../components/SchedulePDF";
 import UpdateProgrammedScheduleSlotsModal from "./UpdateProgrammedScheduleSlotsModal";
 import ViewProgrammedScheduleSlotsModal from "./ViewProgrammedScheduleSlotsModal";
-
 
 const ScheduleItem = ({
   schedule,
@@ -159,7 +162,7 @@ const ProgrammedScheduleManagementModal = ({
   currentColors,
   scheduleItems,
 }) => {
-  const { user , nurserySettings } = useUser();
+  const { user, nurserySettings } = useUser();
   const { generatePDF } = useSchedulePDF();
 
   const [schedules, setSchedules] = useState(scheduleItems || []);
@@ -206,9 +209,7 @@ const ProgrammedScheduleManagementModal = ({
       return;
     }
     const result = await generatePDF(weeklySchedule, nurserySettings);
-    if (result.success) {
-      console.log(`PDF généré: ${result.fileName}`);
-    } else {
+    if (!result.success) {
       console.error("Erreur:", result.error);
     }
   };
@@ -250,7 +251,6 @@ const ProgrammedScheduleManagementModal = ({
   };
 
   const CategoryIcon = getCategoryIcon(classroom?.category);
-
 
   return (
     <>

@@ -110,8 +110,6 @@ export const ResetPasswordForm = () => {
 
           const data = await response.json();
 
-          console.log("Secret question", secretQuestion);
-
           if (data.success) {
             toast({
               title: "Réponse correcte !",
@@ -123,7 +121,6 @@ export const ResetPasswordForm = () => {
             });
             setSteps(3);
           } else {
-            console.log("Réponse incorrecte:", data.message);
             toast({
               title: "Réponse incorrecte",
               description: "Votre réponse secrète ne correspond pas",

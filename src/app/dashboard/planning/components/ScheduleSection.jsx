@@ -10,7 +10,7 @@ import {
   Edit3,
   Eye,
   GraduationCap,
-  Plus
+  Plus,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import CreateSchedulePeriodModal from "./CreateSchedulePeriodModal";
@@ -145,16 +145,13 @@ const ScheduleManagementPage = () => {
 
   const currentColors = schedulesSectionColors[theme];
 
-
   const handleExportPDF = async () => {
     if (!selectedScheduleDetails) {
       console.error("No schedule details available for PDF generation.");
       return;
     }
     const result = await generatePDF(selectedScheduleDetails, nurserySettings);
-    if (result.success) {
-      console.log(`PDF généré: ${result.fileName}`);
-    } else {
+    if (!result.success) {
       console.error("Erreur:", result.error);
     }
   };
