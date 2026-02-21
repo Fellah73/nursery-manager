@@ -33,6 +33,7 @@ import {
 import HandleEventModal from "./HandleEventModal";
 import SoonestBirthdaysModal from "./SoonestBirthdaysModal";
 import ViewEventModal from "./ViewEventModal";
+import config from "@/config/environment";
 
 const EventsSection = () => {
   const { theme } = useTheme();
@@ -72,7 +73,7 @@ const EventsSection = () => {
     const fetchEvents = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/events/period?admin_id=${user.id}&perPage=${eventPerPage}&page=${currentPage}`,
+          `${config.apiUrl}/events/period?admin_id=${user.id}&perPage=${eventPerPage}&page=${currentPage}`,
           {
             method: "GET",
             headers: {
@@ -195,7 +196,7 @@ const EventsSection = () => {
   const fetchEventDetails = async (event) => {
     try {
       const response = await fetch(
-        `http://localhost:3001/events/${event.id}?admin_id=${user.id}`,
+        `${config.apiUrl}/events/${event.id}?admin_id=${user.id}`,
         {
           method: "GET",
           headers: {
@@ -219,7 +220,7 @@ const EventsSection = () => {
   const deleteEvent = async (event) => {
     try {
       const response = await fetch(
-        `http://localhost:3001/events/${event.id}?admin_id=${user.id}`,
+        `${config.apiUrl}/events/${event.id}?admin_id=${user.id}`,
         {
           method: "DELETE",
           headers: {
@@ -243,7 +244,7 @@ const EventsSection = () => {
   const handlePublishEvent = async (event) => {
     try {
       const response = await fetch(
-        `http://localhost:3001/events/publish/${event.id}?admin_id=${user.id}`,
+        `${config.apiUrl}/events/publish/${event.id}?admin_id=${user.id}`,
         {
           method: "PUT",
           headers: {

@@ -14,6 +14,7 @@ import { z } from "zod";
 import ClassRoomSelect from "./ClassRoomSelector";
 import UpdateScheduleSlotsModal from "./UpdateScheduleSlotsModal";
 import { scheduleModalVariants } from "./planningStaticData";
+import config from "@/config/environment";
 
 const convertDateFormat = (dateString) => {
   if (!dateString) return dateString;
@@ -83,7 +84,7 @@ const CreateSchedulePeriodModal = ({
     const getAvailableClassRooms = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/schedules/classroom/unscheduled?admin_id=${currentUser.id}`,
+          `${config.apiUrl}/schedules/classroom/unscheduled?admin_id=${currentUser.id}`,
           {
             method: "GET",
             headers: {
@@ -147,7 +148,7 @@ const CreateSchedulePeriodModal = ({
   const handleSchedule = async () => {
     try {
       const response = await fetch(
-        `http://localhost:3001/schedules/classroom/${scheduleData.classroomId}/period?type=current`,
+        `${config.apiUrl}/schedules/classroom/${scheduleData.classroomId}/period?type=current`,
         {
           method: "POST",
           headers: {

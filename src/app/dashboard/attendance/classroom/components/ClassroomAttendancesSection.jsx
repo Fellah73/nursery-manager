@@ -17,6 +17,7 @@ import {
   statusLabels,
 } from "../../components/attendanceStaticData";
 import CheckTimeModal from "./AttendanceChekTimesModal";
+import config from "@/config/environment";
 
 const ClassroomAttendancesSection = () => {
   const { theme } = useTheme();
@@ -38,7 +39,7 @@ const ClassroomAttendancesSection = () => {
     const fetchUsers = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/attendance/children?admin_id=${user.id}`,
+          `${config.apiUrl}/attendance/children?admin_id=${user.id}`,
           {
             method: "GET",
             headers: {

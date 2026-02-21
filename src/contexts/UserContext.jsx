@@ -1,4 +1,5 @@
 "use client";
+import config from "@/config/environment";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 
 const UserContext = createContext(null);
@@ -28,7 +29,7 @@ export function UserProvider({ children }) {
       isFetching.current = true;
 
       try {
-        const res = await fetch(`http://localhost:3001/auth/me`, {
+        const res = await fetch(`${config.apiUrl}/auth/me`, {
           method: "GET",
           headers: { "Content-Type": "application/json" },
           credentials: "include",
@@ -60,7 +61,7 @@ export function UserProvider({ children }) {
     const fetchSettings = async () => {
       try {
         const res = await fetch(
-          `http://localhost:3001/settings?admin_id=${user.id}`,
+          `${config.apiUrl}/settings?admin_id=${user.id}`,
           {
             method: "GET",
             headers: { "Content-Type": "application/json" },
@@ -96,7 +97,7 @@ export function UserProvider({ children }) {
   const revalidateUser = async (email) => {
     try {
       const res = await fetch(
-        `http://localhost:3001/auth/revalidate?email=${email}`,
+        `${config.apiUrl}/auth/revalidate?email=${email}`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },

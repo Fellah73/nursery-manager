@@ -1,6 +1,7 @@
 import { Check, RefreshCcw, Syringe, X } from "lucide-react";
 import { useState } from "react";
 import { useUser } from "@/contexts/UserContext";
+import config from "@/config/environment";
 
 const VaccinationStatusSection = ({ childData, setChildData, theme }) => {
   const { user } = useUser();
@@ -43,7 +44,7 @@ const VaccinationStatusSection = ({ childData, setChildData, theme }) => {
   const updateStatus = async (newStatus) => {
     try {
       const response = await fetch(
-        `http://localhost:3001/children/${childData.id}/vaccination_status?admin_id=${user.id}`,
+        `${config.apiUrl}/children/${childData.id}/vaccination_status?admin_id=${user.id}`,
         {
           method: "PUT",
           headers: {

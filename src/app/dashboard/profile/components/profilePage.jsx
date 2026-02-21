@@ -21,6 +21,7 @@ import {
   itemVariants,
   profileColors,
 } from "./profileStaticData";
+import config from "@/config/environment";
 
 const userDataSchema = z.object({
   name: z
@@ -130,7 +131,7 @@ const ProfilePage = () => {
   const handleUpdateProfile = async (profileURL) => {
     try {
       const response = await fetch(
-        `http://localhost:3001/users/profile/${user.id}`,
+        `${config.apiUrl}/users/profile/${user.id}`,
         {
           method: "PATCH",
           headers: {

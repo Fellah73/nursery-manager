@@ -13,6 +13,7 @@ import {
   getCategoryIcon as getClassRoomCategoryIcon,
   slotIcons,
 } from "../../components/planningStaticData";
+import config from "@/config/environment";
 
 const ViewProgrammedScheduleSlotsModal = ({
   isOpen,
@@ -39,7 +40,7 @@ const ViewProgrammedScheduleSlotsModal = ({
       setLoading(true);
       try {
         const response = await fetch(
-          `http://localhost:3001/schedules/period/${schedule.id}?admin_id=${user.id}`,
+          `${config.apiUrl}/schedules/period/${schedule.id}?admin_id=${user.id}`,
           {
             method: "GET",
             headers: {

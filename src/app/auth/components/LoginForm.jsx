@@ -1,4 +1,5 @@
 import { useToast } from "@/components/ui/use-toast";
+import config from "@/config/environment";
 import { motion } from "framer-motion";
 import {
   Baby,
@@ -50,9 +51,7 @@ export const LoginFormNursery = ({ toggleForm }) => {
   const router = useRouter();
   const handleLogin = async (validatedData) => {
     try {
-      const backendUrl =
-        process.env.NEXT_PUBLIC_BACK_URL || "http://localhost:3001";
-      const response = await fetch(`${backendUrl}/auth/login`, {
+      const response = await fetch(`${config.apiUrl}/auth/login`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

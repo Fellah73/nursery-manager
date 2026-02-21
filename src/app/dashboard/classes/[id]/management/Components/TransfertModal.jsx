@@ -18,6 +18,7 @@ import {
   getRatioString,
   transfertModalVariants,
 } from "../../../components/classesStaticData";
+import config from "@/config/environment";
 
 const ClassRoomSelect = ({
   value,
@@ -195,7 +196,7 @@ const TransfertChildModal = ({
     const getAvailableClassRooms = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/assignments/classes/available?admin_id=${currentUser.id}&class_id=${classRoomInfo.id}`,
+          `${config.apiUrl}/assignments/classes/available?admin_id=${currentUser.id}&class_id=${classRoomInfo.id}`,
           {
             method: "GET",
             headers: {
@@ -239,7 +240,7 @@ const TransfertChildModal = ({
 
     try {
       const response = await fetch(
-        `http://localhost:3001/assignments/${assignment.id}?admin_id=${currentUser.id}`,
+        `${config.apiUrl}/assignments/${assignment.id}?admin_id=${currentUser.id}`,
         {
           method: "PUT",
           headers: {

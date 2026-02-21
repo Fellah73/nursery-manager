@@ -24,6 +24,7 @@ import {
   itemVariants,
   schedulesSectionColors,
 } from "./planningStaticData";
+import config from "@/config/environment";
 
 const ScheduleManagementPage = () => {
   const { theme } = useTheme();
@@ -53,7 +54,7 @@ const ScheduleManagementPage = () => {
     const fetchSchedules = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/schedules/period?admin_id=${user.id}&perPage=${schedulePerPage}&page=${currentPage}&type=active`,
+          `${config.apiUrl}/schedules/period?admin_id=${user.id}&perPage=${schedulePerPage}&page=${currentPage}&type=active`,
           {
             method: "GET",
             headers: {
@@ -119,7 +120,7 @@ const ScheduleManagementPage = () => {
   const fetchSelectedSchedule = async () => {
     try {
       const response = await fetch(
-        `http://localhost:3001/schedules/classroom/${selectedSchedule.classroom.id}/week?admin_id=${user.id}`,
+        `${config.apiUrl}/schedules/classroom/${selectedSchedule.classroom.id}/week?admin_id=${user.id}`,
         {
           method: "GET",
           headers: {

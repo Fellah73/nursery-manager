@@ -28,6 +28,7 @@ import { z } from "zod";
 import AllergySelector from "./allergiesSelector";
 import ListInput from "./listeInput";
 import { createChildModalColors, modalVariants, overlayVariants } from "./childrenStaticData";
+import config from "@/config/environment";
 
 const createChildSchema = z.object({
   full_name: z
@@ -243,7 +244,7 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
   const createChild = async (pictureLink) => {
     try {
       const response = await fetch(
-        `http://localhost:3001/children?admin_id=${currentUser.id}`,
+        `${config.apiUrl}/children?admin_id=${currentUser.id}`,
         {
           method: "POST",
           headers: {

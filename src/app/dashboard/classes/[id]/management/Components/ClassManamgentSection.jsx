@@ -10,6 +10,7 @@ import {
 } from "../../../components/classesStaticData";
 import ChildrenAssignmentsSection from "./childrenAssignmentsSection";
 import Schedule from "./ClassroomSchedule";
+import config from "@/config/environment";
 
 const ManagementSection = ({ classId }) => {
   const { theme } = useTheme();
@@ -24,7 +25,7 @@ const ManagementSection = ({ classId }) => {
     const getClassData = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/classes/${classId}?admin_id=${currentUser.id}`,
+          `${config.apiUrl}/classes/${classId}?admin_id=${currentUser.id}`,
           {
             method: "GET",
             headers: {

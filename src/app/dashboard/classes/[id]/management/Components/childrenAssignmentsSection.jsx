@@ -5,6 +5,7 @@ import { CgBoy, CgGirl } from "react-icons/cg";
 import { MdWarning } from "react-icons/md";
 import { useChildrenListPDF } from "./ChildrenListPDF";
 import TransfertChildModal from "./TransfertModal";
+import config from "@/config/environment";
 
 const ChildrenAssignmentsSection = ({
   classRoomInfo,
@@ -30,7 +31,7 @@ const ChildrenAssignmentsSection = ({
     const fetchAssignedChildren = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/assignments/classes/${classRoomInfo.id}?admin_id=${currentUser.id}`,
+          `${config.apiUrl}/assignments/classes/${classRoomInfo.id}?admin_id=${currentUser.id}`,
           {
             method: "GET",
             headers: {
@@ -60,7 +61,7 @@ const ChildrenAssignmentsSection = ({
     const fetchNotAssignedChildren = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/assignments/children/not-assigned?admin_id=${currentUser.id}&category=${classRoomInfo.category}`
+          `${config.apiUrl}/assignments/children/not-assigned?admin_id=${currentUser.id}&category=${classRoomInfo.category}`
         );
         if (!response.ok) {
           throw new Error("Failed to fetch not assigned children");
@@ -85,7 +86,7 @@ const ChildrenAssignmentsSection = ({
     }
 
     const response = await fetch(
-      `http://localhost:3001/assignments?admin_id=${currentUser.id}`,
+      `${config.apiUrl}/assignments?admin_id=${currentUser.id}`,
       {
         method: "POST",
         headers: {
@@ -130,7 +131,7 @@ const ChildrenAssignmentsSection = ({
   const handleDeleteAssignment = async (assignment) => {
     try {
       const response = await fetch(
-        `http://localhost:3001/assignments/${assignment.id}?admin_id=${currentUser.id}`,
+        `${config.apiUrl}/assignments/${assignment.id}?admin_id=${currentUser.id}`,
         {
           method: "DELETE",
           headers: {

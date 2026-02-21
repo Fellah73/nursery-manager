@@ -18,6 +18,7 @@ import {
 import { useSchedulePDF } from "../../components/SchedulePDF";
 import UpdateProgrammedScheduleSlotsModal from "./UpdateProgrammedScheduleSlotsModal";
 import ViewProgrammedScheduleSlotsModal from "./ViewProgrammedScheduleSlotsModal";
+import config from "@/config/environment";
 
 const ScheduleItem = ({
   schedule,
@@ -177,7 +178,7 @@ const ProgrammedScheduleManagementModal = ({
 
     try {
       const response = await fetch(
-        `http://localhost:3001/schedules/period/${scheduleId}?admin_id=${user.id}`,
+        `${config.apiUrl}/schedules/period/${scheduleId}?admin_id=${user.id}`,
         {
           method: "GET",
           headers: {
@@ -222,7 +223,7 @@ const ProgrammedScheduleManagementModal = ({
   const handleDeleteSchedule = async (scheduleId) => {
     try {
       const response = await fetch(
-        `http://localhost:3001/schedules/classroom/period/${scheduleId}?admin_id=${user.id}`,
+        `${config.apiUrl}/schedules/classroom/period/${scheduleId}?admin_id=${user.id}`,
         {
           method: "DELETE",
           headers: {

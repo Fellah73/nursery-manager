@@ -22,6 +22,7 @@ import {
   classRoomModalVariants,
   mockTeachers,
 } from "./classesStaticData";
+import config from "@/config/environment";
 
 const createUserSchema = z.object({
   name: z
@@ -365,7 +366,7 @@ const ClassRoomModal = ({ isOpen, onClose, setIsUpdated, type, classRoom }) => {
     const getAvailableTeachers = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/teachers/available?admin_id=${currentUser.id}`,
+          `${config.apiUrl}/teachers/available?admin_id=${currentUser.id}`,
           {
             method: "GET",
             headers: {
@@ -456,7 +457,7 @@ const ClassRoomModal = ({ isOpen, onClose, setIsUpdated, type, classRoom }) => {
   const handleClassRoom = async () => {
     try {
       const response = await fetch(
-        `http://localhost:3001/classes${
+        `${config.apiUrl}/classes${
           type === "create" ? `?admin_id=${currentUser.id}` : ""
         }${
           type === "update" ? `/${classRoom.id}?admin_id=${currentUser.id}` : ""

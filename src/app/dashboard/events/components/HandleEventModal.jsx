@@ -18,6 +18,7 @@ import { z } from "zod";
 import EventMediaModal from "./EventMediaModal";
 import { eventsSectionColors, modalVariants } from "./EventsStaticData";
 import { ChildSelect, CustomTypeEventSelect } from "./HandleEventComponents";
+import config from "@/config/environment";
 
 const createEventSchema = z.object({
   title: z
@@ -99,7 +100,7 @@ const HandleEventModal = ({ isOpen, type, event, onClose, setIsUpdated }) => {
     const getAvailableChildren = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/events/upcoming-birthdays?admin_id=${currentUser.id}&limit=100&range=6`,
+          `${config.apiUrl}/events/upcoming-birthdays?admin_id=${currentUser.id}&limit=100&range=6`,
           {
             method: "GET",
             headers: {
@@ -195,8 +196,8 @@ const HandleEventModal = ({ isOpen, type, event, onClose, setIsUpdated }) => {
     try {
       const responseLink =
         type === "create"
-          ? "http://localhost:3001/events?admin_id=" + currentUser.id
-          : `http://localhost:3001/events/${event.id}?admin_id=${currentUser.id}`;
+          ? `${config.apiUrl}/events?admin_id=` + currentUser.id
+          : `${config.apiUrl}/events/${event.id}?admin_id=${currentUser.id}`;
 
       const response = await fetch(responseLink, {
         method: type === "create" ? "POST" : "PUT",

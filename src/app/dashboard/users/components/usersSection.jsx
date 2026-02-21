@@ -28,6 +28,7 @@ import {
   statusLabels,
   userSectionColors,
 } from "./usersStaticData";
+import config from "@/config/environment";
 
 const UserManagementPage = () => {
   const { theme } = useTheme();
@@ -54,7 +55,7 @@ const UserManagementPage = () => {
     const fetchUsers = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/users?admin_id=${user.id}&perPage=${userPerPage}&page=${currentPage}`,
+          `${config.apiUrl}/users?admin_id=${user.id}&perPage=${userPerPage}&page=${currentPage}`,
           {
             method: "GET",
             headers: {
@@ -127,7 +128,7 @@ const UserManagementPage = () => {
     const searchedUsers = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/users/search?search_query=${searchTerm}&only_admin=true&admin_id=${user.id}`,
+          `${config.apiUrl}/users/search?search_query=${searchTerm}&only_admin=true&admin_id=${user.id}`,
           {
             method: "GET",
             headers: {
@@ -154,7 +155,7 @@ const UserManagementPage = () => {
   const handleUpdateUserStatus = async (userId, isActive) => {
     try {
       const response = await fetch(
-        `http://localhost:3001/users/${userId}/status`,
+        `${config.apiUrl}/users/${userId}/status`,
         {
           method: "PATCH",
           headers: {
@@ -191,7 +192,7 @@ const UserManagementPage = () => {
   const handleUpdateUserGrade = async (userId, grade) => {
     try {
       const response = await fetch(
-        `http://localhost:3001/users/${userId}/grade`,
+        `${config.apiUrl}/users/${userId}/grade`,
         {
           method: "PATCH",
           headers: {

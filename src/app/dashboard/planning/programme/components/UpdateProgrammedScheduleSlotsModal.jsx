@@ -13,6 +13,7 @@ import {
   days,
   slotIcons,
 } from "../../components/planningStaticData";
+import config from "@/config/environment";
 
 const UpdateProgrammedScheduleSlotsModal = ({
   isOpen,
@@ -41,7 +42,7 @@ const UpdateProgrammedScheduleSlotsModal = ({
       setLoading(true);
       try {
         const response = await fetch(
-          `http://localhost:3001/schedules/period/${schedule.id}?admin_id=${user.id}`,
+          `${config.apiUrl}/schedules/period/${schedule.id}?admin_id=${user.id}`,
           {
             method: "GET",
             headers: {
@@ -203,7 +204,7 @@ const UpdateProgrammedScheduleSlotsModal = ({
       };
 
       const response = await fetch(
-        `http://localhost:3001/schedules/classroom/period/${schedule.id}/slots/bulk?admin_id=${user.id}`,
+        `${config.apiUrl}/schedules/classroom/period/${schedule.id}/slots/bulk?admin_id=${user.id}`,
         {
           method: "POST",
           headers: {

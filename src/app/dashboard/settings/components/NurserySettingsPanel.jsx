@@ -23,6 +23,7 @@ import {
   TimeInput,
 } from "./NurserySettingsPannelComponents";
 import { mealSlots, settingsColors } from "./settingsStaticData";
+import config from "@/config/environment";
 
 const NurserySettingsPanel = () => {
   const { theme } = useTheme();
@@ -73,14 +74,11 @@ const NurserySettingsPanel = () => {
   // save settings to API
   const handleSaveSettings = async () => {
     try {
-      const res = await fetch(
-        `http://localhost:3001/settings?admin_id=${user.id}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(settings),
-        }
-      );
+      const res = await fetch(`${config.apiUrl}/settings?admin_id=${user.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(settings),
+      });
 
       if (!res.ok) {
         const responseText = await res.text();
@@ -113,13 +111,10 @@ const NurserySettingsPanel = () => {
   // reset settings via API
   const handleResetSettings = async () => {
     try {
-      const res = await fetch(
-        `http://localhost:3001/settings/reset?admin_id=${user.id}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-        }
-      );
+      const res = await fetch(`${config.apiUrl}/settings/reset?admin_id=${user.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
 
       if (!res.ok) {
         const responseText = await res.text();
@@ -133,7 +128,8 @@ const NurserySettingsPanel = () => {
         toast({
           title: "Paramètres réinitialisés !",
           description: "Vos paramètres ont été réinitialisés avec succès.",
-          variant: theme === "light" ? "settingsResetLight" : "settingsResetDark",
+          variant:
+            theme === "light" ? "settingsResetLight" : "settingsResetDark",
           size: "playful",
           animation: "bounce",
           duration: 3000,

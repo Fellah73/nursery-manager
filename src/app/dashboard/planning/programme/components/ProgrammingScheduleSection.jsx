@@ -21,6 +21,7 @@ import {
 } from "../../components/planningStaticData";
 import CreateSchedulePeriodModal from "./CreateProgrammedSchedulePeriodModal";
 import ProgrammedScheduleManagementModal from "./ProgrammedSchedulesManagmentModel";
+import config from "@/config/environment";
 
 const ProgrammingScheduleManagementPage = () => {
   const { theme } = useTheme();
@@ -50,7 +51,7 @@ const ProgrammingScheduleManagementPage = () => {
     const fetchSchedules = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/schedules/period?admin_id=${user.id}&perPage=${schedulePerPage}&page=${currentPage}&type=inactive`,
+          `${config.apiUrl}/schedules/period?admin_id=${user.id}&perPage=${schedulePerPage}&page=${currentPage}&type=inactive`,
           {
             method: "GET",
             headers: {
@@ -120,7 +121,7 @@ const ProgrammingScheduleManagementPage = () => {
     if (!selectedSchedule || !user) return;
     try {
       const response = await fetch(
-        `http://localhost:3001/schedules/classroom/${scheduleId}?admin_id=${user.id}`,
+        `${config.apiUrl}/schedules/classroom/${scheduleId}?admin_id=${user.id}`,
         {
           method: "GET",
           headers: {

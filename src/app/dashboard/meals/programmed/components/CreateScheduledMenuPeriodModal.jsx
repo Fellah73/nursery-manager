@@ -19,6 +19,7 @@ import {
   convertDateFormat,
   modalVariants,
 } from "../../components/mealsStaticData";
+import config from "@/config/environment";
 
 const createProgrammedMenuPeriodSchema = z.object({
   startDate: z
@@ -127,7 +128,7 @@ const CreateScheduledMenuModal = ({
   const handleSchedule = async () => {
     try {
       const response = await fetch(
-        `http://localhost:3001/menu?admin_id=${currentUser.id}&type=programmed`,
+        `${config.apiUrl}/menu?admin_id=${currentUser.id}&type=programmed`,
         {
           method: "POST",
           headers: {

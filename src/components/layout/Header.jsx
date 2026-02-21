@@ -1,4 +1,5 @@
 "use client";
+import config from "@/config/environment";
 import { useSidebar } from "@/contexts/SideBardContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
@@ -124,7 +125,7 @@ const NurseryHeader = () => {
   const router = useRouter();
   const handleLogoClick = async () => {
     try {
-      const response = await fetch("http://localhost:3001/auth/logout", {
+      const response = await fetch(`${config.apiUrl}/auth/logout`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

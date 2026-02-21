@@ -20,6 +20,7 @@ import { useMenuPDF } from "../../components/MenuPDF";
 import CreateScheduledMenuModal from "./CreateScheduledMenuPeriodModal";
 import UpdateScheduledMenuModal from "./UpdateScheduledMenuModal";
 import ViewScheduledMenuModal from "./ViewScheduledMenuModal";
+import config from "@/config/environment";
 
 const formatDate = (dateString) => {
   if (!dateString) return "Non définie";
@@ -192,7 +193,7 @@ const ScheduledMenusManagementModal = ({
 
     try {
       const response = await fetch(
-        `http://localhost:3001/menu/meals/${menuId}?admin_id=${user.id}`,
+        `${config.apiUrl}/menu/meals/${menuId}?admin_id=${user.id}`,
         {
           method: "GET",
           headers: {
@@ -246,7 +247,7 @@ const ScheduledMenusManagementModal = ({
   const handleDeleteMenu = async (menuId) => {
     try {
       const response = await fetch(
-        `http://localhost:3001/menu/period/${menuId}?admin_id=${user.id}`,
+        `${config.apiUrl}/menu/period/${menuId}?admin_id=${user.id}`,
         {
           method: "DELETE",
           headers: {

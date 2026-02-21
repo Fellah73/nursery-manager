@@ -10,6 +10,8 @@ import {
   modalVariants,
   overlayVariants,
 } from "../../components/childrenStaticData";
+import config from "@/config/environment";
+
 
 const EditMedicalModal = ({
   isOpen,
@@ -90,7 +92,7 @@ const EditMedicalModal = ({
   const onSave = async (updateData) => {
     try {
       const response = await fetch(
-        `http://localhost:3001/children/${childData.id}/${type}?admin_id=${user.id}`,
+        `${config.apiUrl}/children/${childData.id}/${type}?admin_id=${user.id}`,
         {
           method: "PUT",
           headers: {
@@ -158,7 +160,7 @@ const EditMedicalModal = ({
     onClose();
   };
 
-  const config = getModalConfig(type);
+  const modalConfig = getModalConfig(type);
 
   return (
     <AnimatePresence>
@@ -189,13 +191,13 @@ const EditMedicalModal = ({
                       theme
                     )} border`}
                   >
-                    {config.icon}
+                    {modalConfig.icon}
                   </div>
                   <div>
                     <h2
                       className={`text-xl font-bold tracking-wider ${currentColors.text.primary}`}
                     >
-                      {config.title}
+                      {modalConfig.title}
                     </h2>
                   </div>
                 </div>
@@ -256,7 +258,7 @@ const EditMedicalModal = ({
                         value={newItem}
                         onChange={(e) => setNewItem(e.target.value)}
                         onKeyPress={handleKeyPress}
-                        placeholder={config.placeholder}
+                        placeholder={modalConfig.placeholder}
                         className={`flex-1 px-4 py-3 rounded-lg ${currentColors.input} border focus:ring-2 focus:ring-opacity-50 transition-all duration-200`}
                         disabled={isLoading}
                       />
@@ -291,7 +293,7 @@ const EditMedicalModal = ({
                         className={`p-6 rounded-lg ${currentColors.itemCard} border text-center`}
                       >
                         <p className={`${currentColors.text.secondary}`}>
-                          {config.emptyMessage}
+                          {modalConfig.emptyMessage}
                         </p>
                       </div>
                     ) : (

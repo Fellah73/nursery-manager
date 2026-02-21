@@ -13,6 +13,7 @@ import {
   getCategoryIcon as getClassRoomCategoryIcon,
   slotIcons,
 } from "./planningStaticData";
+import config from "@/config/environment";
 
 const ViewScheduleSlotsModal = ({
   isOpen,
@@ -87,7 +88,7 @@ const ViewScheduleSlotsModal = ({
       setLoading(true);
       try {
         const response = await fetch(
-          `http://localhost:3001/schedules/classroom/${classroom.id}/week?admin_id=${user.id}`,
+          `${config.apiUrl}/schedules/classroom/${classroom.id}/week?admin_id=${user.id}`,
           {
             method: "GET",
             headers: {

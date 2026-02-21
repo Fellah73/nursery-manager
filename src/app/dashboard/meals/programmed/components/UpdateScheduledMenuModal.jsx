@@ -17,6 +17,7 @@ import { CgBoy, CgGirl } from "react-icons/cg";
 import UpdateMealModal from "../../components/UpdateMealModal";
 import ViewMealModal from "../../components/ViewMealModal";
 import { allergyIcons, categoryColors, dayLabels, days, getCategoryIcon, mealColors, mealTypes } from "../../components/mealsStaticData";
+import config from "@/config/environment";
 
 const UpdateScheduledMenuModal = ({
   isOpen,
@@ -53,7 +54,7 @@ const UpdateScheduledMenuModal = ({
       setLoading(true);
       try {
         const response = await fetch(
-          `http://localhost:3001/menu/meals/${periodId}?admin_id=${user.id}`,
+          `${config.apiUrl}/menu/meals/${periodId}?admin_id=${user.id}`,
           {
             method: "GET",
             headers: {
@@ -76,7 +77,7 @@ const UpdateScheduledMenuModal = ({
         const fetchChildrenWithAllergies = async () => {
           try {
             const response = await fetch(
-              `http://localhost:3001/children/allergies?admin_id=${user.id}&category=${category}`,
+              `${config.apiUrl}/children/allergies?admin_id=${user.id}&category=${category}`,
               {
                 method: "GET",
                 headers: {
@@ -218,7 +219,7 @@ const UpdateScheduledMenuModal = ({
       };
 
       const response = await fetch(
-        `http://localhost:3001/menu/period/${periodId}/meals/bulk?admin_id=${user.id}`,
+        `${config.apiUrl}/menu/period/${periodId}/meals/bulk?admin_id=${user.id}`,
         {
           method: "POST",
           headers: {

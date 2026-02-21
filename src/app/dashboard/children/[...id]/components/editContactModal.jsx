@@ -17,6 +17,7 @@ import {
   modalVariants,
   overlayVariants,
 } from "../../components/childrenStaticData";
+import config from "@/config/environment";
 
 const contactSchema = z.object({
   emergency_contact: z.string().min(1, "Le contact d'urgence est requis"),
@@ -131,7 +132,7 @@ const EditContactModal = ({
   const onSave = async () => {
     try {
       const response = await fetch(
-        `http://localhost:3001/children/${childData.id}/${type}?admin_id=${user.id}`,
+        `${config.apiUrl}/children/${childData.id}/${type}?admin_id=${user.id}`,
         {
           method: "PUT",
           headers: {

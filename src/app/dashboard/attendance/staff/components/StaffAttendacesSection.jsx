@@ -27,6 +27,7 @@ import {
 } from "../../components/attendanceStaticData";
 import CheckStaffTimeModal from "./StaffAttendanceCheckTimeModal";
 import { useStaffAttendanceListPDF } from "./StaffAttendancesListPDF";
+import config from "@/config/environment";
 
 const StaffAttendancesSection = () => {
   const { theme } = useTheme();
@@ -49,7 +50,7 @@ const StaffAttendancesSection = () => {
     const fetchUsers = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/attendance/staff?admin_id=${user.id}`,
+          `${config.apiUrl}/attendance/staff?admin_id=${user.id}`,
           {
             method: "GET",
             headers: {

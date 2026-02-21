@@ -18,6 +18,7 @@ import {
   MONTHS_FR,
 } from "./EventsStaticData";
 import ViewEventModal from "./ViewEventModal";
+import config from "@/config/environment";
 
 const buildCalendarDays = (year, month) => {
   // month: 1-12
@@ -62,7 +63,7 @@ const CalendarViewModal = ({ isOpen, onClose }) => {
       setSelectedDayEvents([]);
       try {
         const res = await fetch(
-          `http://localhost:3001/events/monthly?admin_id=${user.id}&month=${currentMonth}&year=${currentYear}`,
+          `${config.apiUrl}/events/monthly?admin_id=${user.id}&month=${currentMonth}&year=${currentYear}`,
           { method: "GET", headers: { "Content-Type": "application/json" } }
         );
         const data = await res.json();
@@ -85,7 +86,7 @@ const CalendarViewModal = ({ isOpen, onClose }) => {
   const fetchEventDetails = async (event) => {
     try {
       const response = await fetch(
-        `http://localhost:3001/events/${event.id}?admin_id=${user.id}`,
+        `${config.apiUrl}/events/${event.id}?admin_id=${user.id}`,
         {
           method: "GET",
           headers: {

@@ -25,6 +25,7 @@ import {
 } from "./classesStaticData";
 import { default as ClassRoomModal } from "./createClassRoomModal";
 import DeleteClassRoomModal from "./deleteClassConfirmationModal";
+import config from "@/config/environment";
 
 const ClassRoomManagementPage = () => {
   const { theme } = useTheme();
@@ -57,7 +58,7 @@ const ClassRoomManagementPage = () => {
     const fetchUsers = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/classes?admin_id=${user.id}&perPage=${userPerPage}&page=${currentPage}`,
+          `${config.apiUrl}/classes?admin_id=${user.id}&perPage=${userPerPage}&page=${currentPage}`,  
           {
             method: "GET",
             headers: {
@@ -145,7 +146,7 @@ const ClassRoomManagementPage = () => {
     const searchedUsers = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/classes/search?admin_id=${user.id}&name=${searchTerm}`,
+          `${config.apiUrl}/classes/search?admin_id=${user.id}&name=${searchTerm}`, 
           {
             method: "GET",
             headers: {

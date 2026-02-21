@@ -5,6 +5,7 @@ import { Cake, Calendar, Clock9, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
 import { categories, modalVariants } from "./EventsStaticData";
+import config from "@/config/environment";
 
 const BirthdayList = ({ allBirthdays, currentColors }) => {
   return (
@@ -108,7 +109,7 @@ const SoonestBirthdaysModal = ({ isOpen, onClose, currentColors }) => {
     const getSoonestBirthdays = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/events/upcoming-birthdays?admin_id=${currentUser.id}&range=${months}`,
+          `${config.apiUrl}/events/upcoming-birthdays?admin_id=${currentUser.id}&range=${months}`,
           {
             method: "GET",
             headers: {

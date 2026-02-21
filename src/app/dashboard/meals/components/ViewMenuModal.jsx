@@ -14,6 +14,7 @@ import {
   mealColors,
   mealTypes,
 } from "./mealsStaticData";
+import config from "@/config/environment";
 
 const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
   const { user } = useUser();
@@ -40,7 +41,7 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
       setLoading(true);
       try {
         const response = await fetch(
-          `http://localhost:3001/menu/meals?admin_id=${user.id}&category=${category}`,
+          `${config.apiUrl}/menu/meals?admin_id=${user.id}&category=${category}`,
           {
             method: "GET",
             headers: {
@@ -63,7 +64,7 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
         const fetchChildrenWithAllergies = async () => {
           try {
             const response = await fetch(
-              `http://localhost:3001/children/allergies?admin_id=${user.id}&category=${category}`,
+              `${config.apiUrl}/children/allergies?admin_id=${user.id}&category=${category}`,
               {
                 method: "GET",
                 headers: {

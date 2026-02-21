@@ -14,6 +14,7 @@ import {
 import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
 import TimePicker from "../../classroom/components/TimePicker";
+import config from "@/config/environment";
 
 const CheckStaffTimeModal = ({
   isOpen,
@@ -86,7 +87,7 @@ const CheckStaffTimeModal = ({
   const handleCheckTime = async () => {
     try {
       const response = await fetch(
-        `http://localhost:3001/attendance/staff/${attendance.id}/${type
+        `${config.apiUrl}/attendance/staff/${attendance.id}/${type
           .toLowerCase()
           .replace(" ", "-")}`,
         {

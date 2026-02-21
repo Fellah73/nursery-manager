@@ -27,6 +27,7 @@ import {
   itemVariants,
   teachersSectionColors,
 } from "./teachersStaticData";
+import config from "@/config/environment";
 
 const TeachersManagementPage = () => {
   const { theme } = useTheme();
@@ -53,7 +54,7 @@ const TeachersManagementPage = () => {
     const fetchUsers = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/teachers?admin_id=${user.id}&perPage=${teacherPerPage}&page=${currentPage}`,
+          `${config.apiUrl}/teachers?admin_id=${user.id}&perPage=${teacherPerPage}&page=${currentPage}`,
           {
             method: "GET",
             headers: {
@@ -119,7 +120,7 @@ const TeachersManagementPage = () => {
     const searchedUsers = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/teachers/search?search_query=${searchTerm}&only_admin=true&admin_id=${user.id}`,
+          `${config.apiUrl}/teachers/search?search_query=${searchTerm}&only_admin=true&admin_id=${user.id}`,
           {
             method: "GET",
             headers: {

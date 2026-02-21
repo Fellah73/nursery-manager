@@ -33,6 +33,7 @@ import {
 import EditContactModal from "./components/editContactModal";
 import EditMedicalModal from "./components/editMedicalModal";
 import VaccinationStatusSection from "./components/vaccinationStatusSelection";
+import config from "@/config/environment";
 
 export default function ChildDetailPage({ params }) {
   const unwrappedParams = React.use(params);
@@ -78,7 +79,7 @@ export default function ChildDetailPage({ params }) {
     const fetchChildData = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/children/${id}?admin_id=${user.id}`,
+          `${config.apiUrl}/children/${id}?admin_id=${user.id}`,
           {
             method: "GET",
             headers: {

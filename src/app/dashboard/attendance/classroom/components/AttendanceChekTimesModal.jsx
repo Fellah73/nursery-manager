@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
 import { modalVariants } from "../../components/attendanceStaticData";
 import TimePicker from "./TimePicker";
+import config from "@/config/environment";
 
 const CheckTimeModal = ({
   isOpen,
@@ -87,7 +88,7 @@ const CheckTimeModal = ({
   const handleCheckTime = async () => {
     try {
       const response = await fetch(
-        `http://localhost:3001/attendance/children/${attendance.id}/${type
+        `${config.apiUrl}/attendance/children/${attendance.id}/${type
           .toLowerCase()
           .replace(" ", "-")}`,
         {

@@ -19,6 +19,7 @@ import {
   overlayVariants,
   updateUserModalColors,
 } from "./usersStaticData";
+import config from "@/config/environment";
 
 const profileSchema = z.object({
   email: z
@@ -155,7 +156,7 @@ const UpdateProfileModal = ({ isOpen, onClose, user, setIsUpdated }) => {
 
   const updateProfile = async (profileURL) => {
     try {
-      const response = await fetch(`http://localhost:3001/users/${user.id}`, {
+      const response = await fetch(`${config.apiUrl}/users/${user.id}`, {
         method: "PATCH",
         headers: {
           "Content-Type": "application/json",

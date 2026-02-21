@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { contentVariants, getCategoryIcon, modalVariants, warningIconVariants } from "./classesStaticData";
+import config from "@/config/environment";
 
 const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
   const { theme } = useTheme();
@@ -24,7 +25,7 @@ const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
 
     try {
       const response = await fetch(
-        `http://localhost:3001/classes/${classroom.id}?admin_id=${currentUser.id}`,
+        `${config.apiUrl}/classes/${classroom.id}?admin_id=${currentUser.id}`,
         {
           method: "DELETE",
           headers: {

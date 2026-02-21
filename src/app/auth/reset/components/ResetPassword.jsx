@@ -1,11 +1,10 @@
 import { useToast } from "@/components/ui/use-toast";
+import config from "@/config/environment";
 import { motion } from "framer-motion";
 import { Key, Mail, Sparkles, Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { z } from "zod";
-
-const backendUrl = process.env.NEXT_PUBLIC_BACK_URL || "http://localhost:3001";
 
 const GetEmailSchema = z.object({
   email: z
@@ -58,7 +57,7 @@ export const ResetPasswordForm = () => {
       case 1:
         try {
           const response = await fetch(
-            `${backendUrl}/auth/forgot-password?email=${validatedData.email}`,
+            `${config.apiUrl}/auth/forgot-password?email=${validatedData.email}`,
             {
               method: "GET",
               headers: {
@@ -99,7 +98,7 @@ export const ResetPasswordForm = () => {
         try {
           // Verify secret answer
           const response = await fetch(
-            `${backendUrl}/auth/verify-secret-answer?email=${formData.email}&questionId=${secretQuestion.id}&answer=${secretAnswer}`,
+            `${config.apiUrl}/auth/verify-secret-answer?email=${formData.email}&questionId=${secretQuestion.id}&answer=${secretAnswer}`,
             {
               method: "GET",
               headers: {
@@ -146,7 +145,7 @@ export const ResetPasswordForm = () => {
       case 3:
         try {
           // Reset password
-          const response = await fetch(`${backendUrl}/auth/reset-password`, {
+          const response = await fetch(`${config.apiUrl}/auth/reset-password`, {
             method: "PATCH",
             headers: {
               "Content-Type": "application/json",

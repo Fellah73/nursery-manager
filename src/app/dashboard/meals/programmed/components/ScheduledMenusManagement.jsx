@@ -12,6 +12,7 @@ import {
 } from "../../components/mealsStaticData";
 import ScheduledMenuCategoryCard from "./ScheduledMenuCategoryCard";
 import ScheduledMenusManagementModal from "./ScheduledMenusManagementModal";
+import config from "@/config/environment";
 
 const ScheduledMenusManagementPage = () => {
   const { theme } = useTheme();
@@ -29,7 +30,7 @@ const ScheduledMenusManagementPage = () => {
     const fetchMenuData = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/menu/programme?admin_id=${user.id}`,
+          `${config.apiUrl}/menu/programme?admin_id=${user.id}`,
           {
             method: "GET",
             headers: {

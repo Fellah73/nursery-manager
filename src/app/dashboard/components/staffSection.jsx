@@ -3,6 +3,7 @@ import { useUser } from "@/contexts/UserContext";
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 import { staffCards, staffColors } from "./overviewStaticData";
+import config from "@/config/environment";
 
 const StaffCards = () => {
   const { theme } = useTheme();
@@ -19,7 +20,7 @@ const StaffCards = () => {
     const fetchStaffData = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/users/statistics?admin_id=${user.id}`,
+          `${config.apiUrl}/users/statistics?admin_id=${user.id}`,
           {
             method: "GET",
             headers: {

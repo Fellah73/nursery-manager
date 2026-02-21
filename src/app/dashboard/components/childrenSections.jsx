@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import EnhancedChildrenCard from "./childrenCard";
 import AgeDistributionCard from "./ChildrenRangeCard";
 import { childrenSectionColors } from "./overviewStaticData";
+import config from "@/config/environment";
 
 const EnfantsCards = () => {
   const [childrensData, setChildrenData] = useState({
@@ -26,7 +27,7 @@ const EnfantsCards = () => {
     const fetchData = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/children/statistics?admin_id=${user.id}`,
+          `${config.apiUrl}/children/statistics?admin_id=${user.id}`,
           {
             method: "GET",
             headers: {

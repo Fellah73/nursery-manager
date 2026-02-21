@@ -18,6 +18,7 @@ import {
   overlayVariants,
   updatePasswordModalColors,
 } from "./usersStaticData";
+import config from "@/config/environment";
 
 const passwordSchema = z
   .object({
@@ -77,7 +78,7 @@ const PasswordUpdateModal = ({ isOpen, onClose, user }) => {
   const resetPasswords = async () => {
     try {
       const response = await fetch(
-        `http://localhost:3001/users/${user.id}/password`,
+        `${config.apiUrl}/users/${user.id}/password`,
         {
           method: "PATCH",
           headers: {

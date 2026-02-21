@@ -29,6 +29,7 @@ import {
   modalVariants,
   overlayVariants,
 } from "./usersStaticData";
+import config from "@/config/environment";
 
 const createUserSchema = z
   .object({
@@ -217,7 +218,7 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
   const createUser = async (pictureLink) => {
     try {
       const response = await fetch(
-        `http://localhost:3001/users?admin_id=${currentUser.id}`,
+        `${config.apiUrl}/users?admin_id=${currentUser.id}`,
         {
           method: "POST",
           headers: {

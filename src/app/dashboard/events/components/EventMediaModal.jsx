@@ -20,6 +20,7 @@ import {
   eventTypeOptions,
   modalVariants,
 } from "./EventsStaticData";
+import config from "@/config/environment";
 
 const EventMediaModal = ({
   isOpen,
@@ -154,7 +155,7 @@ const EventMediaModal = ({
 
     try {
       const response = await fetch(
-        `http://localhost:3001/events/${eventID}/media?admin_id=${user.id}`,
+        `${config.apiUrl}/events/${eventID}/media?admin_id=${user.id}`,
         {
           method: type === "create" ? "POST" : "PUT",
           body: JSON.stringify({

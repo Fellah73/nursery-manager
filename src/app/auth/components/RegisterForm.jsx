@@ -1,5 +1,6 @@
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/components/ui/use-toast";
+import config from "@/config/environment";
 import { useEdgeStore } from "@/lib/edgestore";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
@@ -144,7 +145,7 @@ export const RegisterFormNursery = ({ toggleForm }) => {
   const getSecretQuestion = async () => {
     try {
       const response = await fetch(
-        "http://localhost:3001/auth/secret-question",
+        `${config.apiUrl}/auth/secret-question`,
         {
           method: "GET",
           headers: {
@@ -219,7 +220,7 @@ export const RegisterFormNursery = ({ toggleForm }) => {
 
   const handleRegister = async () => {
     try {
-      const response = await fetch(`http://localhost:3001/auth/register`, {
+      const response = await fetch(`${config.apiUrl}/auth/register`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -254,7 +255,7 @@ export const RegisterFormNursery = ({ toggleForm }) => {
 
   const handleSecretAnswerSubmit = async () => {
     try {
-      const response = await fetch(`http://localhost:3001/auth/add-answer`, {
+      const response = await fetch(`${config.apiUrl}/auth/add-answer`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

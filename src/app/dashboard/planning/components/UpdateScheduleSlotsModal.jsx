@@ -7,6 +7,7 @@ import { PiLego } from "react-icons/pi";
 import { generateSlotTimeRanges } from "./SchedulesTiming";
 import UpdateSlotModal from "./UpdateSlotModal";
 import { categoriesColors, categoriesIcons, dayLabels, days, slotIcons } from "./planningStaticData";
+import config from "@/config/environment";
 
 const UpdateScheduleSlotsModal = ({
   isOpen,
@@ -35,7 +36,7 @@ const UpdateScheduleSlotsModal = ({
       setLoading(true);
       try {
         const response = await fetch(
-          `http://localhost:3001/schedules/classroom/${classroom.id}/week?admin_id=${user.id}`,
+          `${config.apiUrl}/schedules/classroom/${classroom.id}/week?admin_id=${user.id}`,
           {
             method: "GET",
             headers: {
@@ -197,7 +198,7 @@ const UpdateScheduleSlotsModal = ({
       };
 
       const response = await fetch(
-        `http://localhost:3001/schedules/classroom/period/${schedule.id}/slots/bulk?admin_id=${user.id}`,
+        `${config.apiUrl}/schedules/classroom/period/${schedule.id}/slots/bulk?admin_id=${user.id}`,
         {
           method: "POST",
           headers: {

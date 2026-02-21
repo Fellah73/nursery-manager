@@ -24,6 +24,7 @@ import {
   roleLabels,
 } from "./childrenStaticData";
 import CreateChildModal from "./createChildModal";
+import config from "@/config/environment";
 
 const ChildrenManagementPage = () => {
   const { theme } = useTheme();
@@ -48,7 +49,7 @@ const ChildrenManagementPage = () => {
     const fetchChildren = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/children?admin_id=${user.id}&perPage=${childrenPerPage}&page=${currentPage}`,
+          `${config.apiUrl}/children?admin_id=${user.id}&perPage=${childrenPerPage}&page=${currentPage}`,
           {
             method: "GET",
             headers: {
@@ -125,7 +126,7 @@ const ChildrenManagementPage = () => {
     const searchedChildren = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/children/search?admin_id=${user.id}&name=${searchTerm}`,
+          `${config.apiUrl}/children/search?admin_id=${user.id}&name=${searchTerm}`,
           {
             method: "GET",
             headers: {

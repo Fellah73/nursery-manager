@@ -14,6 +14,7 @@ import {
 import { useMenuPDF } from "./MenuPDF";
 import UpdateMenuModal from "./UpdateMenuModal";
 import ViewMenuModal from "./ViewMenuModal";
+import config from "@/config/environment";
 
 const MenusManagementPage = () => {
   const { theme } = useTheme();
@@ -51,7 +52,7 @@ const MenusManagementPage = () => {
 
     try {
       const response = await fetch(
-        `http://localhost:3001/menu/meals/${menuData[category][0]?.id}?admin_id=${user.id}`,
+        `${config.apiUrl}/menu/meals/${menuData[category][0]?.id}?admin_id=${user.id}`,
         {
           method: "GET",
           headers: {
@@ -84,7 +85,7 @@ const MenusManagementPage = () => {
     const fetchMenuData = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/menu?admin_id=${user.id}`,
+          `${config.apiUrl}/menu?admin_id=${user.id}`,
           {
             method: "GET",
             headers: {

@@ -20,6 +20,7 @@ import CheckTimeModal from "./AttendanceChekTimesModal";
 import { useChildrenAttendanceListPDF } from "./AttendanceListPFD";
 import ClassRoomSelector from "./ClassroomSelector";
 import CustomCategorySelector from "./CustomCategorySelector";
+import config from "@/config/environment";
 
 const AdminClassroomAttendancesSection = () => {
   const { theme } = useTheme();
@@ -45,7 +46,7 @@ const AdminClassroomAttendancesSection = () => {
     const fetchUsers = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/attendance/global-children?admin_id=${user.id}&classroom_id=-1`,
+          `${config.apiUrl}/attendance/global-children?admin_id=${user.id}&classroom_id=-1`,
           {
             method: "GET",
             headers: {
@@ -96,7 +97,7 @@ const AdminClassroomAttendancesSection = () => {
     const fetchClassRoomAttendances = async () => {
       try {
         const response = await fetch(
-          `http://localhost:3001/attendance/global-children?admin_id=${
+          `${config.apiUrl}/attendance/global-children?admin_id=${
             user.id
           }&classroom_id=${selectedClassRoom.id || -1}`,
           {

@@ -1,3 +1,4 @@
+import config from "@/config/environment";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { useEdgeStore } from "@/lib/edgestore";
@@ -267,7 +268,7 @@ const NurseryProfilePanel = () => {
     const fetchProfile = async () => {
       try {
         const res = await fetch(
-          `http://localhost:3001/settings/profile?admin_id=${user.id}`
+          `${config.apiUrl}/settings/profile?admin_id=${user.id}`
         );
         const data = await res.json();
         if (data.success && data.profile) {
@@ -378,7 +379,7 @@ const NurseryProfilePanel = () => {
   // update profile to api
   const handleSaveProfile = async (imageLink) => {
     const res = await fetch(
-      `http://localhost:3001/settings/profile?admin_id=${user.id}`,
+      `${config.apiUrl}/settings/profile?admin_id=${user.id}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
