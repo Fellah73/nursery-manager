@@ -267,9 +267,11 @@ const NurseryProfilePanel = () => {
     if (!user) return;
     const fetchProfile = async () => {
       try {
-        const res = await fetch(
-          `${config.apiUrl}/settings/profile?admin_id=${user.id}`
-        );
+        const res = await fetch(`${config.apiUrl}/settings/profile`, {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+        });
         const data = await res.json();
         if (data.success && data.profile) {
           setProfile({
@@ -379,10 +381,11 @@ const NurseryProfilePanel = () => {
   // update profile to api
   const handleSaveProfile = async (imageLink) => {
     const res = await fetch(
-      `${config.apiUrl}/settings/profile?admin_id=${user.id}`,
+      `${config.apiUrl}/settings/profile`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           name: profile.name,
           slogan: profile.slogan,

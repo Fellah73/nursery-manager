@@ -74,10 +74,11 @@ const NurserySettingsPanel = () => {
   // save settings to API
   const handleSaveSettings = async () => {
     try {
-      const res = await fetch(`${config.apiUrl}/settings?admin_id=${user.id}`, {
+      const res = await fetch(`${config.apiUrl}/settings`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(settings),
+        credentials: "include",
       });
 
       if (!res.ok) {
@@ -111,9 +112,10 @@ const NurserySettingsPanel = () => {
   // reset settings via API
   const handleResetSettings = async () => {
     try {
-      const res = await fetch(`${config.apiUrl}/settings/reset?admin_id=${user.id}`, {
+      const res = await fetch(`${config.apiUrl}/settings/reset`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        credentials: "include",
       });
 
       if (!res.ok) {
