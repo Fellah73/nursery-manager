@@ -50,12 +50,13 @@ const StaffAttendancesSection = () => {
     const fetchUsers = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/attendance/staff?admin_id=${user.id}`,
+          `${config.apiUrl}/attendance/staff`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 

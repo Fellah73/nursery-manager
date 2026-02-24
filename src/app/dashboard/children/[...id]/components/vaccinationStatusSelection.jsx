@@ -44,12 +44,13 @@ const VaccinationStatusSection = ({ childData, setChildData, theme }) => {
   const updateStatus = async (newStatus) => {
     try {
       const response = await fetch(
-        `${config.apiUrl}/children/${childData.id}/vaccination_status?admin_id=${user.id}`,
+        `${config.apiUrl}/children/${childData.id}/vaccination_status`,
         {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
           body: JSON.stringify({
             type: "vaccination_status",
             vaccination_status: newStatus,

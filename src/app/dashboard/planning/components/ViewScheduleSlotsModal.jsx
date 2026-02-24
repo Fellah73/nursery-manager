@@ -88,12 +88,13 @@ const ViewScheduleSlotsModal = ({
       setLoading(true);
       try {
         const response = await fetch(
-          `${config.apiUrl}/schedules/classroom/${classroom.id}/week?admin_id=${user.id}`,
+          `${config.apiUrl}/schedules/classroom/${classroom.id}/week`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 

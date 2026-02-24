@@ -100,12 +100,13 @@ const HandleEventModal = ({ isOpen, type, event, onClose, setIsUpdated }) => {
     const getAvailableChildren = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/events/upcoming-birthdays?admin_id=${currentUser.id}&limit=100&range=6`,
+          `${config.apiUrl}/events/upcoming-birthdays?limit=100&range=6`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 
@@ -197,13 +198,14 @@ const HandleEventModal = ({ isOpen, type, event, onClose, setIsUpdated }) => {
       const responseLink =
         type === "create"
           ? `${config.apiUrl}/events?admin_id=` + currentUser.id
-          : `${config.apiUrl}/events/${event.id}?admin_id=${currentUser.id}`;
+          : `${config.apiUrl}/events/${event.id}`;
 
       const response = await fetch(responseLink, {
         method: type === "create" ? "POST" : "PUT",
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({
           ...eventData,
         }),

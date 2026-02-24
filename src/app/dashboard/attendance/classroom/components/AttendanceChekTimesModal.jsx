@@ -96,6 +96,7 @@ const CheckTimeModal = ({
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
           body: JSON.stringify({
             admin_id: currentUser.id,
             time: time,

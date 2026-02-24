@@ -244,12 +244,13 @@ const CreateChildModal = ({ isOpen, onClose, setIsUpdated }) => {
   const createChild = async (pictureLink) => {
     try {
       const response = await fetch(
-        `${config.apiUrl}/children?admin_id=${currentUser.id}`,
+        `${config.apiUrl}/children`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
           body: JSON.stringify({
             full_name: childData.full_name,
             birth_date: childData.birth_date,

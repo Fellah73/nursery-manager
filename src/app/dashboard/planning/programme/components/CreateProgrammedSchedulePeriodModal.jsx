@@ -118,6 +118,7 @@ const CreateSchedulePeriodModal = ({
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 
@@ -176,12 +177,13 @@ const CreateSchedulePeriodModal = ({
   const handleSchedule = async () => {
     try {
       const response = await fetch(
-        `${config.apiUrl}/schedules/classroom/${scheduleData.classroomId}/period?type=programmed&admin_id=${currentUser.id}`,
+        `${config.apiUrl}/schedules/classroom/${scheduleData.classroomId}/period?type=programmed`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
           body: JSON.stringify({
             name: scheduleData.name,
             adminId: currentUser.id,

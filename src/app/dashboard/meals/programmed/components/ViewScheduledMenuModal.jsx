@@ -47,12 +47,13 @@ const ViewScheduledMenuModal = ({
       setLoading(true);
       try {
         const response = await fetch(
-          `${config.apiUrl}/menu/meals/${periodId}?admin_id=${user.id}`,
+          `${config.apiUrl}/menu/meals/${periodId}`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 
@@ -70,12 +71,13 @@ const ViewScheduledMenuModal = ({
         const fetchChildrenWithAllergies = async () => {
           try {
             const response = await fetch(
-              `${config.apiUrl}/children/allergies?admin_id=${user.id}&category=${category}`,
+              `${config.apiUrl}/children/allergies?category=${category}`,
               {
                 method: "GET",
                 headers: {
                   "Content-Type": "application/json",
                 },
+                credentials: "include",
               }
             );
 

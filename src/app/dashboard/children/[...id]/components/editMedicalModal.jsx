@@ -12,7 +12,6 @@ import {
 } from "../../components/childrenStaticData";
 import config from "@/config/environment";
 
-
 const EditMedicalModal = ({
   isOpen,
   onClose,
@@ -92,12 +91,13 @@ const EditMedicalModal = ({
   const onSave = async (updateData) => {
     try {
       const response = await fetch(
-        `${config.apiUrl}/children/${childData.id}/${type}?admin_id=${user.id}`,
+        `${config.apiUrl}/children/${childData.id}/${type}`,
         {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
           body: JSON.stringify({
             type: type,
             [type]: updateData[type],

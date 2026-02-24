@@ -63,8 +63,12 @@ const CalendarViewModal = ({ isOpen, onClose }) => {
       setSelectedDayEvents([]);
       try {
         const res = await fetch(
-          `${config.apiUrl}/events/monthly?admin_id=${user.id}&month=${currentMonth}&year=${currentYear}`,
-          { method: "GET", headers: { "Content-Type": "application/json" } }
+          `${config.apiUrl}/events/monthly?month=${currentMonth}&year=${currentYear}`,
+          {
+            method: "GET",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+          }
         );
         const data = await res.json();
         if (data.success) {
@@ -85,15 +89,13 @@ const CalendarViewModal = ({ isOpen, onClose }) => {
 
   const fetchEventDetails = async (event) => {
     try {
-      const response = await fetch(
-        `${config.apiUrl}/events/${event.id}?admin_id=${user.id}`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      const response = await fetch(`${config.apiUrl}/events/${event.id}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      });
 
       const data = await response.json();
 

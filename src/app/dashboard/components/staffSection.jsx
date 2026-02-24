@@ -20,12 +20,13 @@ const StaffCards = () => {
     const fetchStaffData = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/users/statistics?admin_id=${user.id}`,
+          `${config.apiUrl}/users/statistics`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
         const data = await response.json();

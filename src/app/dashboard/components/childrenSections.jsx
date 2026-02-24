@@ -26,15 +26,13 @@ const EnfantsCards = () => {
     if (!user) return;
     const fetchData = async () => {
       try {
-        const response = await fetch(
-          `${config.apiUrl}/children/statistics?admin_id=${user.id}`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-            },
-          }
-        );
+        const response = await fetch(`${config.apiUrl}/children/statistics`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        });
         const data = await response.json();
         if (!data.success) {
           console.error("Failed to fetch children statistics:", data.message);

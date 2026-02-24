@@ -54,12 +54,13 @@ const TeachersManagementPage = () => {
     const fetchUsers = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/teachers?admin_id=${user.id}&perPage=${teacherPerPage}&page=${currentPage}`,
+          `${config.apiUrl}/teachers?perPage=${teacherPerPage}&page=${currentPage}`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 
@@ -126,6 +127,7 @@ const TeachersManagementPage = () => {
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
         const data = await response.json();

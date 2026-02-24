@@ -79,12 +79,13 @@ export default function ChildDetailPage({ params }) {
     const fetchChildData = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/children/${id}?admin_id=${user.id}`,
+          `${config.apiUrl}/children/${id}`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
         if (!response.ok) {

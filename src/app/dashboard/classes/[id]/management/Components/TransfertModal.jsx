@@ -196,12 +196,13 @@ const TransfertChildModal = ({
     const getAvailableClassRooms = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/assignments/classes/available?admin_id=${currentUser.id}&class_id=${classRoomInfo.id}`,
+          `${config.apiUrl}/assignments/classes/available?class_id=${classRoomInfo.id}`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 
@@ -240,12 +241,13 @@ const TransfertChildModal = ({
 
     try {
       const response = await fetch(
-        `${config.apiUrl}/assignments/${assignment.id}?admin_id=${currentUser.id}`,
+        `${config.apiUrl}/assignments/${assignment.id}`,
         {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
           body: JSON.stringify({
             classroomId: classRoom.id,
           }),

@@ -61,6 +61,7 @@ const UserManagementPage = () => {
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 
@@ -134,6 +135,7 @@ const UserManagementPage = () => {
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
         const data = await response.json();
@@ -154,19 +156,17 @@ const UserManagementPage = () => {
 
   const handleUpdateUserStatus = async (userId, isActive) => {
     try {
-      const response = await fetch(
-        `${config.apiUrl}/users/${userId}/status`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            admin_id: user.id,
-            status: isActive ? "disable" : "enable",
-          }),
-        }
-      );
+      const response = await fetch(`${config.apiUrl}/users/${userId}/status`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          admin_id: user.id,
+          status: isActive ? "disable" : "enable",
+        }),
+      });
 
       const data = await response.json();
 
@@ -191,19 +191,17 @@ const UserManagementPage = () => {
 
   const handleUpdateUserGrade = async (userId, grade) => {
     try {
-      const response = await fetch(
-        `${config.apiUrl}/users/${userId}/grade`,
-        {
-          method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            admin_id: user.id,
-            grade: grade === "SUPER_ADMIN" ? "ADMIN" : "SUPER_ADMIN",
-          }),
-        }
-      );
+      const response = await fetch(`${config.apiUrl}/users/${userId}/grade`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          admin_id: user.id,
+          grade: grade === "SUPER_ADMIN" ? "ADMIN" : "SUPER_ADMIN",
+        }),
+      });
 
       const data = await response.json();
 

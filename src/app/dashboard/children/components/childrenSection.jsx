@@ -49,12 +49,13 @@ const ChildrenManagementPage = () => {
     const fetchChildren = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/children?admin_id=${user.id}&perPage=${childrenPerPage}&page=${currentPage}`,
+          `${config.apiUrl}/children?perPage=${childrenPerPage}&page=${currentPage}`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 
@@ -126,12 +127,13 @@ const ChildrenManagementPage = () => {
     const searchedChildren = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/children/search?admin_id=${user.id}&name=${searchTerm}`,
+          `${config.apiUrl}/children/search?name=${searchTerm}`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
         const data = await response.json();

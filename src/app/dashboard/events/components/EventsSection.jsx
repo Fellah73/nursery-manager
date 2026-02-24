@@ -73,12 +73,13 @@ const EventsSection = () => {
     const fetchEvents = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/events/period?admin_id=${user.id}&perPage=${eventPerPage}&page=${currentPage}`,
+          `${config.apiUrl}/events/period?perPage=${eventPerPage}&page=${currentPage}`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 
@@ -195,15 +196,13 @@ const EventsSection = () => {
 
   const fetchEventDetails = async (event) => {
     try {
-      const response = await fetch(
-        `${config.apiUrl}/events/${event.id}?admin_id=${user.id}`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      const response = await fetch(`${config.apiUrl}/events/${event.id}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      });
 
       const data = await response.json();
 
@@ -219,15 +218,13 @@ const EventsSection = () => {
 
   const deleteEvent = async (event) => {
     try {
-      const response = await fetch(
-        `${config.apiUrl}/events/${event.id}?admin_id=${user.id}`,
-        {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      const response = await fetch(`${config.apiUrl}/events/${event.id}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      });
 
       const data = await response.json();
 
@@ -244,12 +241,13 @@ const EventsSection = () => {
   const handlePublishEvent = async (event) => {
     try {
       const response = await fetch(
-        `${config.apiUrl}/events/publish/${event.id}?admin_id=${user.id}`,
+        `${config.apiUrl}/events/publish/${event.id}`,
         {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
         }
       );
 

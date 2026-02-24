@@ -63,12 +63,13 @@ const UpdateMenuModal = ({
       setLoading(true);
       try {
         const response = await fetch(
-          `${config.apiUrl}/menu/meals?admin_id=${user.id}&category=${category}`,
+          `${config.apiUrl}/menu/meals?category=${category}`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 
@@ -87,12 +88,13 @@ const UpdateMenuModal = ({
         const fetchChildrenWithAllergies = async () => {
           try {
             const response = await fetch(
-              `${config.apiUrl}/children/allergies?admin_id=${user.id}&category=${category}`,
+              `${config.apiUrl}/children/allergies?category=${category}`,
               {
                 method: "GET",
                 headers: {
                   "Content-Type": "application/json",
                 },
+                credentials: "include",
               }
             );
 
@@ -229,12 +231,13 @@ const UpdateMenuModal = ({
       };
 
       const response = await fetch(
-        `${config.apiUrl}/menu/period/${periodId}/meals/bulk?admin_id=${user.id}`,
+        `${config.apiUrl}/menu/period/${periodId}/meals/bulk`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
           body: JSON.stringify(payload),
         }
       );

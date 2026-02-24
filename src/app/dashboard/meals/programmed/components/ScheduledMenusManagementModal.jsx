@@ -193,12 +193,13 @@ const ScheduledMenusManagementModal = ({
 
     try {
       const response = await fetch(
-        `${config.apiUrl}/menu/meals/${menuId}?admin_id=${user.id}`,
+        `${config.apiUrl}/menu/meals/${menuId}`,
         {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
         }
       );
 
@@ -247,12 +248,13 @@ const ScheduledMenusManagementModal = ({
   const handleDeleteMenu = async (menuId) => {
     try {
       const response = await fetch(
-        `${config.apiUrl}/menu/period/${menuId}?admin_id=${user.id}`,
+        `${config.apiUrl}/menu/period/${menuId}`,
         {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
         }
       );
       if (!response.ok) {

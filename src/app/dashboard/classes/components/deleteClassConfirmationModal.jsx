@@ -7,10 +7,15 @@ import {
   School,
   Shield,
   Trash2,
-  X
+  X,
 } from "lucide-react";
 import { useState } from "react";
-import { contentVariants, getCategoryIcon, modalVariants, warningIconVariants } from "./classesStaticData";
+import {
+  contentVariants,
+  getCategoryIcon,
+  modalVariants,
+  warningIconVariants,
+} from "./classesStaticData";
 import config from "@/config/environment";
 
 const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
@@ -24,15 +29,13 @@ const DeleteClassRoomModal = ({ isOpen, onClose, classroom, setIsUpdated }) => {
     setIsLoading(true);
 
     try {
-      const response = await fetch(
-        `${config.apiUrl}/classes/${classroom.id}?admin_id=${currentUser.id}`,
-        {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      const response = await fetch(`${config.apiUrl}/classes/${classroom.id}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      });
 
       if (!response.ok) {
         throw new Error("Erreur lors de la suppression");

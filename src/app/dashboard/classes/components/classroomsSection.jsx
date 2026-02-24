@@ -58,12 +58,13 @@ const ClassRoomManagementPage = () => {
     const fetchUsers = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/classes?admin_id=${user.id}&perPage=${userPerPage}&page=${currentPage}`,  
+          `${config.apiUrl}/classes?perPage=${userPerPage}&page=${currentPage}`,  
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 
@@ -146,12 +147,13 @@ const ClassRoomManagementPage = () => {
     const searchedUsers = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/classes/search?admin_id=${user.id}&name=${searchTerm}`, 
+          `${config.apiUrl}/classes/search?name=${searchTerm}`, 
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
         const data = await response.json();

@@ -25,12 +25,13 @@ const ManagementSection = ({ classId }) => {
     const getClassData = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/classes/${classId}?admin_id=${currentUser.id}`,
+          `${config.apiUrl}/classes/${classId}`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
         if (!response.ok) {

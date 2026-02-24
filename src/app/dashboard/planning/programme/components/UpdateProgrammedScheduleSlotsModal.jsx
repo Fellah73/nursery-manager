@@ -42,12 +42,13 @@ const UpdateProgrammedScheduleSlotsModal = ({
       setLoading(true);
       try {
         const response = await fetch(
-          `${config.apiUrl}/schedules/period/${schedule.id}?admin_id=${user.id}`,
+          `${config.apiUrl}/schedules/period/${schedule.id}`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 
@@ -204,12 +205,13 @@ const UpdateProgrammedScheduleSlotsModal = ({
       };
 
       const response = await fetch(
-        `${config.apiUrl}/schedules/classroom/period/${schedule.id}/slots/bulk?admin_id=${user.id}`,
+        `${config.apiUrl}/schedules/classroom/period/${schedule.id}/slots/bulk`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
           body: JSON.stringify(payload),
         }
       );

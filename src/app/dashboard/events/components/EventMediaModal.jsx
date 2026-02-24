@@ -1,4 +1,5 @@
 import { Progress } from "@/components/ui/progress";
+import config from "@/config/environment";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { useEdgeStore } from "@/lib/edgestore";
@@ -20,7 +21,6 @@ import {
   eventTypeOptions,
   modalVariants,
 } from "./EventsStaticData";
-import config from "@/config/environment";
 
 const EventMediaModal = ({
   isOpen,
@@ -154,18 +154,16 @@ const EventMediaModal = ({
     }
 
     try {
-      const response = await fetch(
-        `${config.apiUrl}/events/${eventID}/media?admin_id=${user.id}`,
-        {
-          method: type === "create" ? "POST" : "PUT",
-          body: JSON.stringify({
-            media: mediaArray,
-          }),
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      const response = await fetch(`${config.apiUrl}/events/${eventID}/media`, {
+        method: type === "create" ? "POST" : "PUT",
+        body: JSON.stringify({
+          media: mediaArray,
+        }),
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      });
 
       if (!response.ok) {
         const responseText = await response.text();
@@ -450,7 +448,7 @@ const EventMediaModal = ({
                               progressColor={"bg-emerald-500"}
                               value={uploadProgress[image.id] || 0}
                               className={`mt-2 ${
-                                (images.length + existingImages.length) < 6
+                                images.length + existingImages.length < 6
                                   ? "w-60"
                                   : "w-44"
                               } bg-white rounded-full h-2.5 border ${

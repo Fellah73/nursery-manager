@@ -30,12 +30,13 @@ const ScheduledMenusManagementPage = () => {
     const fetchMenuData = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/menu/programme?admin_id=${user.id}`,
+          `${config.apiUrl}/menu/programme`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
         if (!response.ok) {

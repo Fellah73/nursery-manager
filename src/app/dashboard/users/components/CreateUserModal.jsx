@@ -224,6 +224,7 @@ const CreateUserModal = ({ isOpen, onClose, setIsUpdated }) => {
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
           body: JSON.stringify({
             name: userData.name,
             familyName: userData.familyName,

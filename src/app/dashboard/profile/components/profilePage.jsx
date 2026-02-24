@@ -137,6 +137,7 @@ const ProfilePage = () => {
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
           body: JSON.stringify({
             name: editedData.name || user.name,
             familyName: editedData.familyName || user.familyName,

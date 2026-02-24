@@ -457,16 +457,13 @@ const ClassRoomModal = ({ isOpen, onClose, setIsUpdated, type, classRoom }) => {
   const handleClassRoom = async () => {
     try {
       const response = await fetch(
-        `${config.apiUrl}/classes${
-          type === "create" ? `?admin_id=${currentUser.id}` : ""
-        }${
-          type === "update" ? `/${classRoom.id}?admin_id=${currentUser.id}` : ""
-        }`,
+        `${config.apiUrl}/classes${type === "update" && `/${classRoom.id}`}`,
         {
           method: type === "create" ? "POST" : "PUT",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
           body: JSON.stringify({
             name:
               type === "create"

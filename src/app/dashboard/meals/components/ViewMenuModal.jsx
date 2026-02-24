@@ -41,12 +41,13 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
       setLoading(true);
       try {
         const response = await fetch(
-          `${config.apiUrl}/menu/meals?admin_id=${user.id}&category=${category}`,
+          `${config.apiUrl}/menu/meals?category=${category}`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 
@@ -64,12 +65,13 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
         const fetchChildrenWithAllergies = async () => {
           try {
             const response = await fetch(
-              `${config.apiUrl}/children/allergies?admin_id=${user.id}&category=${category}`,
+              `${config.apiUrl}/children/allergies?category=${category}`,
               {
                 method: "GET",
                 headers: {
                   "Content-Type": "application/json",
                 },
+                credentials: "include",
               }
             );
 

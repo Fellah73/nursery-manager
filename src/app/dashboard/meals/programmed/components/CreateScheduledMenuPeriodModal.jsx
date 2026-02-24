@@ -128,12 +128,13 @@ const CreateScheduledMenuModal = ({
   const handleSchedule = async () => {
     try {
       const response = await fetch(
-        `${config.apiUrl}/menu?admin_id=${currentUser.id}&type=programmed`,
+        `${config.apiUrl}/menu?type=programmed`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
           body: JSON.stringify({
             name: scheduleData.name,
             startDate: convertDateFormat(scheduleData.startDate),

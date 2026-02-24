@@ -46,12 +46,13 @@ const AdminClassroomAttendancesSection = () => {
     const fetchUsers = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/attendance/global-children?admin_id=${user.id}&classroom_id=-1`,
+          `${config.apiUrl}/attendance/global-children?classroom_id=-1`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 
@@ -97,14 +98,15 @@ const AdminClassroomAttendancesSection = () => {
     const fetchClassRoomAttendances = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/attendance/global-children?admin_id=${
-            user.id
-          }&classroom_id=${selectedClassRoom.id || -1}`,
+          `${config.apiUrl}/attendance/global-children?classroom_id=${
+            selectedClassRoom.id || -1
+          }`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 

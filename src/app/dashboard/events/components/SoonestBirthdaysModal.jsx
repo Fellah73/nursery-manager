@@ -109,12 +109,13 @@ const SoonestBirthdaysModal = ({ isOpen, onClose, currentColors }) => {
     const getSoonestBirthdays = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/events/upcoming-birthdays?admin_id=${currentUser.id}&range=${months}`,
+          `${config.apiUrl}/events/upcoming-birthdays?range=${months}`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 

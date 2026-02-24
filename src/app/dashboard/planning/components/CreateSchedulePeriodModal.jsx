@@ -84,12 +84,13 @@ const CreateSchedulePeriodModal = ({
     const getAvailableClassRooms = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/schedules/classroom/unscheduled?admin_id=${currentUser.id}`,
+          `${config.apiUrl}/schedules/classroom/unscheduled`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 
@@ -154,6 +155,7 @@ const CreateSchedulePeriodModal = ({
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
           body: JSON.stringify({
             admin_id: currentUser.id,
             endDate: convertDateFormat(scheduleData.endDate),

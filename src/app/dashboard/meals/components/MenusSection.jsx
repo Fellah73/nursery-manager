@@ -52,12 +52,13 @@ const MenusManagementPage = () => {
 
     try {
       const response = await fetch(
-        `${config.apiUrl}/menu/meals/${menuData[category][0]?.id}?admin_id=${user.id}`,
+        `${config.apiUrl}/menu/meals/${menuData[category][0]?.id}`,
         {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
         }
       );
 
@@ -85,12 +86,13 @@ const MenusManagementPage = () => {
     const fetchMenuData = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/menu?admin_id=${user.id}`,
+          `${config.apiUrl}/menu`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
         if (!response.ok) {

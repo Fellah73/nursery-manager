@@ -51,12 +51,13 @@ const ProgrammingScheduleManagementPage = () => {
     const fetchSchedules = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/schedules/period?admin_id=${user.id}&perPage=${schedulePerPage}&page=${currentPage}&type=inactive`,
+          `${config.apiUrl}/schedules/period?perPage=${schedulePerPage}&page=${currentPage}&type=inactive`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 
@@ -121,12 +122,13 @@ const ProgrammingScheduleManagementPage = () => {
     if (!selectedSchedule || !user) return;
     try {
       const response = await fetch(
-        `${config.apiUrl}/schedules/classroom/${scheduleId}?admin_id=${user.id}`,
+        `${config.apiUrl}/schedules/classroom/${scheduleId}`,
         {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
         }
       );
 

@@ -40,12 +40,13 @@ const ViewProgrammedScheduleSlotsModal = ({
       setLoading(true);
       try {
         const response = await fetch(
-          `${config.apiUrl}/schedules/period/${schedule.id}?admin_id=${user.id}`,
+          `${config.apiUrl}/schedules/period/${schedule.id}`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
 
@@ -154,7 +155,6 @@ const ViewProgrammedScheduleSlotsModal = ({
   const getCategoryIcon = (category) => {
     return categoriesIcons[category] || PiLego;
   };
-
 
   if (!isOpen) return null;
 

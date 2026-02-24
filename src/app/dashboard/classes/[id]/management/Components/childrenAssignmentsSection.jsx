@@ -31,12 +31,13 @@ const ChildrenAssignmentsSection = ({
     const fetchAssignedChildren = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/assignments/classes/${classRoomInfo.id}?admin_id=${currentUser.id}`,
+          `${config.apiUrl}/assignments/classes/${classRoomInfo.id}`,
           {
             method: "GET",
             headers: {
               "Content-Type": "application/json",
             },
+            credentials: "include",
           }
         );
         if (!response.ok) {
@@ -61,7 +62,14 @@ const ChildrenAssignmentsSection = ({
     const fetchNotAssignedChildren = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/assignments/children/not-assigned?admin_id=${currentUser.id}&category=${classRoomInfo.category}`
+          `${config.apiUrl}/assignments/children/not-assigned?category=${classRoomInfo.category}`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+          }
         );
         if (!response.ok) {
           throw new Error("Failed to fetch not assigned children");
@@ -85,19 +93,17 @@ const ChildrenAssignmentsSection = ({
       return;
     }
 
-    const response = await fetch(
-      `${config.apiUrl}/assignments?admin_id=${currentUser.id}`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          classroomId: classRoomInfo.id,
-          childId: child.id,
-        }),
-      }
-    );
+    const response = await fetch(`${config.apiUrl}/assignments`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        classroomId: classRoomInfo.id,
+        childId: child.id,
+      }),
+    });
 
     if (!response.ok) {
       alert("Erreur lors de l'ajout de l'enfant.");
@@ -131,12 +137,13 @@ const ChildrenAssignmentsSection = ({
   const handleDeleteAssignment = async (assignment) => {
     try {
       const response = await fetch(
-        `${config.apiUrl}/assignments/${assignment.id}?admin_id=${currentUser.id}`,
+        `${config.apiUrl}/assignments/${assignment.id}`,
         {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
         }
       );
 

@@ -178,12 +178,13 @@ const ProgrammedScheduleManagementModal = ({
 
     try {
       const response = await fetch(
-        `${config.apiUrl}/schedules/period/${scheduleId}?admin_id=${user.id}`,
+        `${config.apiUrl}/schedules/period/${scheduleId}`,
         {
           method: "GET",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
         }
       );
 
@@ -223,12 +224,13 @@ const ProgrammedScheduleManagementModal = ({
   const handleDeleteSchedule = async (scheduleId) => {
     try {
       const response = await fetch(
-        `${config.apiUrl}/schedules/classroom/period/${scheduleId}?admin_id=${user.id}`,
+        `${config.apiUrl}/schedules/classroom/period/${scheduleId}`,
         {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
         }
       );
       if (!response.ok) {

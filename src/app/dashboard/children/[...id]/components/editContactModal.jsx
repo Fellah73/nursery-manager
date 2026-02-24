@@ -132,12 +132,13 @@ const EditContactModal = ({
   const onSave = async () => {
     try {
       const response = await fetch(
-        `${config.apiUrl}/children/${childData.id}/${type}?admin_id=${user.id}`,
+        `${config.apiUrl}/children/${childData.id}/${type}`,
         {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
           },
+          credentials: "include",
           body:
             type === "contact"
               ? JSON.stringify({
