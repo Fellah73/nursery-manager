@@ -237,7 +237,7 @@ const updateSocialLinksSchema = z.object({
 
 const NurseryProfilePanel = () => {
   const { theme } = useTheme();
-  const { user } = useUser();
+  const { user, nurseryProfile } = useUser();
   const colors = settingsColors[theme];
 
   const [profile, setProfile] = useState({
@@ -265,27 +265,19 @@ const NurseryProfilePanel = () => {
   // get nursery profile
   useEffect(() => {
     if (!user) return;
-    const fetchProfile = async () => {
-      try {
-        const res = await fetch(`${config.apiUrl}/settings/profile`, {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include",
-        });
-        const data = await res.json();
-        if (data.success && data.profile) {
-          setProfile({
-            ...data.profile,
-            socialLinks: data.profile.socialLinks || {},
-          });
-        }
-      } catch (e) {
-        console.error(e);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchProfile();
+
+    setProfile({
+      name: nurseryProfile.name || "",
+      slogan: nurseryProfile.slogan || "",
+      logo: nurseryProfile.logo || null,
+      email: nurseryProfile.email || "",
+      address: nurseryProfile.address || "",
+      phone: nurseryProfile.phone || "",
+      phone2: nurseryProfile.phone2 || "",
+      socialLinks: nurseryProfile.socialLinks || {},
+    });
+
+    setTimeout(() => setIsLoading(false), 500);
   }, [user]);
 
   // previewUrl
@@ -380,24 +372,21 @@ const NurseryProfilePanel = () => {
 
   // update profile to api
   const handleSaveProfile = async (imageLink) => {
-    const res = await fetch(
-      `${config.apiUrl}/settings/profile`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify({
-          name: profile.name,
-          slogan: profile.slogan,
-          logo: imageLink || profile.logo,
-          email: profile.email,
-          address: profile.address,
-          phone: profile.phone,
-          phone2: profile.phone2,
-          socialLinks: profile.socialLinks,
-        }),
-      }
-    );
+    const res = await fetch(`${config.apiUrl}/settings/profile`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        name: profile.name,
+        slogan: profile.slogan,
+        logo: imageLink || profile.logo,
+        email: profile.email,
+        address: profile.address,
+        phone: profile.phone,
+        phone2: profile.phone2,
+        socialLinks: profile.socialLinks,
+      }),
+    });
 
     if (!res.ok) {
       const responseText = await res.text();

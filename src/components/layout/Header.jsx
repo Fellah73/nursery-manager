@@ -4,27 +4,12 @@ import { useSidebar } from "@/contexts/SideBardContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { AnimatePresence, motion } from "framer-motion";
-import {
-  Bell,
-  Clock,
-  Crown,
-  Heart,
-  LogOut,
-  Menu,
-  Moon,
-  Sun,
-  User,
-  UserCheck,
-  X,
-} from "lucide-react";
+import { Clock, LogOut, Menu, Moon, School, Sun, User, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { MdStroller } from "react-icons/md";
-import { PiStudentBold } from "react-icons/pi";
-import { RiParentFill } from "react-icons/ri";
+import { getRoleIcon, headerColors } from "../staticData";
 
 const NurseryHeader = () => {
-  const [notifications] = useState(3);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -40,88 +25,11 @@ const NurseryHeader = () => {
     setIsProfileMenuOpen(!isProfileMenuOpen);
   };
 
-  const { user } = useUser();
+  const { user, nurseryProfile } = useUser();
   const { theme, toggleTheme } = useTheme();
   const { isSidebarOpen, toggleSidebar } = useSidebar();
-  const getRoleIcon = (role) => {
-    switch (role) {
-      case "SUPER_ADMIN":
-        return <Crown className="w-4 h-4" fill="currentColor" />;
-      case "ADMIN":
-        return <Crown className="w-4 h-4" fill="currentColor" />;
-      case "TEACHER":
-        return <PiStudentBold className="w-4 h-4" fill="currentColor" />;
-      case "PARENT":
-        return <RiParentFill className="w-4 h-4" fill="currentColor" />;
-      default:
-        return <UserCheck className="w-4 h-4" fill="currentColor" />;
-    }
-  };
 
-  const colors = {
-    light: {
-      title: "bg-gradient-to-r from-emerald-600 via-teal-500 to-cyan-500",
-      bg: "bg-pink-100",
-      border: "border-gray-200",
-      text: {
-        primary: "text-gray-800",
-        secondary: "text-gray-600",
-        accent: "text-emerald-700",
-      },
-      card: "bg-white/90 backdrop-blur-xl",
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-50 to-teal-50 hover:from-emerald-100 hover:to-teal-100",
-        secondary:
-          "bg-gradient-to-r from-gray-100 to-slate-100 hover:from-gray-200 hover:to-slate-200",
-      },
-      clock: {
-        bg: "bg-gradient-to-br from-emerald-50 to-teal-50",
-        border: "border-emerald-200",
-        time: "text-emerald-800",
-        date: "text-emerald-600",
-        icon: "text-emerald-500",
-      },
-      dropdown: {
-        bg: "bg-white/95 backdrop-blur-xl",
-        border: "border-gray-200",
-        hover: "hover:bg-emerald-50/80",
-        hoverLogout: "hover:bg-red-50/80",
-      },
-    },
-    dark: {
-      title: "bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-300",
-      bg: "bg-gradient-to-r from-gray-900 via-slate-900 to-gray-900",
-      border: "border-gray-700",
-      text: {
-        primary: "text-gray-100",
-        secondary: "text-gray-300",
-        accent: "text-emerald-400",
-      },
-      card: "bg-gray-800/90 backdrop-blur-xl",
-      button: {
-        primary:
-          "bg-gradient-to-r from-emerald-900/50 to-teal-900/50 hover:from-emerald-800/60 hover:to-teal-800/60",
-        secondary:
-          "bg-gradient-to-r from-gray-700/50 to-slate-700/50 hover:from-gray-600/60 hover:to-slate-600/60",
-      },
-      clock: {
-        bg: "bg-gradient-to-br from-gray-800/80 to-slate-800/80",
-        border: "border-gray-600",
-        time: "text-emerald-300",
-        date: "text-emerald-400",
-        icon: "text-emerald-400",
-      },
-      dropdown: {
-        bg: "bg-gray-800/95 backdrop-blur-xl",
-        border: "border-gray-600",
-        hover: "hover:bg-emerald-900/30",
-        hoverLogout: "hover:bg-red-900/30",
-      },
-    },
-  };
-
-  const currentColors = colors[theme];
+  const currentColors = headerColors[theme];
   const router = useRouter();
   const handleLogoClick = async () => {
     try {
@@ -144,6 +52,7 @@ const NurseryHeader = () => {
       console.error("Error during redirection:", error);
     }
   };
+
   return (
     <motion.header
       initial={{ y: -100, opacity: 0 }}
@@ -190,6 +99,7 @@ const NurseryHeader = () => {
               )}
             </motion.div>
           </motion.button>
+
           {/* Logo & Titre */}
           <motion.div
             className="flex items-center space-x-4"
@@ -198,12 +108,12 @@ const NurseryHeader = () => {
             transition={{ duration: 0.7, delay: 0.2 }}
           >
             <div className="relative group">
-              {/* Logo principal avec animations */}
+              {/* Logo */}
               <motion.div
                 whileHover={{ scale: 1.05, rotate: 3 }}
                 whileTap={{ scale: 0.95 }}
                 className={`
-                w-14 h-14 
+                size-18
                 bg-gradient-to-br ${
                   theme === "dark"
                     ? "from-emerald-400 to-teal-400"
@@ -215,12 +125,16 @@ const NurseryHeader = () => {
               `}
               >
                 <motion.div
-                  animate={{ rotate: [0, -30, 0, 30, 0] }}
+                  animate={{
+                    scale: [
+                      1, 1.05, 1.02, 1, 0.98, 0.95, 0.98, 1, 1.02, 1.05, 1,
+                    ],
+                  }}
                   transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
                 >
-                  <MdStroller
+                  <School
                     style={{ transform: "scaleX(-1)" }}
-                    className={`w-7 h-7 ${
+                    className={`size-12 ${
                       theme === "dark" ? "text-white" : "text-white"
                     } drop-shadow-sm`}
                   />
@@ -238,39 +152,16 @@ const NurseryHeader = () => {
                   }}
                 />
               </motion.div>
-
-              {/* Coeur flottant */}
-              <motion.div
-                className="absolute -top-2 -right-2"
-                animate={{
-                  scale: [1, 1.2, 1],
-                  rotate: [0, 10, -10, 0],
-                }}
-                transition={{
-                  duration: 2,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
-              >
-                <div
-                  className={`w-6 h-6 ${
-                    theme === "dark"
-                      ? "bg-emerald-900 border-white"
-                      : "bg-emerald-500"
-                  }
-                          border rounded-full flex items-center justify-center shadow-md`}
-                >
-                  <Heart className="w-3 h-3 text-white" fill="currentColor" />
-                </div>
-              </motion.div>
             </div>
 
+            {/* Nursery Profile */}
             <motion.div
               className="hidden sm:block"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.4 }}
             >
+              {/* Titre */}
               <motion.h1
                 className={`
                 text-2xl md:text-3xl font-bold 
@@ -281,8 +172,26 @@ const NurseryHeader = () => {
                 animate={{ backgroundPosition: ["0%", "100%", "0%"] }}
                 transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
               >
-                Crèche Bienveillante
+                {nurseryProfile ? nurseryProfile.name : "Ma Crèche"}
               </motion.h1>
+
+              {/* description */}
+              <motion.p
+                className={`
+                text-lg md:text-xl font-bold 
+                ${currentColors.description} 
+                bg-clip-text text-transparent
+                drop-shadow-sm
+              `}
+                animate={{ backgroundPosition: ["0%", "100%", "0%"] }}
+                transition={{ duration: 5, repeat: Infinity, ease: "linear" }}
+              >
+                {nurseryProfile
+                  ? nurseryProfile.slogan
+                  : "Bienvenue sur votre tableau de bord"}
+              </motion.p>
+
+              {/* Dashboard Label */}
               <motion.p
                 className={`text-base tracking-wider ${currentColors.text.secondary} font-medium`}
                 initial={{ opacity: 0, y: 10 }}
@@ -318,9 +227,10 @@ const NurseryHeader = () => {
               animate={{ rotate: 360 }}
               transition={{ duration: 60, repeat: Infinity, ease: "linear" }}
             >
-              <Clock className={`w-6 h-6 ${currentColors.clock.icon}`} />
+              <Clock className={`size-8 ${currentColors.clock.icon}`} />
             </motion.div>
 
+            {/* Heure et date */}
             <div className="flex flex-col">
               <motion.div
                 key={currentTime.getSeconds()}
@@ -371,66 +281,6 @@ const NurseryHeader = () => {
               }}
             />
           </motion.div>
-
-          {/* Toggle thème */}
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={toggleTheme}
-            className={`
-              p-3 rounded-2xl 
-              ${currentColors.button.secondary}
-              transition-all duration-300 
-              shadow-lg hover:shadow-xl
-            `}
-          >
-            <motion.div
-              animate={{ rotate: theme === "dark" ? 0 : -180 }}
-              transition={{ duration: 0.5 }}
-            >
-              {theme === "dark" ? (
-                <Sun className="w-5 h-5 text-yellow-500" />
-              ) : (
-                <Moon className="w-5 h-5 text-purple-600" />
-              )}
-            </motion.div>
-          </motion.button>
-
-          {/* Notifications */}
-          <motion.button
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className={`
-              relative p-3 rounded-2xl 
-              ${currentColors.button.primary}
-              transition-all duration-300 
-              shadow-lg hover:shadow-xl
-            `}
-          >
-            <motion.div
-              animate={{ rotate: [0, 15, -15, 0] }}
-              transition={{ duration: 2, repeat: Infinity }}
-            >
-              <Bell className="w-5 h-5 text-emerald-600" />
-            </motion.div>
-            {notifications > 0 && (
-              <motion.div
-                initial={{ scale: 0 }}
-                animate={{ scale: 1 }}
-                className="absolute -top-1 -right-1 w-6 h-6 
-                          bg-gradient-to-r from-pink-500 to-red-500 
-                          rounded-full flex items-center justify-center
-                          text-xs text-white font-bold shadow-lg"
-              >
-                <motion.span
-                  animate={{ scale: [1, 1.2, 1] }}
-                  transition={{ duration: 1, repeat: Infinity }}
-                >
-                  {notifications}
-                </motion.span>
-              </motion.div>
-            )}
-          </motion.button>
 
           {/* Profil utilisateur */}
           <div className="relative">
@@ -587,6 +437,30 @@ const NurseryHeader = () => {
               )}
             </AnimatePresence>
           </div>
+
+          {/* Toggle thème */}
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            onClick={toggleTheme}
+            className={`
+              p-3 rounded-2xl 
+              ${currentColors.button.secondary}
+              transition-all duration-300 
+              shadow-lg hover:shadow-xl
+            `}
+          >
+            <motion.div
+              animate={{ rotate: theme === "dark" ? 0 : -180 }}
+              transition={{ duration: 0.5 }}
+            >
+              {theme === "dark" ? (
+                <Sun className="w-5 h-5 text-yellow-500" />
+              ) : (
+                <Moon className="w-5 h-5 text-purple-600" />
+              )}
+            </motion.div>
+          </motion.button>
         </motion.div>
       </div>
 

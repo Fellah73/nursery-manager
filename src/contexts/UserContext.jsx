@@ -7,6 +7,7 @@ const UserContext = createContext(null);
 export function UserProvider({ children }) {
   const [user, setUser] = useState(null);
   const [nurserySettings, setNurserySettings] = useState(null);
+  const [nurseryProfile, setNurseryProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const isFetching = useRef(false);
 
@@ -40,7 +41,10 @@ export function UserProvider({ children }) {
         if (res.ok && data.success) {
           setUser(data.user);
         } else {
-          console.error("Failed to fetch user:", data.message || "Unknown error");
+          console.error(
+            "Failed to fetch user:",
+            data.message || "Unknown error"
+          );
           setUser(null);
         }
       } catch (error) {
@@ -94,6 +98,43 @@ export function UserProvider({ children }) {
     fetchSettings();
   }, [user]);
 
+  // nursery profile
+  useEffect(() => {
+    if (!user) return;
+
+    const fetchNurseryProfile = async () => {
+      try {
+        const res = await fetch(`${config.apiUrl}/settings/profile`, {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+        });
+
+        if (!res.ok) {
+          console.error(
+            "Failed to fetch nursery profile: Network response was not ok"
+          );
+          return;
+        }
+
+        const data = await res.json();
+
+        if (data.success) {
+          setNurseryProfile(data.profile);
+        } else {
+          console.error(
+            "Failed to fetch nursery profile:",
+            data.message || "Unknown error"
+          );
+        }
+      } catch (error) {
+        console.error("Error fetching nursery profile:", error);
+      }
+    };
+
+    fetchNurseryProfile();
+  }, [user]);
+
   const revalidateUser = async (email) => {
     try {
       const res = await fetch(
@@ -126,6 +167,7 @@ export function UserProvider({ children }) {
         user,
         setUser,
         nurserySettings,
+        nurseryProfile,
         revalidateUser,
         loading,
         accessRoles,
