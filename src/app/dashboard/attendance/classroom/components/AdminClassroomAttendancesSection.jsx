@@ -38,7 +38,7 @@ const AdminClassroomAttendancesSection = () => {
   const [selectedAttendance, setSelectedAttendance] = useState(null);
   const [showCheckTimesModal, setShowCheckTimesModal] = useState(false);
   const [checkTime, setCheckTime] = useState("check In");
-  const { user } = useUser();
+  const { user, nurseryProfile } = useUser();
 
   // initial fetch
   useEffect(() => {
@@ -155,7 +155,11 @@ const AdminClassroomAttendancesSection = () => {
       console.error("No classroom details available for PDF generation.");
       return;
     }
-    const result = await generatePDF(selectedClassRoom, filteredAttendances);
+    const result = await generatePDF(
+      selectedClassRoom,
+      filteredAttendances,
+      nurseryProfile
+    );
     if (!result.success) {
       console.error("Erreur:", result.error);
     }

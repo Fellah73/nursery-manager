@@ -17,7 +17,7 @@ import {
 import { useSchedulePDF } from "@/app/dashboard/planning/components/SchedulePDF";
 
 const ClassroomSchedule = ({ currentColors, classroom }) => {
-  const { user, nurserySettings } = useUser();
+  const { user, nurserySettings, nurseryProfile } = useUser();
   const { generatePDF } = useSchedulePDF();
   const [slots, setSlots] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -135,7 +135,11 @@ const ClassroomSchedule = ({ currentColors, classroom }) => {
       console.error("No schedule details available for PDF generation.");
       return;
     }
-    const result = await generatePDF(scheduleDetails, nurserySettings);
+    const result = await generatePDF(
+      scheduleDetails,
+      nurserySettings,
+      nurseryProfile
+    );
     if (!result.success) {
       console.error("Erreur:", result.error);
     }

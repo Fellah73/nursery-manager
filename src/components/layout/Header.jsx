@@ -190,16 +190,6 @@ const NurseryHeader = () => {
                   ? nurseryProfile.slogan
                   : "Bienvenue sur votre tableau de bord"}
               </motion.p>
-
-              {/* Dashboard Label */}
-              <motion.p
-                className={`text-base tracking-wider ${currentColors.text.secondary} font-medium`}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.6 }}
-              >
-                Tableau de bord
-              </motion.p>
             </motion.div>
           </motion.div>
         </div>

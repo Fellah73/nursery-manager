@@ -163,7 +163,7 @@ const ProgrammedScheduleManagementModal = ({
   currentColors,
   scheduleItems,
 }) => {
-  const { user, nurserySettings } = useUser();
+  const { user, nurserySettings, nurseryProfile } = useUser();
   const { generatePDF } = useSchedulePDF();
 
   const [schedules, setSchedules] = useState(scheduleItems || []);
@@ -210,7 +210,11 @@ const ProgrammedScheduleManagementModal = ({
       console.error("No schedule details available for PDF generation.");
       return;
     }
-    const result = await generatePDF(weeklySchedule, nurserySettings);
+    const result = await generatePDF(
+      weeklySchedule,
+      nurserySettings,
+      nurseryProfile
+    );
     if (!result.success) {
       console.error("Erreur:", result.error);
     }

@@ -188,7 +188,11 @@ const styles = StyleSheet.create({
   },
 });
 
-const ChildrenListPDFDocument = ({ classRoomInfo, attendancesRecords }) => {
+const ChildrenListPDFDocument = ({
+  classRoomInfo,
+  attendancesRecords,
+  nurseryProfile,
+}) => {
   const getDuration = (checkIn, checkOut) => {
     if (!checkIn || !checkOut) return "--:--";
     const [inHours, inMinutes] = checkIn.split(":").map(Number);
@@ -239,18 +243,21 @@ const ChildrenListPDFDocument = ({ classRoomInfo, attendancesRecords }) => {
         {/* Header stylé avec logo */}
         <View style={styles.header}>
           <View style={styles.headerContent}>
-            /* Section Logo et nom de la crèche */
+            {/* Section Logo et nom de la crèche */}
             <View style={styles.logoSection}>
               <View style={styles.logo}>
                 <Image
-                  src="https://files.edgestore.dev/643tuked7tdgupmf/publicFiles/_public/12c0d7a0-dadc-4fad-9bbe-f1903e561ae6.png"
                   style={styles.image}
+                  src={
+                    nurseryProfile?.logo ||
+                    "https://via.placeholder.com/35?text=Logo"
+                  }
                 />
               </View>
               <View style={styles.nurseryInfo}>
-                <Text style={styles.nurseryName}>Little Stars Nursery</Text>
+                <Text style={styles.nurseryName}>{nurseryProfile?.name}</Text>
                 <Text style={styles.nurseryTagline}>
-                  Caring • Learning • Growing
+                  {nurseryProfile?.slogan || "Une crèche de confiance"}
                 </Text>
               </View>
             </View>
@@ -426,13 +433,18 @@ const ChildrenListPDFDocument = ({ classRoomInfo, attendancesRecords }) => {
 };
 
 export const useChildrenAttendanceListPDF = () => {
-  const generatePDF = async (classRoomInfo, attendancesRecords) => {
+  const generatePDF = async (
+    classRoomInfo,
+    attendancesRecords,
+    nurseryProfile
+  ) => {
     try {
       // Créer le document PDF
       const doc = (
         <ChildrenListPDFDocument
           classRoomInfo={classRoomInfo}
           attendancesRecords={attendancesRecords}
+          nurseryProfile={nurseryProfile}
         />
       );
 

@@ -176,7 +176,7 @@ const ScheduledMenusManagementModal = ({
   currentColors,
   menuItems,
 }) => {
-  const { user } = useUser();
+  const { user, nurseryProfile } = useUser();
 
   const [menus, setMenus] = useState(menuItems.periods || []);
   const [isLoading, setIsLoading] = useState(false);
@@ -192,16 +192,13 @@ const ScheduledMenusManagementModal = ({
     if (!menuId || !user) return;
 
     try {
-      const response = await fetch(
-        `${config.apiUrl}/menu/meals/${menuId}`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-        }
-      );
+      const response = await fetch(`${config.apiUrl}/menu/meals/${menuId}`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      });
 
       if (!response.ok) {
         throw new Error("Failed to fetch menu details.");
@@ -230,7 +227,8 @@ const ScheduledMenusManagementModal = ({
         weeklyMenu,
         category,
         menuInfos,
-        "Scheduled"
+        "Scheduled",
+        nurseryProfile
       );
       if (!result.success) {
         console.error("Erreur:", result.error);
@@ -247,16 +245,13 @@ const ScheduledMenusManagementModal = ({
 
   const handleDeleteMenu = async (menuId) => {
     try {
-      const response = await fetch(
-        `${config.apiUrl}/menu/period/${menuId}`,
-        {
-          method: "DELETE",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-        }
-      );
+      const response = await fetch(`${config.apiUrl}/menu/period/${menuId}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+      });
       if (!response.ok) {
         throw new Error("Erreur lors de la suppression de l'emploi du temps.");
       }

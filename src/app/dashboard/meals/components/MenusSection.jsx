@@ -18,7 +18,7 @@ import config from "@/config/environment";
 
 const MenusManagementPage = () => {
   const { theme } = useTheme();
-  const { user } = useUser();
+  const { user, nurseryProfile } = useUser();
 
   const [menuData, setMenuData] = useState(null);
   const [showViewModal, setShowViewModal] = useState(false);
@@ -37,7 +37,8 @@ const MenusManagementPage = () => {
         weeklyMenu,
         category,
         menuInfos,
-        "hebdomadaire"
+        "hebdomadaire",
+        nurseryProfile
       );
       if (!result.success) {
         console.error("Erreur:", result.error);
@@ -85,16 +86,13 @@ const MenusManagementPage = () => {
     if (!isUpdated && menuData) return;
     const fetchMenuData = async () => {
       try {
-        const response = await fetch(
-          `${config.apiUrl}/menu`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            credentials: "include",
-          }
-        );
+        const response = await fetch(`${config.apiUrl}/menu`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        });
         if (!response.ok) {
           throw new Error("Failed to fetch menu data");
         }

@@ -45,7 +45,7 @@ const ScheduleManagementPage = () => {
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedScheduleDetails, setSelectedScheduleDetails] = useState(null);
-  const { user, nurserySettings } = useUser();
+  const { user, nurserySettings , nurseryProfile } = useUser();
 
   // initial fetch
   useEffect(() => {
@@ -153,7 +153,7 @@ const ScheduleManagementPage = () => {
       console.error("No schedule details available for PDF generation.");
       return;
     }
-    const result = await generatePDF(selectedScheduleDetails, nurserySettings);
+    const result = await generatePDF(selectedScheduleDetails, nurserySettings , nurseryProfile);
     if (!result.success) {
       console.error("Erreur:", result.error);
     }

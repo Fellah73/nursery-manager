@@ -298,7 +298,13 @@ const styles = StyleSheet.create({
   },
 });
 
-const MenuPDFDocument = ({ weeklyMenu, category, menuInfos , type }) => {
+const MenuPDFDocument = ({
+  weeklyMenu,
+  category,
+  menuInfos,
+  type,
+  nurseryProfile,
+}) => {
   const formatDate = (dateString) => {
     if (!dateString) return "Non spécifiée";
     const date = new Date(dateString);
@@ -404,19 +410,27 @@ const MenuPDFDocument = ({ weeklyMenu, category, menuInfos , type }) => {
             <View style={styles.logoSection}>
               <View style={styles.logo}>
                 <Image
-                  src="https://files.edgestore.dev/643tuked7tdgupmf/publicFiles/_public/507156e6-ca36-4c25-9e3e-54cd4d190c2f.png"
+                  src={
+                    nurseryProfile?.logo ||
+                    "https://via.placeholder.com/35?text=Logo"
+                  }
                   style={styles.logoImage}
                 />
               </View>
               <View style={styles.nurseryInfo}>
-                <Text style={styles.nurseryName}>Little Stars Nursery</Text>
+                <Text style={styles.nurseryName}>
+                  {nurseryProfile?.name || "Little Stars Nursery"}
+                </Text>
                 <Text style={styles.nurseryTagline}>
-                  Caring • Learning • Growing
+                  {nurseryProfile?.slogan ||
+                    "Nourrir les petits, nourrir les rêves"}
                 </Text>
               </View>
             </View>
             <View style={styles.headerRight}>
-              <Text style={styles.documentTitle}>{type.toUpperCase()} MENU</Text>
+              <Text style={styles.documentTitle}>
+                {type.toUpperCase()} MENU
+              </Text>
               <Text style={styles.documentSubtitle}>Catégorie: {category}</Text>
             </View>
           </View>
@@ -525,7 +539,13 @@ const MenuPDFDocument = ({ weeklyMenu, category, menuInfos , type }) => {
 };
 
 export const useMenuPDF = () => {
-  const generatePDF = async (weeklyMenu, category, menuInfos , type) => {
+  const generatePDF = async (
+    weeklyMenu,
+    category,
+    menuInfos,
+    type,
+    nurseryProfile
+  ) => {
     try {
       // Création du document PDF
       const doc = (
@@ -534,6 +554,7 @@ export const useMenuPDF = () => {
           category={category}
           menuInfos={menuInfos}
           type={type}
+          nurseryProfile={nurseryProfile}
         />
       );
 

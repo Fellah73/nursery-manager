@@ -23,7 +23,7 @@ const ChildrenAssignmentsSection = ({
 
   const { generatePDF } = useChildrenListPDF();
 
-  const { user: currentUser } = useUser();
+  const { user: currentUser, nurseryProfile } = useUser();
 
   // assigned children
   useEffect(() => {
@@ -202,7 +202,11 @@ const ChildrenAssignmentsSection = ({
     setIsGeneratingPDF(true);
 
     try {
-      const result = await generatePDF(classRoomInfo, assignedChildren);
+      const result = await generatePDF(
+        classRoomInfo,
+        assignedChildren,
+        nurseryProfile
+      );
 
       if (!result.success) {
         alert("Erreur lors de la génération du PDF: " + result.error);

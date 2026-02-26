@@ -305,7 +305,11 @@ const styles = StyleSheet.create({
   },
 });
 
-const SchedulePDFDocument = ({ weeklySchedule, nurserySettings }) => {
+const SchedulePDFDocument = ({
+  weeklySchedule,
+  nurserySettings,
+  nurseryProfile,
+}) => {
   const getCurrentDate = () => {
     return new Date().toLocaleDateString("fr-FR", {
       year: "numeric",
@@ -385,14 +389,17 @@ const SchedulePDFDocument = ({ weeklySchedule, nurserySettings }) => {
             <View style={styles.logoSection}>
               <View style={styles.logo}>
                 <Image
-                  src="https://files.edgestore.dev/643tuked7tdgupmf/publicFiles/_public/12c0d7a0-dadc-4fad-9bbe-f1903e561ae6.png"
+                  src={
+                    nurseryProfile?.logo ||
+                    "https://via.placeholder.com/75?text=Logo"
+                  }
                   style={styles.logoImage}
                 />
               </View>
               <View style={styles.nurseryInfo}>
-                <Text style={styles.nurseryName}>Little Stars Nursery</Text>
+                <Text style={styles.nurseryName}>{nurseryProfile?.name}</Text>
                 <Text style={styles.nurseryTagline}>
-                  Caring • Learning • Growing
+                  {nurseryProfile?.slogan || "Crèche d'Excellence"}{" "}
                 </Text>
               </View>
             </View>
@@ -529,13 +536,18 @@ const SchedulePDFDocument = ({ weeklySchedule, nurserySettings }) => {
 };
 
 export const useSchedulePDF = () => {
-  const generatePDF = async (weeklySchedule, nurserySettings) => {
+  const generatePDF = async (
+    weeklySchedule,
+    nurserySettings,
+    nurseryProfile
+  ) => {
     try {
       // Créer le document PDF
       const doc = (
         <SchedulePDFDocument
           weeklySchedule={weeklySchedule}
           nurserySettings={nurserySettings}
+          nurseryProfile={nurseryProfile}
         />
       );
 

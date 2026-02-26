@@ -1,12 +1,11 @@
-import React from "react";
 import {
   Document,
+  Image,
   Page,
+  StyleSheet,
   Text,
   View,
-  StyleSheet,
   pdf,
-  Image,
 } from "@react-pdf/renderer";
 
 const styles = StyleSheet.create({
@@ -270,7 +269,8 @@ const styles = StyleSheet.create({
   },
 });
 
-const ChildrenListPDFDocument = ({ classRoomInfo, assignedChildren }) => {
+const ChildrenListPDFDocument = ({ classRoomInfo, assignedChildren , nurseryProfile }) => {
+
   const getCurrentDate = () => {
     return new Date().toLocaleDateString("fr-FR", {
       year: "numeric",
@@ -329,14 +329,14 @@ const ChildrenListPDFDocument = ({ classRoomInfo, assignedChildren }) => {
             <View style={styles.logoSection}>
               <View style={styles.logo}>
                 <Image
-                  src="https://files.edgestore.dev/643tuked7tdgupmf/publicFiles/_public/12c0d7a0-dadc-4fad-9bbe-f1903e561ae6.png"
+                  src={nurseryProfile?.logo || "https://via.placeholder.com/75?text=Logo"}
                   style={styles.image}
                 />
               </View>
               <View style={styles.nurseryInfo}>
-                <Text style={styles.nurseryName}>Little Stars Nursery</Text>
+                <Text style={styles.nurseryName}>{nurseryProfile?.name}</Text>
                 <Text style={styles.nurseryTagline}>
-                  Caring • Learning • Growing
+                  {nurseryProfile?.slogan || "Crèche d'Excellence"}
                 </Text>
               </View>
             </View>
@@ -532,13 +532,14 @@ const ChildrenListPDFDocument = ({ classRoomInfo, assignedChildren }) => {
 };
 
 export const useChildrenListPDF = () => {
-  const generatePDF = async (classRoomInfo, assignedChildren) => {
+  const generatePDF = async (classRoomInfo, assignedChildren , nurseryProfile) => {
     try {
       // Créer le document PDF
       const doc = (
         <ChildrenListPDFDocument
           classRoomInfo={classRoomInfo}
           assignedChildren={assignedChildren}
+          nurseryProfile={nurseryProfile}
         />
       );
 

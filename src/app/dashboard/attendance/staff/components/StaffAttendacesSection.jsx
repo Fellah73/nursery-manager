@@ -41,7 +41,7 @@ const StaffAttendancesSection = () => {
   const [selectedAttendance, setSelectedAttendance] = useState(null);
   const [showCheckTimesModal, setShowCheckTimesModal] = useState(false);
   const [checkTime, setCheckTime] = useState("check In");
-  const { user } = useUser();
+  const { user, nurseryProfile } = useUser();
 
   // initial fetch
   useEffect(() => {
@@ -49,16 +49,13 @@ const StaffAttendancesSection = () => {
     if (!isUpdated) return;
     const fetchUsers = async () => {
       try {
-        const response = await fetch(
-          `${config.apiUrl}/attendance/staff`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            credentials: "include",
-          }
-        );
+        const response = await fetch(`${config.apiUrl}/attendance/staff`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        });
 
         const data = await response.json();
 
@@ -101,7 +98,7 @@ const StaffAttendancesSection = () => {
       console.error("No attendance details available for PDF generation.");
       return;
     }
-    const result = await generatePDF(filteredAttendances);
+    const result = await generatePDF(filteredAttendances, nurseryProfile);
     if (!result.success) {
       console.error("Erreur:", result.error);
     }
