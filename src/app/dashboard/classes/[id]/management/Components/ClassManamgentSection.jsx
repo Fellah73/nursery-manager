@@ -1,3 +1,4 @@
+import config from "@/config/environment";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { motion } from "framer-motion";
@@ -9,8 +10,7 @@ import {
   tabs,
 } from "../../../components/classesStaticData";
 import ChildrenAssignmentsSection from "./childrenAssignmentsSection";
-import Schedule from "./ClassroomSchedule";
-import config from "@/config/environment";
+import ClassroomSchedule from "./ClassroomSchedule";
 
 const ManagementSection = ({ classId }) => {
   const { theme } = useTheme();
@@ -24,16 +24,13 @@ const ManagementSection = ({ classId }) => {
     if (!isUpdated && classRoomInfo) return;
     const getClassData = async () => {
       try {
-        const response = await fetch(
-          `${config.apiUrl}/classes/${classId}`,
-          {
-            method: "GET",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            credentials: "include",
-          }
-        );
+        const response = await fetch(`${config.apiUrl}/classes/${classId}`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        });
         if (!response.ok) {
           throw new Error("Failed to fetch class data");
         }
@@ -308,7 +305,7 @@ const ManagementSection = ({ classId }) => {
           </>
         )}
 
-        {/* Schedule Section -- Later Implementation -- */}
+        {/* Schedule Section  */}
         {activeTab === "schedule" && (
           <motion.div
             initial={{ opacity: 0, x: 200 }}
@@ -316,10 +313,9 @@ const ManagementSection = ({ classId }) => {
             transition={{ duration: 2, ease: "easeInOut" }}
             className="mb-8"
           >
-            <Schedule
-              classRoomInfo={classRoomInfo}
+            <ClassroomSchedule
               currentColors={currentColors}
-              theme={theme}
+              classroom={classRoomInfo}
             />
           </motion.div>
         )}

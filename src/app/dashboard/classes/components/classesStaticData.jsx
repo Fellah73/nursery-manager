@@ -1,9 +1,18 @@
 import {
   ArrowRightLeft,
   Baby,
+  Book,
+  Brush,
   Calendar,
   GraduationCap,
+  Library,
+  MicVocal,
+  Music,
+  Palette,
+  Puzzle,
+  TreePine,
   Users,
+  Volleyball,
 } from "lucide-react";
 import {
   BiSolidCircle,
@@ -14,6 +23,7 @@ import {
 import { CgBoy } from "react-icons/cg";
 import { FaCircle, FaRegCircle } from "react-icons/fa6";
 import { GiGraduateCap } from "react-icons/gi";
+import { MdOutlineForest, MdStadium } from "react-icons/md";
 import { PiLego } from "react-icons/pi";
 
 // design
@@ -179,7 +189,52 @@ export const assignmentsColors = {
   },
 };
 
+export const categoriesColors = {
+  dark: {
+    ART: "bg-gradient-to-br from-pink-200 via-rose-200 to-fuchsia-300 shadow-pink-300/25",
+    MUSIC:
+      "bg-gradient-to-br from-violet-200 via-purple-300 to-indigo-400 shadow-purple-300/25",
+    SPORT:
+      "bg-gradient-to-br from-emerald-200 via-green-300 to-teal-400 shadow-emerald-300/25",
+    READING:
+      "bg-gradient-to-br from-amber-200 via-yellow-300 to-orange-300 shadow-amber-300/25",
+    SCIENCE:
+      "bg-gradient-to-br from-lime-200 via-green-200 to-emerald-300 shadow-lime-300/25",
+    GAME: "bg-gradient-to-br from-slate-200 via-gray-300 to-zinc-400 shadow-slate-300/25",
+  },
+  light: {
+    ART: "bg-gradient-to-br from-pink-600 via-rose-700 to-fuchsia-800 shadow-pink-700/25",
+    MUSIC:
+      "bg-gradient-to-br from-violet-600 via-purple-700 to-indigo-800 shadow-purple-700/25",
+    SPORT:
+      "bg-gradient-to-br from-emerald-600 via-green-700 to-teal-800 shadow-emerald-700/25",
+    READING:
+      "bg-gradient-to-br from-amber-600 via-yellow-700 to-orange-700 shadow-amber-700/25",
+    SCIENCE:
+      "bg-gradient-to-br from-lime-600 via-green-700 to-emerald-800 shadow-lime-700/25",
+    GAME: "bg-gradient-to-br from-slate-600 via-gray-700 to-zinc-800 shadow-slate-700/25",
+  },
+};
+
 // objects
+export const categoriesIcons = {
+  ART: Palette,
+  MUSIC: Music,
+  SPORT: Volleyball,
+  READING: Book,
+  SCIENCE: TreePine,
+  GAME: PiLego,
+};
+
+export const slotIcons = {
+  ART: Brush,
+  MUSIC: MicVocal,
+  SPORT: MdStadium,
+  READING: Library,
+  SCIENCE: MdOutlineForest,
+  GAME: Puzzle,
+};
+
 export const tabs = [
   {
     id: "assignments",
@@ -368,6 +423,18 @@ export const dayNames = [
   "Dimanche",
 ];
 
+export const dayLabels = {
+  MONDAY: "Lundi",
+  TUESDAY: "Mardi",
+  WEDNESDAY: "Mercredi",
+  THURSDAY: "Jeudi",
+  FRIDAY: "Vendredi",
+  SATURDAY: "Samedi",
+  SUNDAY: "Dimanche",
+};
+
+export const days = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY"];
+
 export const colorMap = {
   Accueil: "bg-blue-100 text-blue-800 border-blue-300",
   Collation: "bg-green-100 text-green-800 border-green-300",
@@ -418,6 +485,18 @@ export const getCapacityIcon = (capacity) => {
   if (capacity <= 10 && capacity > 5) return BiSolidCircleHalf;
   if (capacity <= 15 && capacity > 10) return BiSolidCircleThreeQuarter;
   return BiSolidCircle;
+};
+
+// formatters
+export const getNiceDate = (dateString) => {
+  if (!dateString) return "--/--/----";
+  const options = {
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  };
+  const date = new Date(dateString);
+  return date.toLocaleDateString("fr-FR", options);
 };
 
 // variants

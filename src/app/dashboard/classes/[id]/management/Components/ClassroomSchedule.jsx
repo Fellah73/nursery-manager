@@ -1,465 +1,486 @@
+import config from "@/config/environment";
+import { useTheme } from "@/contexts/ThemeContext";
+import { useUser } from "@/contexts/UserContext";
+import { Download, Timer, Utensils } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { MdUpdate } from "react-icons/md";
+import { PiLego } from "react-icons/pi";
+import { generateSlotTimeRanges } from "../../../../planning/components/SchedulesTiming";
 import {
-  Activity,
-  Calendar,
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  Edit3,
-  MapPin,
-  Plus,
-  Save,
-  Trash2,
-  Users,
-  X,
-} from "lucide-react";
-import { useEffect, useState } from "react";
-import {
-  colorMap,
-  dayNames,
-  sampleSchedule,
+  categoriesColors,
+  categoriesIcons,
+  dayLabels,
+  days,
+  getNiceDate,
+  slotIcons,
 } from "../../../components/classesStaticData";
+import { useSchedulePDF } from "@/app/dashboard/planning/components/SchedulePDF";
 
-const Schedule = ({ classRoomInfo, currentColors, theme }) => {
-  const [selectedWeek, setSelectedWeek] = useState(new Date());
-  const [scheduleData, setScheduleData] = useState([]);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editingSlot, setEditingSlot] = useState(null);
-  const [showAddModal, setShowAddModal] = useState(false);
+const ClassroomSchedule = ({ currentColors, classroom }) => {
+  const { user, nurserySettings } = useUser();
+  const { generatePDF } = useSchedulePDF();
+  const [slots, setSlots] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [scheduleInfo, setScheduleInfo] = useState({
+    name: "",
+    startDate: "",
+    endDate: "",
+  });
+  const [scheduleDetails, setScheduleDetails] = useState(null);
+  const [timeSlots, setTimeSlots] = useState([]);
 
-  // Sample schedule data - replace with actual API call
-  useEffect(() => {
-    setScheduleData(sampleSchedule);
-  }, []);
+  const transformApiDataToSlots = (weeklySchedule) => {
+    const transformedSlots = [];
 
-  const getWeekDates = (date) => {
-    const week = [];
-    const startOfWeek = new Date(date);
-    startOfWeek.setDate(date.getDate() - date.getDay() + 1); // Start from Monday
+    // get slots time ranges
+    const slots = generateSlotTimeRanges(nurserySettings);
 
-    for (let i = 0; i < 7; i++) {
-      const day = new Date(startOfWeek);
-      day.setDate(startOfWeek.getDate() + i);
-      week.push(day);
-    }
-    return week;
-  };
-
-  const weekDates = getWeekDates(selectedWeek);
-
-  const navigateWeek = (direction) => {
-    const newDate = new Date(selectedWeek);
-    newDate.setDate(selectedWeek.getDate() + direction * 7);
-    setSelectedWeek(newDate);
-  };
-
-  const getActivityColor = (activity) => {
-    for (const [key, color] of Object.entries(colorMap)) {
-      if (activity.includes(key)) {
-        return theme === "dark"
-          ? color
-              .replace("100", "900/40")
-              .replace("800", "300")
-              .replace("300", "700")
-          : color;
-      }
-    }
-    return theme === "dark"
-      ? "bg-gray-900/40 text-gray-300 border-gray-700"
-      : "bg-gray-100 text-gray-800 border-gray-300";
-  };
-
-  const AddSlotModal = () => {
-    const [newSlot, setNewSlot] = useState({
-      day: "Lundi",
-      startTime: "",
-      endTime: "",
-      activity: "",
-      location: "",
-      attendees: 0,
-    });
-
-    const handleSubmit = () => {
-      // Add logic to save new slot
-      setShowAddModal(false);
-      setNewSlot({
-        day: "Lundi",
-        startTime: "",
-        endTime: "",
-        activity: "",
-        location: "",
-        attendees: 0,
-      });
+    const generateTimeSlots = (slotsArray) => {
+      return slotsArray.reduce((acc, slotData) => {
+        const timeRange = `${slotData.startTime}-${slotData.endTime}`;
+        acc[timeRange] = slotData.slot;
+        return acc;
+      }, {});
     };
 
+    const timeSlotsTransformed = generateTimeSlots(slots);
+
+    // Iterate through each day
+    Object.entries(weeklySchedule.slots || {}).forEach(([dayKey, daySlots]) => {
+      if (Array.isArray(daySlots)) {
+        daySlots.forEach((slotData) => {
+          const timeRange = `${slotData.startTime}-${slotData.endTime}`;
+          const slotNumber = timeSlotsTransformed[timeRange];
+
+          if (slotNumber) {
+            transformedSlots.push({
+              day: dayKey,
+              slot: slotNumber,
+              subject: slotData.activity || "Activité",
+              location: slotData.location || "Salle",
+              category: slotData.category,
+              id: slotData.id,
+              startTime: slotData.startTime,
+              endTime: slotData.endTime,
+            });
+          } else {
+            console.warn(
+              `No slot number found for time range ${timeRange} on day ${dayKey}`
+            );
+          }
+        });
+      } else {
+        console.warn(`Expected an array for day ${dayKey}, but got:`, daySlots);
+      }
+    });
+
+    return transformedSlots;
+  };
+
+  // initial fetch
+  useEffect(() => {
+    if (!user) return;
+
+    const fetchSchedule = async () => {
+      setLoading(true);
+      try {
+        const response = await fetch(
+          `${config.apiUrl}/schedules/classroom/${classroom.id}/week`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch schedule");
+        }
+
+        const data = await response.json();
+        if (!data.success) {
+          console.error("Failed to fetch schedule", data.message);
+        } else {
+          setScheduleDetails(data.weeklySchedule);
+          const transformedSlots = transformApiDataToSlots(data.weeklySchedule);
+          setSlots(transformedSlots);
+          setScheduleInfo({
+            name: data.weeklySchedule.name || "Emploi du temps",
+            startDate: data.weeklySchedule.startDate || "",
+            endDate: data.weeklySchedule.endDate || "",
+          });
+        }
+      } catch (error) {
+        console.error("Error fetching schedule:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchSchedule();
+  }, [user, classroom.id]);
+
+  // get time slots from nursery settings
+  useEffect(() => {
+    if (nurserySettings) {
+      const fetchedTimeSlots = generateSlotTimeRanges(nurserySettings);
+      setTimeSlots(fetchedTimeSlots);
+    }
+  }, [user, nurserySettings]);
+
+  const handleExportPDF = async () => {
+    if (!scheduleDetails) {
+      console.error("No schedule details available for PDF generation.");
+      return;
+    }
+    const result = await generatePDF(scheduleDetails, nurserySettings);
+    if (!result.success) {
+      console.error("Erreur:", result.error);
+    }
+  };
+
+  const { theme } = useTheme();
+
+  const getSlotData = (day, slot) => {
+    return slots.find((item) => item.day === day && item.slot === slot);
+  };
+
+  const currentCategories = categoriesColors[theme] || categoriesColors.light;
+
+  const getCategoryColors = (category) => {
     return (
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-        <div
-          className={`${currentColors.card} ${currentColors.border} border rounded-2xl p-6 w-full max-w-md shadow-2xl`}
-        >
-          <div className="flex items-center justify-between mb-6">
-            <h3 className={`text-xl font-bold ${currentColors.text.primary}`}>
-              Ajouter un créneau
-            </h3>
-            <button
-              onClick={() => setShowAddModal(false)}
-              className={`p-2 rounded-lg ${currentColors.button.secondary}`}
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-
-          <div className="space-y-4">
-            <div>
-              <label
-                className={`block text-sm font-medium ${currentColors.text.secondary} mb-2`}
-              >
-                Jour
-              </label>
-              <select
-                value={newSlot.day}
-                onChange={(e) =>
-                  setNewSlot({ ...newSlot, day: e.target.value })
-                }
-                className={`w-full p-3 rounded-lg ${currentColors.input}`}
-              >
-                {dayNames.map((day) => (
-                  <option key={day} value={day}>
-                    {day}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label
-                  className={`block text-sm font-medium ${currentColors.text.secondary} mb-2`}
-                >
-                  Heure début
-                </label>
-                <input
-                  type="time"
-                  value={newSlot.startTime}
-                  onChange={(e) =>
-                    setNewSlot({ ...newSlot, startTime: e.target.value })
-                  }
-                  className={`w-full p-3 rounded-lg ${currentColors.input}`}
-                  required
-                />
-              </div>
-              <div>
-                <label
-                  className={`block text-sm font-medium ${currentColors.text.secondary} mb-2`}
-                >
-                  Heure fin
-                </label>
-                <input
-                  type="time"
-                  value={newSlot.endTime}
-                  onChange={(e) =>
-                    setNewSlot({ ...newSlot, endTime: e.target.value })
-                  }
-                  className={`w-full p-3 rounded-lg ${currentColors.input}`}
-                  required
-                />
-              </div>
-            </div>
-
-            <div>
-              <label
-                className={`block text-sm font-medium ${currentColors.text.secondary} mb-2`}
-              >
-                Activité
-              </label>
-              <input
-                type="text"
-                value={newSlot.activity}
-                onChange={(e) =>
-                  setNewSlot({ ...newSlot, activity: e.target.value })
-                }
-                className={`w-full p-3 rounded-lg ${currentColors.input}`}
-                placeholder="Ex: Activités dirigées"
-                required
-              />
-            </div>
-
-            <div>
-              <label
-                className={`block text-sm font-medium ${currentColors.text.secondary} mb-2`}
-              >
-                Lieu
-              </label>
-              <input
-                type="text"
-                value={newSlot.location}
-                onChange={(e) =>
-                  setNewSlot({ ...newSlot, location: e.target.value })
-                }
-                className={`w-full p-3 rounded-lg ${currentColors.input}`}
-                placeholder="Ex: Salle principale"
-                required
-              />
-            </div>
-
-            <div>
-              <label
-                className={`block text-sm font-medium ${currentColors.text.secondary} mb-2`}
-              >
-                Nombre d'enfants
-              </label>
-              <input
-                type="number"
-                value={newSlot.attendees}
-                onChange={(e) =>
-                  setNewSlot({
-                    ...newSlot,
-                    attendees: parseInt(e.target.value),
-                  })
-                }
-                className={`w-full p-3 rounded-lg ${currentColors.input}`}
-                min="0"
-                max={classRoomInfo?.capacity || 20}
-                required
-              />
-            </div>
-
-            <div className="flex gap-3 pt-4">
-              <button
-                type="button"
-                onClick={() => setShowAddModal(false)}
-                className={`flex-1 py-3 px-4 rounded-lg ${currentColors.button.secondary} font-medium`}
-              >
-                Annuler
-              </button>
-              <button
-                type="button"
-                onClick={handleSubmit}
-                className={`flex-1 py-3 px-4 rounded-lg ${currentColors.button.primary} font-medium flex items-center justify-center gap-2`}
-              >
-                <Save className="w-4 h-4" />
-                Ajouter
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+      currentCategories[category] ||
+      "bg-gradient-to-br from-slate-300 to-gray-400"
     );
   };
 
+  const getDayLabel = (day) => {
+    return dayLabels[day] || day;
+  };
+
+  const getSlotIcon = (category) => {
+    return slotIcons[category] || PiLego;
+  };
+
+  const getCategoryIcon = (category) => {
+    return categoriesIcons[category] || PiLego;
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Week Navigation */}
+    <div className="flex items-center justify-center p-4">
       <div
-        className={`${currentColors.card} ${currentColors.border} border rounded-2xl p-6 shadow-lg`}
+        className={`relative ${currentColors.bg} rounded-3xl shadow-2xl max-w-7xl w-full overflow-hidden ${currentColors.border} border-2`}
       >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-4">
-            <Calendar className={`w-6 h-6 ${currentColors.text.accent}`} />
+        {/* Header */}
+        <div
+          className={`flex items-center justify-between p-6 border-b border-gray-700/50 ${currentColors.card} backdrop-blur-sm`}
+        >
+          {/* Time Infos */}
+          <div className="flex items-center gap-4">
+            <div className="size-14 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl flex items-center justify-center shadow-lg">
+              <Timer className={`size-10 text-white`} />
+            </div>
             <div>
-              <h2 className={`text-xl font-bold ${currentColors.text.primary}`}>
-                Planning hebdomadaire
+              <h2
+                className={`text-2xl font-bold ${currentColors.text.primary} mb-1`}
+              >
+                {getNiceDate(scheduleInfo.startDate)} -{" "}
+                {getNiceDate(scheduleInfo.endDate) === "--/--/----"
+                  ? "Maintenant"
+                  : getNiceDate(scheduleInfo.endDate)}
               </h2>
-              <p className={`${currentColors.text.secondary}`}>
-                Semaine du {weekDates[0]?.toLocaleDateString("fr-FR")} au{" "}
-                {weekDates[6]?.toLocaleDateString("fr-FR")}
-              </p>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
+          {/* buttons section */}
+          <div className="flex flex-row items-center space-x-4">
+            {/* Download Button */}
             <button
-              onClick={() => navigateWeek(-1)}
-              className={`p-2 rounded-lg ${currentColors.button.secondary} ${currentColors.hover}`}
+              onClick={async () => await handleExportPDF()}
+              className={`size-14 ${currentColors.button.secondary} rounded-xl flex items-center justify-center transition-all duration-200 border-2 ${currentColors.border} hover:scale-105`}
             >
-              <ChevronLeft className="w-5 h-5" />
+              <Download className="size-8" />
             </button>
-            <button
-              onClick={() => setSelectedWeek(new Date())}
-              className={`px-4 py-2 rounded-lg ${currentColors.button.secondary} font-medium`}
+
+            {/* Update Button */}
+            <a
+              href="/dashboard/planning"
+              className={`size-14 ${currentColors.button.secondary} rounded-xl flex items-center justify-center transition-all duration-200 border-2 ${currentColors.border} hover:scale-105`}
             >
-              Aujourd'hui
-            </button>
-            <button
-              onClick={() => navigateWeek(1)}
-              className={`p-2 rounded-lg ${currentColors.button.secondary} ${currentColors.hover}`}
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
-            <button
-              onClick={() => setShowAddModal(true)}
-              className={`px-4 py-2 rounded-lg ${currentColors.button.primary} font-medium flex items-center gap-2 ml-4`}
-            >
-              <Plus className="w-4 h-4" />
-              Ajouter
-            </button>
+              <MdUpdate className="size-8" />
+            </a>
           </div>
         </div>
-      </div>
 
-      {/* Weekly Schedule Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-        {scheduleData.map((daySchedule) => (
-          <div
-            key={daySchedule.id}
-            className={`${currentColors.card} ${currentColors.border} border rounded-2xl p-6 shadow-lg`}
-          >
-            <div className="flex items-center justify-between mb-4">
-              <div className="flex items-center space-x-3">
-                <div
-                  className={`w-3 h-3 rounded-full ${
-                    currentColors.category[classRoomInfo?.category]
-                  }`}
-                />
-                <h3
-                  className={`text-lg font-bold ${currentColors.text.primary}`}
-                >
-                  {daySchedule.day}
-                </h3>
-              </div>
-              <span
-                className={`text-sm ${currentColors.text.secondary} bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-lg`}
-              >
-                {daySchedule.timeSlots.length} créneaux
-              </span>
+        {/* Content */}
+        <div className="p-6 overflow-auto">
+          {loading ? (
+            <div className="flex items-center justify-center h-64">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-500"></div>
             </div>
+          ) : (
+            <div className="overflow-x-auto">
+              {/* Table */}
+              <table className="w-full border-collapse">
+                {/* Table Header */}
+                <thead className={`${currentColors.text.secondary}`}>
+                  <tr>
+                    <th className="w-32 p-4 text-left">
+                      <div className="font-semibold text-sm uppercase tracking-wide">
+                        Jour
+                      </div>
+                    </th>
+                    {timeSlots &&
+                      timeSlots.length > 0 &&
+                      (timeSlots.length % 2 === 0
+                        ? [1, 2].map((slotNumber, index) => (
+                            <React.Fragment key={slotNumber}>
+                              <th className="p-4 min-w-48">
+                                <div className="flex flex-row text-lg justify-between font-semibold tracking-wide">
+                                  <span>{timeSlots[index].startTime}</span>
+                                  <span>{timeSlots[index].endTime}</span>
+                                </div>
+                              </th>
+                            </React.Fragment>
+                          ))
+                        : [1, 2, 3].map((slotNumber, index) => (
+                            <React.Fragment key={slotNumber}>
+                              <th className="p-4 min-w-48">
+                                <div className="flex flex-row text-lg justify-between font-semibold tracking-wide">
+                                  <span>{timeSlots[index].startTime}</span>
+                                  <span>{timeSlots[index].endTime}</span>
+                                </div>
+                              </th>
+                            </React.Fragment>
+                          )))}
+                    <th className="w-12 p-2 text-center">
+                      <div className="font-semibold text-base uppercase tracking-wide transform -rotate-90 whitespace-nowrap">
+                        Repas
+                      </div>
+                    </th>
+                    {timeSlots &&
+                      timeSlots.length > 0 &&
+                      (timeSlots.length % 2 === 0
+                        ? [4, 5].map((slotNumber, index) => (
+                            <React.Fragment key={slotNumber}>
+                              <th className="p-4 min-w-48">
+                                <div className="flex flex-row text-lg justify-between font-semibold tracking-wide">
+                                  <span>
+                                    {
+                                      timeSlots.find(
+                                        (slot) => slot.slot === slotNumber
+                                      )?.startTime
+                                    }
+                                  </span>
+                                  <span>
+                                    {
+                                      timeSlots.find(
+                                        (slot) => slot.slot === slotNumber
+                                      )?.endTime
+                                    }
+                                  </span>
+                                </div>
+                              </th>
+                            </React.Fragment>
+                          ))
+                        : [5, 6].map((slotNumber, index) => (
+                            <React.Fragment key={slotNumber}>
+                              <th className="p-4 min-w-48">
+                                <div className="flex flex-row text-lg justify-between font-semibold tracking-wide">
+                                  <span>
+                                    {
+                                      timeSlots.find(
+                                        (slot) => slot.slot === slotNumber
+                                      )?.startTime
+                                    }
+                                  </span>
+                                  <span>
+                                    {
+                                      timeSlots.find(
+                                        (slot) => slot.slot === slotNumber
+                                      )?.endTime
+                                    }
+                                  </span>
+                                </div>
+                              </th>
+                            </React.Fragment>
+                          )))}
+                  </tr>
+                </thead>
 
-            <div className="space-y-3">
-              {daySchedule.timeSlots.map((slot) => (
-                <div
-                  key={slot.id}
-                  className={`p-4 rounded-xl border-l-4 ${getActivityColor(
-                    slot.activity
-                  )} ${currentColors.hover} transition-all duration-200`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center space-x-2">
-                      <Clock className="w-4 h-4" />
-                      <span className="font-semibold text-sm">
-                        {slot.startTime} - {slot.endTime}
-                      </span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <button
-                        className={`p-1 rounded ${currentColors.button.secondary} opacity-70 hover:opacity-100`}
-                      >
-                        <Edit3 className="w-3 h-3" />
-                      </button>
-                      <button
-                        className={`p-1 rounded ${currentColors.button.danger} opacity-70 hover:opacity-100`}
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </div>
+                {/* Table Body */}
+                <tbody>
+                  {days.map((day, dayIndex) => (
+                    <tr key={dayIndex} className="border-t border-gray-700/30">
+                      {/* Jour */}
+                      <td className="p-4">
+                        <div
+                          className={`font-medium ${currentColors.text.secondary}`}
+                        >
+                          {getDayLabel(day)}
+                        </div>
+                      </td>
 
-                  <h4 className="font-medium mb-2">{slot.activity}</h4>
+                      {/* Créneaux */}
+                      {timeSlots &&
+                        timeSlots.length > 0 &&
+                        (timeSlots.length % 2 === 0
+                          ? [1, 2, 4, 5].map((slotNumber, index) => (
+                              <React.Fragment key={slotNumber}>
+                                {/* Colonne Repas après le créneau 2 */}
+                                {index === 3 && (
+                                  <td className="p-2">
+                                    <div className="h-20 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center shadow-md border border-white/10">
+                                      <Utensils className="w-5 h-5 text-white" />
+                                    </div>
+                                  </td>
+                                )}
 
-                  <div className="flex items-center justify-between text-xs opacity-75">
-                    <div className="flex items-center space-x-1">
-                      <MapPin className="w-3 h-3" />
-                      <span>{slot.location}</span>
-                    </div>
-                    <div className="flex items-center space-x-1">
-                      <Users className="w-3 h-3" />
-                      <span>{slot.attendees} enfants</span>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                                <td className="px-1">
+                                  {getSlotData(day, slotNumber) ? (
+                                    <div
+                                      className={`${getCategoryColors(
+                                        getSlotData(day, slotNumber).category
+                                      )} rounded-lg p-3 ${
+                                        theme === "dark"
+                                          ? "text-gray-700"
+                                          : "text-white"
+                                      }`}
+                                    >
+                                      <div className="relative flex items-center gap-4">
+                                        <div className=" rounded-2xl p-3 flex-shrink-0 shadow-inner">
+                                          {React.createElement(
+                                            getCategoryIcon(
+                                              getSlotData(day, slotNumber)
+                                                .category
+                                            ),
+                                            {
+                                              className: "w-6 h-6",
+                                            }
+                                          )}
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                          <h3 className="font-bold text-base mb-2 truncate leading-tight">
+                                            {
+                                              getSlotData(day, slotNumber)
+                                                .subject
+                                            }
+                                          </h3>
+                                          <div className="flex items-center gap-2 text-sm opacity-95">
+                                            {React.createElement(
+                                              getSlotIcon(
+                                                getSlotData(day, slotNumber)
+                                                  .category
+                                              ),
+                                              {
+                                                className:
+                                                  "size-4 flex-shrink-0",
+                                              }
+                                            )}
+                                            <span className="truncate">
+                                              {
+                                                getSlotData(day, slotNumber)
+                                                  .location
+                                              }
+                                            </span>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <div className="h-20 bg-gray-800/30 rounded-2xl border-2 border-dashed border-gray-600/50 flex items-center justify-center">
+                                      <span className="text-gray-500 text-xs">
+                                        Libre
+                                      </span>
+                                    </div>
+                                  )}
+                                </td>
+                              </React.Fragment>
+                            ))
+                          : [1, 2, 3, 5, 6].map((slotNumber, index) => (
+                              <React.Fragment key={slotNumber}>
+                                {/* Colonne Repas après le créneau 2 */}
+                                {index === 3 && (
+                                  <td className="p-2">
+                                    <div className="h-20 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center shadow-md border border-white/10">
+                                      <Utensils className="w-5 h-5 text-white" />
+                                    </div>
+                                  </td>
+                                )}
 
-              {daySchedule.timeSlots.length === 0 && (
-                <div
-                  className={`p-6 text-center ${currentColors.text.secondary} border-2 border-dashed ${currentColors.border} rounded-xl`}
-                >
-                  <Activity className="w-8 h-8 mx-auto mb-2 opacity-50" />
-                  <p>Aucun créneau planifié</p>
-                  <button
-                    onClick={() => setShowAddModal(true)}
-                    className={`mt-2 text-sm ${currentColors.text.accent} hover:underline`}
-                  >
-                    Ajouter un créneau
-                  </button>
-                </div>
-              )}
+                                <td className="px-1">
+                                  {getSlotData(day, slotNumber) ? (
+                                    <div
+                                      className={`${getCategoryColors(
+                                        getSlotData(day, slotNumber).category
+                                      )} rounded-lg p-3 ${
+                                        theme === "dark"
+                                          ? "text-gray-700"
+                                          : "text-white"
+                                      }`}
+                                    >
+                                      <div className="relative flex items-center gap-4">
+                                        <div className=" rounded-2xl p-3 flex-shrink-0 shadow-inner">
+                                          {React.createElement(
+                                            getCategoryIcon(
+                                              getSlotData(day, slotNumber)
+                                                .category
+                                            ),
+                                            {
+                                              className: "w-6 h-6",
+                                            }
+                                          )}
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                          <h3 className="font-bold text-base mb-2 truncate leading-tight">
+                                            {
+                                              getSlotData(day, slotNumber)
+                                                .subject
+                                            }
+                                          </h3>
+                                          <div className="flex items-center gap-2 text-sm opacity-95">
+                                            {React.createElement(
+                                              getSlotIcon(
+                                                getSlotData(day, slotNumber)
+                                                  .category
+                                              ),
+                                              {
+                                                className:
+                                                  "size-4 flex-shrink-0",
+                                              }
+                                            )}
+                                            <span className="truncate">
+                                              {
+                                                getSlotData(day, slotNumber)
+                                                  .location
+                                              }
+                                            </span>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  ) : (
+                                    <div className="h-20 bg-gray-800/30 rounded-2xl border-2 border-dashed border-gray-600/50 flex items-center justify-center">
+                                      <span className="text-gray-500 text-xs">
+                                        Libre
+                                      </span>
+                                    </div>
+                                  )}
+                                </td>
+                              </React.Fragment>
+                            )))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </div>
-        ))}
+          )}
+        </div>
       </div>
-
-      {/* Summary Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        {[
-          {
-            label: "Total créneaux",
-            value: scheduleData.reduce(
-              (acc, day) => acc + day.timeSlots.length,
-              0
-            ),
-            icon: Calendar,
-            color: "bg-blue-100 text-blue-800",
-          },
-          {
-            label: "Heures planifiées",
-            value: "32h",
-            icon: Clock,
-            color: "bg-green-100 text-green-800",
-          },
-          {
-            label: "Activités uniques",
-            value: new Set(
-              scheduleData.flatMap((day) =>
-                day.timeSlots.map((slot) => slot.activity)
-              )
-            ).size,
-            icon: Activity,
-            color: "bg-purple-100 text-purple-800",
-          },
-          {
-            label: "Participation moyenne",
-            value: `${Math.round(
-              scheduleData
-                .flatMap((day) => day.timeSlots)
-                .reduce((acc, slot) => acc + slot.attendees, 0) /
-                scheduleData.flatMap((day) => day.timeSlots).length
-            )} enfants`,
-            icon: Users,
-            color: "bg-orange-100 text-orange-800",
-          },
-        ].map((stat, index) => (
-          <div
-            key={index}
-            className={`${currentColors.card} ${currentColors.border} border rounded-2xl p-4 shadow-lg`}
-          >
-            <div className="flex items-center justify-between">
-              <div>
-                <p
-                  className={`${currentColors.text.secondary} text-sm font-medium`}
-                >
-                  {stat.label}
-                </p>
-                <p
-                  className={`${currentColors.text.primary} text-xl font-bold mt-1`}
-                >
-                  {stat.value}
-                </p>
-              </div>
-              <div
-                className={`p-2 rounded-xl ${
-                  theme === "dark"
-                    ? stat.color.replace("100", "900/40").replace("800", "300")
-                    : stat.color
-                }`}
-              >
-                <stat.icon className="w-5 h-5" />
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      {showAddModal && <AddSlotModal />}
     </div>
   );
 };
 
-export default Schedule;
+export default ClassroomSchedule;
