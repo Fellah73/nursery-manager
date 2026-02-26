@@ -40,7 +40,7 @@ export const sidebarItems = [
     href: "/dashboard/profile",
   },
   {
-    id: "enfants",
+    id: "children",
     label: "Enfants",
     icon: Baby,
     href: "/dashboard/children",
@@ -78,7 +78,7 @@ export const sidebarItems = [
     ],
   },
   {
-    id: "repas",
+    id: "meals",
     label: "Repas",
     icon: Utensils,
     href: "/dashboard/meals",
@@ -98,7 +98,7 @@ export const sidebarItems = [
     ],
   },
   {
-    id: "presence",
+    id: "attendance",
     label: "Présence",
     icon: FaHandPointer,
     href: "/dashboard/attendance",

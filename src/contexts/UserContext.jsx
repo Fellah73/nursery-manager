@@ -1,6 +1,7 @@
 "use client";
 import config from "@/config/environment";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { permissions } from "./contextStaticData";
 
 const UserContext = createContext(null);
 
@@ -12,14 +13,13 @@ export function UserProvider({ children }) {
   const isFetching = useRef(false);
 
   const accessRoles = (pageName) => {
-    if (!user) return false;
-    if (user.role !== "ADMIN" && user.role !== "SUPER_ADMIN") {
-      if (pageName === "dashboard" || pageName === "users") return false;
+    const allowedRoles = permissions[pageName];
+
+    if (!allowedRoles) {
+      return false;
     }
-    if (user.role !== "SUPER_ADMIN") {
-      if (pageName === "users" || pageName === "children") return false;
-    }
-    return true;
+
+    return allowedRoles.includes(user?.role);
   };
 
   // user

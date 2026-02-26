@@ -7,7 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Clock, LogOut, Menu, Moon, School, Sun, User, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { getRoleIcon, headerColors } from "../staticData";
+import { getRoleIcon, headerColors } from "./staticData";
 
 const NurseryHeader = () => {
   const [currentTime, setCurrentTime] = useState(new Date());

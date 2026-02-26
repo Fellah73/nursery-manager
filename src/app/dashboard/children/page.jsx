@@ -1,13 +1,13 @@
 "use client";
 import { useUser } from "@/contexts/UserContext";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import ChildrenManagementPage from "./components/childrenSection";
 export default function page() {
   const { user, accessRoles } = useUser();
+  const pathName = usePathname();
 
-  // acces handling
-  if (user && !accessRoles("children")) {
+  if (user && !accessRoles(pathName.split("/").slice(-1)[0])) {
     const router = useRouter();
 
     useEffect(() => {

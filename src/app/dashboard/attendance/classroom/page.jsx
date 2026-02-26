@@ -1,15 +1,16 @@
 "use client";
 import { useUser } from "@/contexts/UserContext";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import ClassroomAttendancesSection from "./components/ClassroomAttendancesSection";
 import AdminClassroomAttendancesSection from "./components/AdminClassroomAttendancesSection";
 
 export default function page() {
   const { user, accessRoles } = useUser();
+  const pathname = usePathname();
 
   // acces handling
-  if (user && !accessRoles("teachers")) {
+  if (user && !accessRoles(pathname.split("/").slice(-2)[0])) {
     const router = useRouter();
 
     useEffect(() => {

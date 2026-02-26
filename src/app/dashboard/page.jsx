@@ -1,44 +1,21 @@
 "use client";
-import { useTheme } from "@/contexts/ThemeContext";
-import { AnimatePresence } from "framer-motion";
-import { useState } from "react";
-import EnfantsCards from "./components/ChildrenSections";
-import NurseryOverviewNavbar from "./components/Navbar";
-import StaffCards from "./components/StaffSection";
+import { useUser } from "@/contexts/UserContext";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect } from "react";
+import OverviewSection from "./components/OverviewSection";
 
 export default function page() {
-  const { theme } = useTheme();
-  const [activeSection, setActiveSection] = useState("enfants");
+  const { user, accessRoles } = useUser();
+  const pathName = usePathname();
 
-  const renderActiveSection = () => {
-    switch (activeSection) {
-      case "enfants":
-        return <EnfantsCards />;
-      case "staff":
-        return <StaffCards />;
-      default:
-        return <EnfantsCards />;
-    }
-  };
+  if (user && !accessRoles(pathName.split("/").slice(-1)[0])) {
+    const router = useRouter();
 
-  return (
-    <div
-      className={`flex flex-col min-h-screen ${
-        theme === "dark" ? "bg-gray-900" : "bg-pink-200"
-      }`}
-    >
-      {/* Navbar fixe */}
-      <div className="sticky top-0 z-30">
-        <NurseryOverviewNavbar
-          activeSection={activeSection}
-          setActiveSection={setActiveSection}
-        />
-      </div>
+    useEffect(() => {
+      router.back();
+    }, [router]);
 
-      {/* Container principal avec défilement horizontal */}
-      <div className="flex-1">
-        <AnimatePresence mode="wait">{renderActiveSection()}</AnimatePresence>
-      </div>
-    </div>
-  );
+    return <div>Access Denied</div>;
+  }
+  return <OverviewSection />;
 }
