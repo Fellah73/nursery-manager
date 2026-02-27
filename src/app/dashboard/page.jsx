@@ -2,7 +2,7 @@
 import { useUser } from "@/contexts/UserContext";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
-import OverviewSection from "./components/OverviewSection";
+import OverviewPage from "./components/overview/OverviewPage";
 
 export default function page() {
   const { user, accessRoles } = useUser();
@@ -17,5 +17,5 @@ export default function page() {
 
     return <div>Access Denied</div>;
   }
-  return <OverviewSection />;
+  return <OverviewPage />;
 }

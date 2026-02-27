@@ -58,7 +58,7 @@ const ClassRoomManagementPage = () => {
     const fetchUsers = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/classes?perPage=${userPerPage}&page=${currentPage}`,  
+          `${config.apiUrl}/classes?perPage=${userPerPage}&page=${currentPage}`,
           {
             method: "GET",
             headers: {
@@ -147,7 +147,7 @@ const ClassRoomManagementPage = () => {
     const searchedUsers = async () => {
       try {
         const response = await fetch(
-          `${config.apiUrl}/classes/search?name=${searchTerm}`, 
+          `${config.apiUrl}/classes/search?name=${searchTerm}`,
           {
             method: "GET",
             headers: {
@@ -503,6 +503,7 @@ const ClassRoomManagementPage = () => {
                                 </div>
                               </div>
                             </td>
+
                             {/* Teacher Info */}
                             <td className="px-6 py-4">
                               <div className="flex items-center space-x-4">

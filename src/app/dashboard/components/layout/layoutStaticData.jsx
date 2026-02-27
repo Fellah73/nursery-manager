@@ -17,8 +17,6 @@ import { BsCalendar3WeekFill, BsFillCalendarEventFill } from "react-icons/bs";
 import { FaGraduationCap } from "react-icons/fa";
 import { FaHandPointer } from "react-icons/fa6";
 
-
-
 // objects
 export const sidebarItems = [
   {
