@@ -1,4 +1,4 @@
-"use client"; 
+"use client";
 
 import config from "@/config/environment";
 import { useTheme } from "@/contexts/ThemeContext";
@@ -8,41 +8,21 @@ import { TrendingUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import ChildrenSnapshot from "./ChildrenSnapshot";
 import ClassesSnapshot from "./ClassesSnapshot";
+import { containerVariants, overviewColors } from "./overviewStaticData";
+import SoonestBirthdays from "./SoonestBirthdays";
 import StatsGrid from "./StatsGrid";
 import UpcomingEvents from "./UpcomingEvents";
-import WeeklyMeals from "./WeeklyMeals";
-import { containerVariants, overviewColors } from "./overviewStaticData";
 
 const OverviewPage = () => {
   const { theme } = useTheme();
   const { user } = useUser();
   const colors = overviewColors[theme];
 
-  const [data, setData] = useState({
-    stats: {
-      users: 0,
-      children: 0,
-      teachers: 0,
-      classes: 0,
-      events: 0,
-      attendance: 0,
-      meals: 0,
-      schedules: 0,
-    },
-    attendance: {
-      present: 0,
-      absent: 0,
-      pending: 0,
-    },
-    upcomingEvents: [],
-    weeklyMeals: {},
-    classes: [],
-    recentActivities: [],
-  });
-
   const [childrenData, setChildrenData] = useState(null);
   const [classesData, setClassesData] = useState(null);
   const [eventsData, setEventsData] = useState(null);
+  const [statsData, setStatsData] = useState(null);
+  const [birthdaysData, setBirthdaysData] = useState(null);
 
   const [isLoading, setIsLoading] = useState(true);
 
@@ -50,13 +30,16 @@ const OverviewPage = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await fetch(`${config.apiUrl}/children/statistics`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-        });
+        const response = await fetch(
+          `${config.apiUrl}/children/statistics?limit=4`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+          }
+        );
 
         if (!response.ok) {
           throw new Error("Network response was not ok");
@@ -80,13 +63,16 @@ const OverviewPage = () => {
   useEffect(() => {
     const fetchClassRooms = async () => {
       try {
-        const response = await fetch(`${config.apiUrl}/classes/statistics`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-        });
+        const response = await fetch(
+          `${config.apiUrl}/classes/statistics?limit=3`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+          }
+        );
 
         if (!response.ok) {
           throw new Error("Network response was not ok");
@@ -110,13 +96,16 @@ const OverviewPage = () => {
   useEffect(() => {
     const fetchEvents = async () => {
       try {
-        const response = await fetch(`${config.apiUrl}/events/statistics`, {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-        });
+        const response = await fetch(
+          `${config.apiUrl}/events/statistics?limit=4`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+          }
+        );
 
         if (!response.ok) {
           throw new Error("Network response was not ok");
@@ -134,6 +123,70 @@ const OverviewPage = () => {
     };
 
     fetchEvents();
+  }, [user]);
+
+  // stats
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const response = await fetch(`${config.apiUrl}/settings/statistics`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          credentials: "include",
+        });
+
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
+        }
+
+        const result = await response.json();
+        if (result.success) {
+          setStatsData(result.statistics);
+        }
+      } catch (error) {
+        console.error("Error fetching overview data:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, [user]);
+
+  // birthdays
+  useEffect(() => {
+    const fetchBirthdays = async () => {
+      try {
+        const response = await fetch(
+          `${config.apiUrl}/events/upcoming-birthdays?range=8&limit=3`,
+          {
+            method: "GET",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            credentials: "include",
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
+        }
+
+        const result = await response.json();
+
+        if (result.success) {
+          setBirthdaysData(result.birthdays);
+        }
+      } catch (error) {
+        console.error("Error fetching overview data:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchBirthdays();
   }, [user]);
 
   if (isLoading) {
@@ -160,20 +213,20 @@ const OverviewPage = () => {
         className="max-w-7xl mx-auto space-y-6"
       >
         {/* Stats Grid */}
-        <StatsGrid stats={data.stats} />
+        {statsData && <StatsGrid stats={statsData} />}
 
         {/* Layout */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Children & Weekly Meals */}
+          {/* Children & Classes */}
           <div className="space-y-6">
             {childrenData && <ChildrenSnapshot data={childrenData} />}
-            <WeeklyMeals meals={data.weeklyMeals} />
+            {classesData && <ClassesSnapshot data={classesData} />}
           </div>
 
-          {/* Classes & Events */}
+          {/* Events & Birthdays */}
           <div className="space-y-6">
-            {classesData && <ClassesSnapshot data={classesData} />}
             {eventsData && <UpcomingEvents data={eventsData} />}
+            {birthdaysData && <SoonestBirthdays data={birthdaysData} />}
           </div>
         </div>
       </motion.div>

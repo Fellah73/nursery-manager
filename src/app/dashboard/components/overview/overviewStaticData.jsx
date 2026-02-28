@@ -7,7 +7,6 @@ import {
   Drama,
   GraduationCap,
   PartyPopper,
-  PointerIcon,
   School,
   Users,
   Utensils,
@@ -34,14 +33,14 @@ export const overviewColors = {
       accent: "text-emerald-700",
     },
     statCard: {
-      users: "bg-gradient-to-br from-blue-300 to-blue-500",
-      children: "bg-gradient-to-br from-pink-300 to-rose-500",
-      teachers: "bg-gradient-to-br from-purple-300 to-violet-500",
-      classes: "bg-gradient-to-br from-emerald-300 to-teal-500",
-      events: "bg-gradient-to-br from-amber-300 to-orange-500",
-      attendance: "bg-gradient-to-br from-cyan-300 to-sky-500",
-      meals: "bg-gradient-to-br from-lime-300 to-green-500",
-      schedules: "bg-gradient-to-br from-indigo-300 to-blue-500",
+      users: "text-blue-600",
+      children: "text-pink-600",
+      teachers: "text-purple-600",
+      classes: "text-emerald-600",
+      events: "text-amber-600",
+      attendance: "text-cyan-600",
+      meals: "text-lime-600",
+      schedules: "text-indigo-600",
     },
     badge: {
       success: "bg-emerald-100 text-emerald-800 border-emerald-300",
@@ -87,14 +86,14 @@ export const overviewColors = {
       accent: "text-emerald-400",
     },
     statCard: {
-      users: "bg-gradient-to-br from-blue-500 to-blue-700",
-      children: "bg-gradient-to-br from-pink-500 to-rose-700",
-      teachers: "bg-gradient-to-br from-purple-500 to-violet-700",
-      classes: "bg-gradient-to-br from-emerald-500 to-teal-700",
-      events: "bg-gradient-to-br from-amber-500 to-orange-700",
-      attendance: "bg-gradient-to-br from-cyan-500 to-sky-700",
-      meals: "bg-gradient-to-br from-lime-500 to-green-700",
-      schedules: "bg-gradient-to-br from-indigo-500 to-blue-700",
+      users: "text-blue-400",
+      children: "text-pink-400",
+      teachers: "text-purple-400",
+      classes: "text-emerald-400",
+      events: "text-amber-400",
+      attendance: "text-cyan-400",
+      meals: "text-lime-400",
+      schedules: "text-indigo-400",
     },
     badge: {
       success: "bg-emerald-900/40 text-emerald-300 border-emerald-700",
@@ -174,13 +173,6 @@ export const statsConfig = [
     icon: Utensils,
     gradient: "meals",
     link: "/dashboard/meals",
-  },
-  {
-    key: "attendance",
-    label: "Présents",
-    icon: PointerIcon,
-    gradient: "attendance",
-    link: "/dashboard/attendance",
   },
   {
     key: "events",
@@ -311,6 +303,40 @@ export const formatDate = (dateString) => {
     day: "2-digit",
   };
   return date.toLocaleDateString("fr-FR", options).replace(/\//g, "-");
+};
+
+export const formatBirthdayDate = (dateString) => {
+  const date = new Date(dateString);
+  return date.toLocaleDateString("fr-FR", {
+    day: "numeric",
+    month: "short",
+  });
+};
+
+export const getDaysUntil = (birthDate) => {
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const birth = new Date(birthDate);
+
+  // Set to this year's birthday
+  const nextBirthday = new Date(
+    today.getFullYear(),
+    birth.getMonth(),
+    birth.getDate()
+  );
+  nextBirthday.setHours(0, 0, 0, 0);
+
+  // If birthday already passed this year, use next year
+  if (nextBirthday < today) {
+    nextBirthday.setFullYear(today.getFullYear() + 1);
+  }
+
+  // Calculate days difference
+  const diffTime = nextBirthday - today;
+  const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+
+  return diffDays;
 };
 
 // variants

@@ -1,10 +1,7 @@
 import { useTheme } from "@/contexts/ThemeContext";
 import { motion } from "framer-motion";
-import {
-  cardVariants,
-  overviewColors,
-  statsConfig,
-} from "./overviewStaticData";
+import { ChevronRightIcon } from "lucide-react";
+import { overviewColors, statsConfig } from "./overviewStaticData";
 
 const StatsGrid = ({ stats }) => {
   const { theme } = useTheme();
@@ -12,39 +9,41 @@ const StatsGrid = ({ stats }) => {
 
   return (
     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-      {statsConfig.map((stat, index) => {
-        const Icon = stat.icon;
-        const value = stats[stat.key] || 0;
-
-        return (
-          <motion.a
-            href={stat.link}
-            key={stat.key}
-            custom={index}
-            variants={cardVariants}
-            initial="hidden"
-            animate="visible"
-            whileHover="hover"
-            className={`relative overflow-hidden rounded-3xl p-6 text-white shadow-lg ${
-              colors.statCard[stat.gradient]
-            }`}
-          >
-            {/* Background pattern */}
-            <div className="absolute -right-4 -top-4 opacity-20">
-              <Icon className="w-24 h-24" />
+      {statsConfig.map((stat, index) => (
+        <motion.div
+          key={index}
+          whileHover="hover"
+          className={`${colors.card} ${colors.cardHover} ${colors.border} border rounded-2xl p-6`}
+        >
+          <div className="flex items-center justify-between">
+            <div>
+              <p
+                className={`${colors.text.primary} text-xl tracking-widest font-semibold`}
+              >
+                {stat.label}
+              </p>
+              <p
+                className={`${
+                  colors.statCard[stat.key]
+                } text-2xl font-semibold mt-1`}
+              >
+                {stats[stat.key] || 0}
+              </p>
             </div>
+            <div
+              className={`flex flex-col items-center justify-center gap-y-2 p-1 rounded-xl`}
+            >
+              <a href={stat.link}>
+                <ChevronRightIcon className={`size-7 ${colors.statCard[stat.key]}`} />
+              </a>
 
-            {/* Content */}
-            <div className="relative z-10">
-              <div className="flex items-center justify-between mb-2">
-                <Icon className="w-6 h-6" />
-              </div>
-              <p className="text-3xl font-bold mb-1">{value}</p>
-              <p className="text-sm opacity-90">{stat.label}</p>
+              <stat.icon
+                className={`mt-2 size-6 md:size-9 ${colors.statCard[stat.key]}`}
+              />
             </div>
-          </motion.a>
-        );
-      })}
+          </div>
+        </motion.div>
+      ))}
     </div>
   );
 };
