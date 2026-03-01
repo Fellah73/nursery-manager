@@ -1,0 +1,126 @@
+import {
+  Apple,
+  Baby,
+  Banana,
+  Brush,
+  Candy,
+  CandyCane,
+  Lollipop,
+  MicVocal,
+  Milk,
+  Palette,
+  Rabbit,
+  School,
+  Shapes,
+  Shell,
+  ToyBrick,
+  Volleyball,
+} from "lucide-react";
+
+export const navItems = [
+  { label: "À propos", href: "#about" },
+  { label: "Programmes", href: "#programs" },
+  { label: "Repas", href: "#food" },
+  { label: "Activités", href: "#activities" },
+  { label: "Témoignages", href: "#testimonials" },
+  { label: "Contact", href: "#contact" },
+];
+
+export const floatingIcons = [
+  {
+    Icon: Shapes,
+    color: "text-purple-500",
+    position: "top-[15%] left-[12%]",
+    delay: 0,
+  },
+  {
+    Icon: ToyBrick,
+    color: "text-rose-400",
+    position: "top-[30%] left-[85%]",
+    delay: 5,
+  },
+  {
+    Icon: Rabbit,
+    color: "text-emerald-400",
+    position: "top-[8%] left-[75%]",
+    delay: 2,
+  },
+  {
+    Icon: Baby,
+    color: "text-amber-400",
+    position: "top-[45%] left-[15%]",
+    delay: 8,
+  },
+  {
+    Icon: Milk,
+    color: "text-cyan-300",
+    position: "top-[20%] left-[50%]",
+    delay: 2,
+  },
+  {
+    Icon: Lollipop,
+    color: "text-pink-400",
+    position: "top-[65%] left-[80%]",
+    delay: 4,
+  },
+  {
+    Icon: CandyCane,
+    color: "text-red-400",
+    position: "top-[25%] right-[15%]",
+    delay: 3,
+  },
+  {
+    Icon: Candy,
+    color: "text-orange-300",
+    position: "top-[55%] left-[5%]",
+    delay: 6,
+  },
+  {
+    Icon: Brush,
+    color: "text-blue-500",
+    position: "top-[40%] left-[70%]",
+    delay: 1,
+  },
+  {
+    Icon: Palette,
+    color: "text-indigo-400",
+    position: "top-[80%] right-[20%]",
+    delay: 7,
+  },
+  {
+    Icon: MicVocal,
+    color: "text-violet-400",
+    position: "top-[70%] left-[25%]",
+    delay: 4,
+  },
+  {
+    Icon: Apple,
+    color: "text-red-500",
+    position: "top-[35%] left-[95%]",
+    delay: 5,
+  },
+  {
+    Icon: Banana,
+    color: "text-yellow-400",
+    position: "top-[85%] right-[8%]",
+    delay: 3,
+  },
+  {
+    Icon: School,
+    color: "text-blue-400",
+    position: "top-[90%] left-[35%]",
+    delay: 6,
+  },
+  {
+    Icon: Volleyball,
+    color: "text-amber-300",
+    position: "top-[60%] left-[60%]",
+    delay: 2,
+  },
+  {
+    Icon: Shell,
+    color: "text-teal-400",
+    position: "bottom-[10%] right-[25%]",
+    delay: 7,
+  },
+];

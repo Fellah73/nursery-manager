@@ -100,7 +100,6 @@ export function UserProvider({ children }) {
 
   // nursery profile
   useEffect(() => {
-    if (!user) return;
 
     const fetchNurseryProfile = async () => {
       try {
@@ -133,7 +132,7 @@ export function UserProvider({ children }) {
     };
 
     fetchNurseryProfile();
-  }, [user]);
+  }, []);
 
   const revalidateUser = async (email) => {
     try {
