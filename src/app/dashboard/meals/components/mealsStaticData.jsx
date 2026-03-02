@@ -1,4 +1,5 @@
 import {
+  Apple,
   Baby,
   Beaker,
   Bean,
@@ -6,10 +7,10 @@ import {
   Coffee,
   Cookie,
   CookieIcon,
+  Donut,
   Egg,
   FishSymbol,
   GraduationCap,
-  IceCreamBowl,
   Leaf,
   Milk,
   Nut,
@@ -297,19 +298,19 @@ export const mealTypeIcons = {
 
 export const mealComponentIcons = {
   drink: Beaker,
-  snack: Cookie,
+  snack: Donut,
   starter: Soup,
   main_course: ChefHat,
   side_dish: Salad,
-  dessert: IceCreamBowl,
+  dessert: Apple,
 };
 
 export const componentLabels = {
-  drink: "Boisson",
-  snack: "Collation",
-  starter: "Entrée",
-  main_course: "Plat principal",
-  side_dish: "Accompagnement",
+  drink: "Drink",
+  snack: "Snack",
+  starter: "Starter",
+  main_course: "Main Course",
+  side_dish: "Side Dish",
   dessert: "Dessert",
 };
 
@@ -374,7 +375,6 @@ export const convertDateFormat = (dateString) => {
 
   return dateString; // Return original if format is not recognized
 };
-
 
 // variants
 export const containerVariants = {

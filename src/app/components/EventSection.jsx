@@ -34,10 +34,20 @@ const EventsSection = ({ eventsData, statsData }) => {
             viewport={{ once: true }}
             className={`text-4xl md:text-6xl font-black mb-4 ${currentColors.text.primary}`}
           >
-            Événements{" "}
-            <span className="text-emerald-500 text-outline">Mémorables</span>
+            Memorable{" "}
+            <span className="text-emerald-500 text-outline">Events</span>
           </motion.h2>
           <div className="h-1.5 w-24 bg-emerald-500 mx-auto rounded-full" />
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.2 }}
+            className="mt-6 text-gray-200 font-semibold text-lg max-w-2xl mx-auto leading-relaxed tracking-widest"
+          >
+            Discover our carefully curated events to create unforgettable
+            memories and strengthen the bonds within our community.
+          </motion.p>
         </div>
 
         {/* Events List */}
@@ -65,7 +75,7 @@ const EventsSection = ({ eventsData, statsData }) => {
                   className="text-center"
                 >
                   <div className="text-3xl md:text-4xl font-black text-emerald-400 mb-1">
-                    {statsData[stat.type] || 0}
+                    {statsData ? statsData[stat.type] : 0}
                   </div>
                   <div className="text-gray-400 text-sm uppercase tracking-widest font-medium">
                     {stat.label}
@@ -99,6 +109,20 @@ const EventsSection = ({ eventsData, statsData }) => {
             </motion.div>
           </div>
         </motion.div>
+      </div>
+
+      {/* Wave Divider */}
+      <div className="absolute bottom-0 left-0 right-0">
+        <svg
+          viewBox="0 0 1440 120"
+          fill="#fdf8f4"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M0 0L60 10C120 20 240 40 360 45C480 50 600 40 720 35C840 30 960 30 1080 35C1200 40 1320 50 1380 55L1440 60V120H0V0Z"
+            fill="#fdf8f4"
+          />
+        </svg>
       </div>
     </section>
   );

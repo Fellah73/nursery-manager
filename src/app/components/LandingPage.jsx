@@ -1,12 +1,12 @@
 import config from "@/config/environment";
 import { useEffect, useState } from "react";
+import EventsSection from "./EventSection";
 import FeaturesSection from "./FeaturesSection";
 import Footer from "./Footer";
 import HeroSection from "./HeroSection";
+import MealsSection from "./MealsSection";
 import Navbar from "./Navbar";
-import ProgramsSection from "./ProgramsSection";
 import TestimonialsSection from "./TestimonialsSection";
-import EventsSection from "./EventSection";
 
 export default function LandingPage() {
   const [stats, setStats] = useState(null);
@@ -103,7 +103,7 @@ export default function LandingPage() {
       <HeroSection stats={stats} />
       <FeaturesSection />
       <EventsSection eventsData={events} statsData={eventsStats} />
-      <ProgramsSection />
+      <MealsSection />
       <TestimonialsSection />
       <Footer />
     </main>

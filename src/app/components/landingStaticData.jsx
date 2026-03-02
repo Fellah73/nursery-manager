@@ -6,6 +6,8 @@ import {
   Calendar,
   Candy,
   CandyCane,
+  ChefHat,
+  Leaf,
   Lollipop,
   MicVocal,
   Milk,
@@ -23,11 +25,11 @@ import { PiLego } from "react-icons/pi";
 
 // objects
 export const navItems = [
-  { label: "À propos", href: "#hero" },
+  { label: "About", href: "#hero" },
   { label: "Why Us", href: "#features" },
-  { label: "Événements", href: "#events" },
-  { label: "Repas", href: "#food" },
-  { label: "Témoignages", href: "#testimonials" },
+  { label: "Events", href: "#events" },
+  { label: "Meals", href: "#food" },
+  { label: "Testimonials", href: "#testimonials" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -215,6 +217,124 @@ export const stats = [
   { type: "CELEBRATION", label: "Celebrations" },
   { type: "PERFORMANCE", label: "Show" },
   { type: "BIRTHDAY", label: "Birthdays" },
+];
+
+export const sectionStats = [
+  { value: "3", label: "Meals / day" },
+  { value: "100%", label: "Homemade" },
+  { value: "5", label: "Days / week" },
+  { value: "0", label: "Preservative" },
+];
+
+export const mockMeals = [
+  {
+    id: 1,
+    mealType: "Breakfast",
+    dayOfWeek: "MONDAY",
+    drink: "Fresh orange juice",
+    snack: "Homemade cookies",
+    image:
+      "https://files.edgestore.dev/643tuked7tdgupmf/publicFiles/_public/f53a9e2c-274b-4a4b-a410-126e60873b75.png",
+    badge: "Favorite",
+    highlight: "Rich in vitamins",
+    description:
+      "A balanced breakfast to start the day right, with fresh and nutritious foods adapted for children.",
+    stats: [
+      { label: "Calories", value: "280 kcal" },
+      { label: "Protein", value: "8g" },
+      { label: "Fiber", value: "3g" },
+    ],
+  },
+  {
+    id: 2,
+    mealType: "Lunch",
+    dayOfWeek: "MONDAY",
+    starter: "Green salad",
+    main_course: "Roasted chicken",
+    side_dish: "Green beans",
+    dessert: "Pear compote",
+    drink: "Still water",
+    image:
+      "https://files.edgestore.dev/643tuked7tdgupmf/publicFiles/_public/526099e3-5c1d-4420-b942-f8daba832569.png",
+    badge: "Balanced",
+    highlight: "Complete meal",
+    description:
+      "A complete and flavorful lunch, carefully prepared by our chef to ensure healthy and balanced nutrition.",
+    stats: [
+      { label: "Calories", value: "520 kcal" },
+      { label: "Protein", value: "32g" },
+      { label: "Vegetables", value: "3 portions" },
+    ],
+  },
+  {
+    id: 3,
+    mealType: "Gouter",
+    dayOfWeek: "MONDAY",
+    drink: "Whole milk",
+    snack: "Seasonal fruits",
+    image:
+      "https://files.edgestore.dev/643tuked7tdgupmf/publicFiles/_public/7b5749fb-ba3b-4380-9d10-c19b89b18f38.png",
+    badge: "Healthy choice",
+    highlight: "100% natural",
+    description:
+      "A healthy and delicious snack to recharge our little explorers' batteries in the late afternoon.",
+    stats: [
+      { label: "Calories", value: "180 kcal" },
+      { label: "Calcium", value: "280mg" },
+      { label: "Sugars", value: "12g" },
+    ],
+  },
+];
+
+export const mealTypeConfig = {
+  Breakfast: {
+    label: "Petit-déjeuner",
+    time: "08:00 — 08:30",
+    colorLight: "from-amber-400 via-orange-400 to-yellow-400",
+    bgLight: "from-amber-50 to-orange-50",
+    borderLight: "border-amber-200",
+    accentLight: "bg-amber-500",
+    textAccent: "text-amber-600",
+    pillBg: "bg-amber-100",
+    pillText: "text-amber-700",
+  },
+  Lunch: {
+    label: "Déjeuner",
+    time: "12:00 — 13:30",
+    colorLight: "from-cyan-400 via-teal-400 to-emerald-400",
+    bgLight: "from-cyan-50 to-teal-50",
+    borderLight: "border-cyan-200",
+    accentLight: "bg-cyan-500",
+    textAccent: "text-cyan-600",
+    pillBg: "bg-cyan-100",
+    pillText: "text-cyan-700",
+  },
+  Gouter: {
+    label: "Goûter",
+    time: "17:30 — 17:45",
+    colorLight: "from-violet-400 via-purple-400 to-pink-400",
+    bgLight: "from-violet-50 to-pink-50",
+    borderLight: "border-violet-200",
+    accentLight: "bg-violet-500",
+    textAccent: "text-violet-600",
+    pillBg: "bg-violet-100",
+    pillText: "text-violet-700",
+  },
+};
+
+export const mealsFeatures = [
+  {
+    icon: ChefHat,
+    title: "Head chef",
+    desc: "Our dishes are prepared each morning with fresh ingredients, selected according to the season",
+    text: "text-amber-500",
+  },
+  {
+    icon: Leaf,
+    title: "Local products",
+    desc: "We promote local producers to ensure freshness and quality in every meal",
+    text: "text-cyan-500",
+  },
 ];
 
 // variants
