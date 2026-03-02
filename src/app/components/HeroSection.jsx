@@ -8,7 +8,10 @@ import { useUser } from "@/contexts/UserContext";
 const HeroSection = ({ stats }) => {
   const { nurseryProfile } = useUser();
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-blue-50 via-pink-50 to-yellow-50 pt-24">
+    <section
+      id="hero"
+      className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-blue-50 via-pink-50 to-yellow-50 pt-24"
+    >
       {/* Animated Background Blobs */}
       <div className="absolute inset-0 overflow-hidden">
         <motion.div
@@ -98,9 +101,9 @@ const HeroSection = ({ stats }) => {
             transition={{ delay: 0.4 }}
             className="text-lg text-gray-600 tracking-wide leading-relaxed max-w-lg"
           >
-            Notre crèche offre un environnement sûr et stimulant où les enfants
-            peuvent explorer, apprendre et s'épanouir.
-            {<br />} Avec des activités créatives et une alimentation saine.
+            Our nursery provides a safe and stimulating environment where
+            children can explore, learn and flourish.
+            {<br />}With creative activities and healthy eating.
           </motion.p>
 
           <motion.div
@@ -118,7 +121,7 @@ const HeroSection = ({ stats }) => {
               whileTap={{ scale: 0.95 }}
               className="group px-8 py-4 bg-gradient-to-r from-pink-500 to-purple-600 text-white rounded-full font-bold text-lg shadow-xl flex items-center gap-2"
             >
-              Découvrir
+              Discover
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </motion.a>
 
@@ -128,7 +131,7 @@ const HeroSection = ({ stats }) => {
               whileTap={{ scale: 0.95 }}
               className="px-8 py-4 bg-white text-purple-600 rounded-full font-bold text-lg tracking-wider shadow-xl border-2 border-purple-200 hover:border-purple-400 transition-colors"
             >
-              Contactez-nous
+              Contact Us
             </motion.a>
           </motion.div>
 
@@ -141,9 +144,9 @@ const HeroSection = ({ stats }) => {
               className="flex gap-8 pt-4"
             >
               {[
-                { number: stats.children || "0", label: "Enfants heureux" },
-                { number: stats.teachers || "0", label: "Éducateurs" },
-                { number: stats.events || "0", label: "Événements" },
+                { number: stats.children || "0", label: "Happy children" },
+                { number: stats.teachers || "0", label: "Educators" },
+                { number: stats.events || "0", label: "Events" },
               ].map((stat, index) => (
                 <div key={index} className="text-center">
                   <motion.div

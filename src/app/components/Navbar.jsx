@@ -22,7 +22,7 @@ const Navbar = () => {
       >
         {/* Logo */}
         <motion.a
-          href="#"
+          href="#hero"
           whileHover={{ scale: 1.03 }}
           className="flex items-center gap-3"
         >
@@ -69,14 +69,14 @@ const Navbar = () => {
             </motion.a>
           ))}
 
-          {/* Dashboard Pill Button */}
+          {/* Dashboard/Auth Pill Button */}
           <motion.a
             href={`${user ? "/dashboard" : "/auth"}`}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.96 }}
             className="ml-3 px-5 py-2 rounded-full text-base tracking-wider font-bold bg-white/90 text-purple-600 border-[1.5px] border-purple-200/60 shadow-[0_2px_10px_rgba(168,85,247,0.12)]"
           >
-            {user ? "Dashboard" : "Se connecter"}
+            {user ? "Dashboard" : "Sign In"}
           </motion.a>
         </div>
       </motion.nav>
@@ -88,7 +88,7 @@ const Navbar = () => {
           animate={{ opacity: 1, y: 0 }}
           className="flex items-center justify-between px-5 py-3 rounded-2xl bg-white/60 backdrop-blur-[18px] border border-white/80 shadow-[0_4px_24px_rgba(180,210,240,0.2)]"
         >
-          <a href="#" className="flex items-center gap-2">
+          <a href="#hero" className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-gradient-to-br from-pink-300 to-purple-400">
               <Baby className="w-5 h-5 text-white" />
             </div>
@@ -136,7 +136,6 @@ const Navbar = () => {
                 </motion.a>
               ))}
 
-
               {/* Dashboard/Auth Pill Button */}
               <motion.a
                 href={`${user ? "/dashboard" : "/auth"}`}
@@ -145,7 +144,7 @@ const Navbar = () => {
                 transition={{ delay: navItems.length * 0.06 }}
                 className="block text-center mt-1 py-2.5 rounded-xl text-base tracking-wider font-bold bg-white/90 text-purple-600 border-[1.5px] border-purple-200/60"
               >
-                {user ? "Dashboard" : "Se connecter"}
+                {user ? "Dashboard" : "Sign In"}
               </motion.a>
             </motion.div>
           )}

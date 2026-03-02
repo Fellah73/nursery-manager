@@ -41,10 +41,6 @@ export function UserProvider({ children }) {
         if (res.ok && data.success) {
           setUser(data.user);
         } else {
-          console.error(
-            "Failed to fetch user:",
-            data.message || "Unknown error"
-          );
           setUser(null);
         }
       } catch (error) {
