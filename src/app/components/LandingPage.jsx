@@ -7,6 +7,7 @@ import HeroSection from "./HeroSection";
 import MealsSection from "./MealsSection";
 import Navbar from "./Navbar";
 import TestimonialsSection from "./TestimonialsSection";
+import { mockEvents } from "./landingStaticData";
 
 export default function LandingPage() {
   const [currentSection, setCurrentSection] = useState("About");
@@ -57,10 +58,7 @@ export default function LandingPage() {
         if (data.success) {
           setEvents(data.events);
         } else {
-          console.error(
-            "Failed to fetch events:",
-            data.message || "Unknown error"
-          );
+          setEvents(mockEvents);
         }
       } catch (error) {
         console.error("Error fetching events:", error);
@@ -100,10 +98,19 @@ export default function LandingPage() {
 
   return (
     <main className="min-h-screen">
-      <Navbar currentSection={currentSection} setCurrentSection={setCurrentSection} />
+      <Navbar
+        currentSection={currentSection}
+        setCurrentSection={setCurrentSection}
+      />
       <HeroSection setCurrentSection={setCurrentSection} stats={stats} />
       <FeaturesSection setCurrentSection={setCurrentSection} />
-      <EventsSection setCurrentSection={setCurrentSection} eventsData={events} statsData={eventsStats} />
+      {events && (
+        <EventsSection
+          setCurrentSection={setCurrentSection}
+          eventsData={events}
+          statsData={eventsStats}
+        />
+      )}
       <MealsSection setCurrentSection={setCurrentSection} />
       <TestimonialsSection setCurrentSection={setCurrentSection} />
       <Footer setCurrentSection={setCurrentSection} />

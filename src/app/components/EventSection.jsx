@@ -1,3 +1,4 @@
+import { useUser } from "@/contexts/UserContext";
 import { motion, useInView } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -5,12 +6,11 @@ import {
   eventsSectionColors,
 } from "../dashboard/events/components/EventsStaticData";
 import EventCard from "./EventCard";
-import { mockEvents, stats, statsVariants } from "./landingStaticData";
-import { useUser } from "@/contexts/UserContext";
+import { stats, statsVariants } from "./landingStaticData";
 
 const EventsSection = ({ setCurrentSection, eventsData, statsData }) => {
   const { user } = useUser();
-  const [events] = useState(eventsData || mockEvents);
+  const [events] = useState(eventsData);
   const currentColors = eventsSectionColors.dark;
 
   const ref = useRef(null);
