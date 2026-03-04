@@ -1,15 +1,25 @@
 "use client";
 
 import { useUser } from "@/contexts/UserContext";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
+import { useEffect, useRef } from "react";
 import { cardVariants, containerVariants, features } from "./landingStaticData";
 
-const FeaturesSection = () => {
+const FeaturesSection = ({ setCurrentSection }) => {
   const { nurseryProfile } = useUser();
+  const ref = useRef(null);
+  const isInView = useInView(ref, { amount: 0.3 });
+
+  useEffect(() => {
+    if (isInView) {
+      setCurrentSection("Why Us");
+    }
+  }, [isInView]);
 
   return (
-    <section
+    <motion.section
       id="features"
+      ref={ref}
       className="py-20 bg-gradient-to-b from-pink-50 via-purple-50 to-blue-50 relative overflow-hidden"
     >
       {/* Background Decoration */}
@@ -117,7 +127,7 @@ const FeaturesSection = () => {
           />
         </svg>
       </div>
-    </section>
+    </motion.section>
   );
 };
 

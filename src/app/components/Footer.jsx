@@ -1,20 +1,29 @@
 "use client";
 
 import { useUser } from "@/contexts/UserContext";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { Baby } from "lucide-react";
 import { contactInfo, schedule, socials } from "./landingStaticData";
+import { useEffect, useRef } from "react";
 
-export default function Footer() {
+export default function Footer({ setCurrentSection }) {
   const { nurseryProfile } = useUser();
+  const ref = useRef(null);
+  const isInView = useInView(ref, { amount: 0.4 });
+
+  useEffect(() => {
+    if (isInView) {
+      setCurrentSection("Contact");
+    }
+  }, [isInView]);
 
   if (!nurseryProfile) {
     return null;
   }
-
   return (
-    <footer
+    <motion.footer
       id="contact"
+      ref={ref}
       style={{ backgroundColor: "#fdf4ff" }}
       className="relative overflow-hidden"
     >
@@ -169,6 +178,6 @@ export default function Footer() {
           </div>
         </div>
       </div>
-    </footer>
+    </motion.footer>
   );
 }

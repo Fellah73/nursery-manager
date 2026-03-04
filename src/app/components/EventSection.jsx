@@ -1,5 +1,5 @@
-import { motion } from "framer-motion";
-import { useState } from "react";
+import { motion, useInView } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import {
   containerVariants,
   eventsSectionColors,
@@ -8,14 +8,24 @@ import EventCard from "./EventCard";
 import { mockEvents, stats, statsVariants } from "./landingStaticData";
 import { useUser } from "@/contexts/UserContext";
 
-const EventsSection = ({ eventsData, statsData }) => {
+const EventsSection = ({ setCurrentSection, eventsData, statsData }) => {
   const { user } = useUser();
   const [events] = useState(eventsData || mockEvents);
   const currentColors = eventsSectionColors.dark;
 
+  const ref = useRef(null);
+  const isInView = useInView(ref, { amount: 0.2 });
+
+  useEffect(() => {
+    if (isInView) {
+      setCurrentSection("Events");
+    }
+  }, [isInView]);
+
   return (
-    <section
+    <motion.section
       id="events"
+      ref={ref}
       className="py-24 px-6 min-h-screen relative overflow-hidden"
       style={{
         backgroundColor: "oklch(27.8% 0.033 256.848)",
@@ -61,28 +71,30 @@ const EventsSection = ({ eventsData, statsData }) => {
           {/* First Row */}
           <div className="flex flex-col justify-center lg:flex-row items-center lg:justify-between gap-12 lg:pl-8">
             {/* Stats Section */}
-            <motion.div
-              variants={statsVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true }}
-              className="grid grid-cols-2 gap-8 py-10 h-full border-y border-white/10"
-            >
-              {stats.map((stat, index) => (
-                <motion.div
-                  key={index}
-                  variants={statsVariants}
-                  className="text-center"
-                >
-                  <div className="text-3xl md:text-4xl font-black text-emerald-400 mb-1">
-                    {statsData ? statsData[stat.type] : 0}
-                  </div>
-                  <div className="text-gray-400 text-sm uppercase tracking-widest font-medium">
-                    {stat.label}
-                  </div>
-                </motion.div>
-              ))}
-            </motion.div>
+            {statsData && (
+              <motion.div
+                variants={statsVariants}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                className="grid grid-cols-2 gap-8 py-10 h-full border-y border-white/10"
+              >
+                {stats.map((stat, index) => (
+                  <motion.div
+                    key={index}
+                    variants={statsVariants}
+                    className="text-center"
+                  >
+                    <div className="text-3xl md:text-4xl font-black text-emerald-400 mb-1">
+                      {statsData[stat.type] || 0}
+                    </div>
+                    <div className="text-gray-400 text-sm uppercase tracking-widest font-medium">
+                      {stat.label}
+                    </div>
+                  </motion.div>
+                ))}
+              </motion.div>
+            )}
 
             {/* First événement */}
             <EventCard rotate={"rotate-2"} event={events[0]} reverse={false} />
@@ -94,9 +106,7 @@ const EventsSection = ({ eventsData, statsData }) => {
             <EventCard rotate={"-rotate-2"} event={events[1]} reverse={true} />
 
             {/* navigation button */}
-            <motion.div
-              className="flex flex-row items-center justify-end"
-            >
+            <motion.div className="flex flex-row items-center justify-end">
               <a
                 href={`${user ? "/dashboard/events" : "/auth"}`}
                 className="px-10 py-4 bg-emerald-500 hover:bg-emerald-400 text-black tracking-wider text-xl font-bold rounded-full transition-all transform hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(16,185,129,0.4)]"
@@ -121,7 +131,7 @@ const EventsSection = ({ eventsData, statsData }) => {
           />
         </svg>
       </div>
-    </section>
+    </motion.section>
   );
 };
 

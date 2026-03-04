@@ -1,13 +1,24 @@
 "use client";
 
 import { AnimatedTestimonials } from "@/components/ui/animated-testimonials";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { mockTestimonials } from "./landingStaticData";
+import { useEffect, useRef } from "react";
 
-export default function TestimonialSection() {
+export default function TestimonialSection({ setCurrentSection }) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { amount: 0.3 });
+
+  useEffect(() => {
+    if (isInView) {
+      setCurrentSection("Testimonials");
+    }
+  }, [isInView]);
+
   return (
-    <section
+    <motion.section
       id="testimonials"
+      ref={ref}
       className="py-24 px-6 relative overflow-hidden"
       style={{ backgroundColor: "#fdf4ff" }}
     >
@@ -73,6 +84,6 @@ export default function TestimonialSection() {
           />
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 }

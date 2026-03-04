@@ -1,5 +1,6 @@
 import { useUser } from "@/contexts/UserContext";
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
+import { useEffect, useRef } from "react";
 import MealCard from "./MealsCard";
 import {
   containerVariants,
@@ -8,13 +9,23 @@ import {
   sectionStats,
 } from "./landingStaticData";
 
-const MealsSection = () => {
+const MealsSection = ({ setCurrentSection }) => {
   const { user } = useUser();
   const meals = mockMeals;
 
+  const ref = useRef(null);
+  const isInView = useInView(ref, { amount: 0.2 });
+
+  useEffect(() => {
+    if (isInView) {
+      setCurrentSection("Meals");
+    }
+  }, [isInView]);
+
   return (
-    <section
+    <motion.section
       id="food"
+      ref={ref}
       className="py-24 px-6 min-h-screen relative overflow-hidden"
       style={{ backgroundColor: "#fdf8f4" }}
     >
@@ -229,7 +240,7 @@ const MealsSection = () => {
           />
         </svg>
       </div>
-    </section>
+    </motion.section>
   );
 };
 

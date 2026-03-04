@@ -1,15 +1,26 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { floatingIcons } from "./landingStaticData";
 import { useUser } from "@/contexts/UserContext";
+import { useEffect, useRef } from "react";
 
-const HeroSection = ({ stats }) => {
+const HeroSection = ({ stats, setCurrentSection }) => {
   const { nurseryProfile } = useUser();
+  const ref = useRef(null);
+  const isInView = useInView(ref, { amount: 0.2 });
+
+  useEffect(() => {
+    if (isInView) {
+      setCurrentSection("About");
+    }
+  }, [isInView]);
+
   return (
-    <section
+    <motion.section
       id="hero"
+      ref={ref}
       className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-br from-blue-50 via-pink-50 to-yellow-50 pt-24"
     >
       {/* Animated Background Blobs */}
@@ -204,7 +215,7 @@ const HeroSection = ({ stats }) => {
           />
         </svg>
       </div>
-    </section>
+    </motion.section>
   );
 };
 

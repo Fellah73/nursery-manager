@@ -9,6 +9,7 @@ import Navbar from "./Navbar";
 import TestimonialsSection from "./TestimonialsSection";
 
 export default function LandingPage() {
+  const [currentSection, setCurrentSection] = useState("About");
   const [stats, setStats] = useState(null);
   const [events, setEvents] = useState(null);
   const [eventsStats, setEventsStats] = useState(null);
@@ -99,13 +100,13 @@ export default function LandingPage() {
 
   return (
     <main className="min-h-screen">
-      <Navbar />
-      <HeroSection stats={stats} />
-      <FeaturesSection />
-      <EventsSection eventsData={events} statsData={eventsStats} />
-      <MealsSection />
-      <TestimonialsSection />
-      <Footer />
+      <Navbar currentSection={currentSection} setCurrentSection={setCurrentSection} />
+      <HeroSection setCurrentSection={setCurrentSection} stats={stats} />
+      <FeaturesSection setCurrentSection={setCurrentSection} />
+      <EventsSection setCurrentSection={setCurrentSection} eventsData={events} statsData={eventsStats} />
+      <MealsSection setCurrentSection={setCurrentSection} />
+      <TestimonialsSection setCurrentSection={setCurrentSection} />
+      <Footer setCurrentSection={setCurrentSection} />
     </main>
   );
 }

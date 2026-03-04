@@ -6,10 +6,9 @@ import { useState } from "react";
 import { navItems } from "./landingStaticData";
 import { useUser } from "@/contexts/UserContext";
 
-const Navbar = () => {
+const Navbar = ({ currentSection, setCurrentSection }) => {
   const { nurseryProfile, user } = useUser();
   const [isOpen, setIsOpen] = useState(false);
-  const [activeItem, setActiveItem] = useState("À propos");
 
   return (
     <div className="fixed top-0 left-0 right-0 z-50 flex justify-center pt-4 px-6">
@@ -46,19 +45,23 @@ const Navbar = () => {
             <motion.a
               key={item.label}
               href={item.href}
-              onClick={() => setActiveItem(item.label)}
+              onClick={() => setCurrentSection(item.label)}
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: index * 0.07 }}
               whileHover={{ y: -1 }}
               className={`relative px-4 py-2 rounded-full text-base tracking-wider font-semibold transition-colors duration-200 ${
-                activeItem === item.label ? "text-purple-600" : "text-black"
+                currentSection === item.label
+                  ? "text-purple-600"
+                  : currentSection !== "Events"
+                  ? "text-black"
+                  : "text-white"
               }`}
               style={{
                 scrollBehavior: "smooth",
               }}
             >
-              {activeItem === item.label && (
+              {currentSection === item.label && (
                 <motion.span
                   layoutId="active-indicator"
                   className="absolute bottom-1 left-4 right-4 h-0.5 rounded-full bg-gradient-to-r from-pink-400 to-purple-500"
@@ -123,13 +126,15 @@ const Navbar = () => {
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: index * 0.06 }}
                   onClick={() => {
-                    setActiveItem(item.label);
+                    setCurrentSection(item.label);
                     setIsOpen(false);
                   }}
                   className={`block px-4 py-2.5 rounded-xl text-sm text-center font-semibold ${
-                    activeItem === item.label
+                    currentSection === item.label
                       ? "text-purple-600 bg-purple-100/40"
-                      : "text-black bg-transparent"
+                      : currentSection !== "Events"
+                      ? "text-black"
+                      : "text-white"
                   }`}
                 >
                   {item.label}

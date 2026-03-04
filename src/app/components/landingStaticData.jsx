@@ -29,7 +29,7 @@ import {
   Utensils,
   Volleyball,
   X,
-  YoutubeIcon
+  YoutubeIcon,
 } from "lucide-react";
 import { PiLego } from "react-icons/pi";
 import { SiTiktok } from "react-icons/si";
@@ -181,9 +181,9 @@ export const features = [
 export const mockEvents = [
   {
     id: 27,
-    title: "Excursion vers une mussée",
+    title: "Excursion to a museum",
     description:
-      "Une excursion au Musée national du Bardo permettra aux enfants de découvrir des objets anciens, des animaux naturalisés et des trésors de l’histoire de manière ludique et éducative.",
+      "An excursion to the Bardo National Museum will allow children to discover ancient objects, stuffed animals and historical treasures in a fun and educational way.",
     eventType: "FIELD_TRIP",
     eventDate: "2026-02-24T00:00:00.000Z",
     location: "Mussée de Bardou",
@@ -204,9 +204,9 @@ export const mockEvents = [
   },
   {
     id: 28,
-    title: "Journée Du Savoir",
+    title: "Knowledge Day",
     description:
-      "La célébration de la Fête du Savoir du 16 avril est une occasion spéciale pour valoriser l’importance de l’éducation, de la lecture et de la culture dans la vie des enfants.",
+      "The celebration of the Knowledge Festival on April 16 is a special opportunity to promote the importance of education, reading and culture in the lives of children",
     eventType: "CELEBRATION",
     eventDate: "2026-02-25T00:00:00.000Z",
     location: "Créche",
@@ -378,7 +378,7 @@ export const mockTestimonials = [
   },
 ];
 
-// contact 
+// contact
 export const contactInfo = [
   { key: "address", icon: MapPin },
   { key: "phone", icon: Phone },
