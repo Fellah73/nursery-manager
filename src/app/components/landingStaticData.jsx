@@ -7,21 +7,32 @@ import {
   Candy,
   CandyCane,
   ChefHat,
+  Clock,
+  FacebookIcon,
+  InstagramIcon,
   Leaf,
+  LinkedinIcon,
   Lollipop,
+  Mail,
+  MapPin,
   MicVocal,
   Milk,
   Palette,
+  Phone,
   Rabbit,
   School,
   Shapes,
   Shell,
   Shield,
   ToyBrick,
+  TwitterIcon,
   Utensils,
   Volleyball,
+  X,
+  YoutubeIcon
 } from "lucide-react";
 import { PiLego } from "react-icons/pi";
+import { SiTiktok } from "react-icons/si";
 
 // objects
 export const navItems = [
@@ -334,6 +345,93 @@ export const mealsFeatures = [
     title: "Local products",
     desc: "We promote local producers to ensure freshness and quality in every meal",
     text: "text-cyan-500",
+  },
+];
+
+export const mockTestimonials = [
+  {
+    name: "Sarah Benali",
+    designation: "Mother of Yasmine, 2 years old",
+    quote:
+      "Yasmine comes home with a big smile every day. The staff genuinely care about each child's development.",
+    src: "https://files.edgestore.dev/643tuked7tdgupmf/publicFiles/_public/86df8b9b-c289-4ee6-a405-29d0313eaa46.jpg",
+    rating: 5,
+    date: "January 15, 2026",
+  },
+  {
+    name: "Karim Meziane",
+    designation: "Father of Adam, 2 years old",
+    quote:
+      "We felt completely at ease from day one. The meals are fresh and the educators are warm and attentive.",
+    src: "https://images.unsplash.com/photo-1592473879899-522b55c6adb1?q=80&w=765&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    rating: 5,
+    date: "February 3, 2026",
+  },
+  {
+    name: "Nadia Oukaci",
+    designation: "Mother of Lina, 6 months",
+    quote:
+      "El Amel welcomed both twins with open arms. The personalized attention helped them flourish individually.",
+    src: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=500&h=500&fit=crop",
+    rating: 5,
+    date: "December 20, 2025",
+  },
+];
+
+// contact 
+export const contactInfo = [
+  { key: "address", icon: MapPin },
+  { key: "phone", icon: Phone },
+  { key: "email", icon: Mail },
+];
+
+export const schedule = [
+  { day: "Sunday – Thursday", icon: Clock, hours: "08:00 – 17:00", open: true },
+  { day: "Friday – Saturday", icon: X, hours: "Closed", open: false },
+];
+
+export const socials = [
+  {
+    key: "facebook",
+    icon: FacebookIcon,
+    href: "#",
+    label: "Facebook",
+    color: "text-blue-500",
+  },
+  {
+    key: "instagram",
+    icon: InstagramIcon,
+    href: "#",
+    label: "Instagram",
+    color: "text-pink-500",
+  },
+  {
+    key: "twitter",
+    icon: TwitterIcon,
+    href: "#",
+    label: "Twitter",
+    color: "text-blue-400",
+  },
+  {
+    key: "linkedin",
+    icon: LinkedinIcon,
+    href: "#",
+    label: "LinkedIn",
+    color: "text-blue-600",
+  },
+  {
+    key: "youtube",
+    icon: YoutubeIcon,
+    href: "#",
+    label: "YouTube",
+    color: "text-red-500",
+  },
+  {
+    key: "tiktok",
+    icon: SiTiktok,
+    href: "#",
+    label: "TikTok",
+    color: "text-black",
   },
 ];
 

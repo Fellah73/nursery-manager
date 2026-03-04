@@ -95,9 +95,6 @@ const EventsSection = ({ eventsData, statsData }) => {
 
             {/* navigation button */}
             <motion.div
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              transition={{ delay: 0.5 }}
               className="flex flex-row items-center justify-end"
             >
               <a

@@ -1,124 +1,110 @@
 "use client";
 
+import { useUser } from "@/contexts/UserContext";
 import { motion } from "framer-motion";
-import { Baby, Heart, Mail, MapPin, Phone } from "lucide-react";
-import { FaFacebook, FaInstagram, FaTiktok, FaYoutube } from "react-icons/fa";
+import { Baby } from "lucide-react";
+import { contactInfo, schedule, socials } from "./landingStaticData";
 
-const Footer = () => {
-  const quickLinks = [
-    { label: "À propos", href: "#about" },
-    { label: "Programmes", href: "#programs" },
-    { label: "Activités", href: "#activities" },
-    { label: "Contact", href: "#contact" },
-  ];
+export default function Footer() {
+  const { nurseryProfile } = useUser();
 
-  const socialLinks = [
-    { icon: FaFacebook, href: "#", color: "hover:text-blue-500" },
-    { icon: FaInstagram, href: "#", color: "hover:text-pink-500" },
-    { icon: FaTiktok, href: "#", color: "hover:text-gray-800" },
-    { icon: FaYoutube, href: "#", color: "hover:text-red-500" },
-  ];
+  if (!nurseryProfile) {
+    return null;
+  }
 
   return (
-    <footer id="contact" className="bg-gradient-to-br from-gray-900 via-purple-900 to-pink-900 text-white relative overflow-hidden">
-      {/* Animated Background */}
-      <motion.div
-        animate={{
-          scale: [1, 1.2, 1],
-          rotate: [0, 180, 360],
-        }}
-        transition={{ duration: 40, repeat: Infinity, ease: "linear" }}
-        className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full blur-3xl"
-      />
-
-      <div className="max-w-7xl mx-auto px-6 py-16 relative z-10">
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
-          
-          {/* Brand Column */}
+    <footer
+      id="contact"
+      style={{ backgroundColor: "#fdf4ff" }}
+      className="relative overflow-hidden"
+    >
+      {/* Main grid */}
+      <div className="max-w-7xl mx-auto px-8 pt-16 pb-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+          {/* Brand */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            className="space-y-4"
+            className="flex flex-col gap-5"
           >
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 bg-gradient-to-br from-pink-400 to-purple-500 rounded-2xl flex items-center justify-center shadow-lg">
-                <Baby className="w-7 h-7 text-white" />
+            {/* Logo */}
+            <a href="#" className="flex items-center gap-3 group w-fit">
+              <div
+                className="size-12 rounded-2xl flex items-center justify-center shadow-lg"
+                style={{
+                  background: "linear-gradient(135deg, #f472b6, #a855f7)",
+                }}
+              >
+                <Baby className="size-8 text-white" />
               </div>
-              <div>
-                <h3 className="text-2xl font-bold">Crèche El Amel</h3>
-                <p className="text-sm text-white/70">Where every child shines</p>
+              <div className="flex flex-col">
+                <p className="text-black text-lg font-semibold tracking-wide leading-none">
+                  {nurseryProfile?.name}
+                </p>
+                <p className="text-base mt-0.5 text-gray-600">
+                  {nurseryProfile?.slogan || "A place for little ones to bloom"}
+                </p>
               </div>
-            </div>
-            <p className="text-white/80 text-sm leading-relaxed">
-              Offrant un environnement sûr et stimulant où les enfants peuvent 
-              explorer, apprendre et s'épanouir depuis 2010.
+            </a>
+
+            <p className="text-base text-gray-500 tracking-wide leading-relaxed">
+              A safe and stimulating environment where children can explore,
+              learn and flourish
             </p>
-            
-            {/* Social Links */}
-            <div className="flex gap-3 pt-2">
-              {socialLinks.map((social, index) => (
-                <motion.a
-                  key={index}
-                  href={social.href}
-                  whileHover={{ scale: 1.1, y: -2 }}
-                  whileTap={{ scale: 0.95 }}
-                  className={`w-10 h-10 rounded-full bg-white/10 flex items-center justify-center ${social.color} transition-colors backdrop-blur-sm`}
-                >
-                  <social.icon className="w-5 h-5" />
-                </motion.a>
-              ))}
+
+            {/* Socials */}
+            <div className="flex flex-wrap gap-x-2 mt-1">
+              {socials.map(
+                ({ icon: Icon, label, color, key }) =>
+                  nurseryProfile.socialLinks[key] && (
+                    <motion.a
+                      key={label}
+                      href={nurseryProfile.socialLinks[key]}
+                      aria-label={label}
+                      whileHover={{ scale: 1.15, y: -2 }}
+                      whileTap={{ scale: 0.95 }}
+                      className={`size-11 rounded-xl flex items-center justify-center transition-colors duration-200`}
+                      onMouseEnter={(e) =>
+                        (e.currentTarget.style.color = "#f472b6")
+                      }
+                      onMouseLeave={(e) =>
+                        (e.currentTarget.style.color = "#9ca3af")
+                      }
+                    >
+                      <Icon className={`size-6 ${color}`} />
+                    </motion.a>
+                  )
+              )}
             </div>
           </motion.div>
 
-          {/* Quick Links */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
-          >
-            <h4 className="text-lg font-bold mb-4">Liens Rapides</h4>
-            <ul className="space-y-3">
-              {quickLinks.map((link, index) => (
-                <motion.li
-                  key={index}
-                  whileHover={{ x: 5 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <a
-                    href={link.href}
-                    className="text-white/70 hover:text-white transition-colors flex items-center gap-2"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-pink-400" />
-                    {link.label}
-                  </a>
-                </motion.li>
-              ))}
-            </ul>
-          </motion.div>
-
-          {/* Contact Info */}
+          {/* Contact */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
           >
-            <h4 className="text-lg font-bold mb-4">Contact</h4>
-            <ul className="space-y-3">
-              <li className="flex items-start gap-3 text-white/70">
-                <MapPin className="w-5 h-5 flex-shrink-0 text-pink-400 mt-0.5" />
-                <span className="text-sm">123 Rue des Fleurs, Alger, Algérie</span>
-              </li>
-              <li className="flex items-center gap-3 text-white/70">
-                <Phone className="w-5 h-5 flex-shrink-0 text-pink-400" />
-                <span className="text-sm">+213 555 123 456</span>
-              </li>
-              <li className="flex items-center gap-3 text-white/70">
-                <Mail className="w-5 h-5 flex-shrink-0 text-pink-400" />
-                <span className="text-sm">contact@creche-elamel.dz</span>
-              </li>
+            <p className="text-black font-semibold text-lg mb-6 tracking-widest">
+              Contact
+            </p>
+            <ul className="flex flex-col gap-3">
+              {contactInfo.map(({ icon: Icon, key }) => (
+                <li
+                  key={key}
+                  className="flex flex-row justify-start items-center gap-3"
+                >
+                  <div className="size-9 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                    <Icon className="text-gray-600 size-6" />
+                  </div>
+                  <span className="text-base leading-relaxed text-gray-500">
+                    {key === "phone"
+                      ? `${nurseryProfile.phone} / ${nurseryProfile.phone2}`
+                      : nurseryProfile[key]}
+                  </span>
+                </li>
+              ))}
             </ul>
           </motion.div>
 
@@ -129,85 +115,60 @@ const Footer = () => {
             viewport={{ once: true }}
             transition={{ delay: 0.3 }}
           >
-            <h4 className="text-lg font-bold mb-4">Horaires</h4>
-            <ul className="space-y-2 text-white/70 text-sm">
-              <li className="flex justify-between">
-                <span>Dimanche - Jeudi</span>
-                <span className="font-semibold text-white">08:00 - 17:00</span>
-              </li>
-              <li className="flex justify-between">
-                <span>Vendredi - Samedi</span>
-                <span className="font-semibold text-pink-400">Fermé</span>
-              </li>
+            <p className="text-black font-medium text-lg mb-8 tracking-wider">
+              Opening Hours
+            </p>
+            <ul className="flex flex-col gap-5">
+              {schedule.map(({ day, hours, open, icon: Icon }) => (
+                <li
+                  key={day}
+                  className="flex flex-row items-center justify-between gap-4 pb-4"
+                >
+                  <div className="flex items-center gap-2">
+                    <Icon
+                      className={`size-6 mr-4 ${
+                        open ? "text-pink-500" : "text-gray-400"
+                      }`}
+                    />
+                    <span className="text-base text-gray-500">{day}</span>
+                  </div>
+                  <span
+                    className={`text-base tracking-wider font-semibold ${
+                      open ? "text-gray-800" : "text-gray-600"
+                    }`}
+                  >
+                    {hours}
+                  </span>
+                </li>
+              ))}
             </ul>
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.5 }}
-              className="mt-6 p-4 bg-white/10 rounded-2xl backdrop-blur-sm border border-white/20"
-            >
-              <p className="text-xs text-white/80 mb-2">🎉 Inscription Ouverte</p>
-              <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="w-full py-2 bg-gradient-to-r from-pink-500 to-purple-600 rounded-full text-sm font-bold shadow-lg"
-              >
-                S'inscrire Maintenant
-              </motion.button>
-            </motion.div>
           </motion.div>
         </div>
 
         {/* Bottom Bar */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.4 }}
-          className="pt-8 border-t border-white/10"
+        <div
+          className="mt-14 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4"
+          style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}
         >
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-white/60 text-sm">
-              © 2024 Crèche El Amel. Tous droits réservés.
-            </p>
-            
-            <div className="flex items-center gap-2 text-white/60 text-sm">
-              <span>Made with</span>
-              <motion.div
-                animate={{ scale: [1, 1.2, 1] }}
-                transition={{ duration: 1, repeat: Infinity }}
-              >
-                <Heart className="w-4 h-4 text-pink-400 fill-pink-400" />
-              </motion.div>
-              <span>for children</span>
-            </div>
+          <p className="text-base text-gray-500">
+            © 2026 {nurseryProfile.name}. All rights reserved.
+          </p>
 
-            <div className="flex gap-6 text-sm">
-              <motion.a
-                whileHover={{ y: -2 }}
+          <div className="flex items-center gap-5">
+            {["Privacy Policy", "Terms of Use"].map((item) => (
+              <a
+                key={item}
                 href="#"
-                className="text-white/60 hover:text-white transition-colors"
+                className="text-sm text-gray-500 tracking-wider transition-colors duration-200"
+                onMouseEnter={(e) => (e.currentTarget.style.color = "#000000")}
+                onMouseLeave={(e) => (e.currentTarget.style.color = "#000000")}
               >
-                Politique de Confidentialité
-              </motion.a>
-              <motion.a
-                whileHover={{ y: -2 }}
-                href="#"
-                className="text-white/60 hover:text-white transition-colors"
-              >
-                Conditions d'Utilisation
-              </motion.a>
-            </div>
+                {item}
+              </a>
+            ))}
           </div>
-        </motion.div>
+        </div>
       </div>
-
-      {/* Decorative Bottom Wave */}
-      <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500" />
     </footer>
   );
-};
-
-export default Footer;
+}

@@ -215,6 +215,20 @@ const MealsSection = () => {
           </div>
         </motion.div>
       </div>
+
+      {/* Wave Divider */}
+      <div className="absolute bottom-0 left-0 right-0 -scale-x-100">
+        <svg
+          viewBox="0 0 1440 120"
+          fill="#fdf4ff"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M0 0L60 10C120 20 240 40 360 45C480 50 600 40 720 35C840 30 960 30 1080 35C1200 40 1320 50 1380 55L1440 60V120H0V0Z"
+            fill="#fdf4ff"
+          />
+        </svg>
+      </div>
     </section>
   );
 };
