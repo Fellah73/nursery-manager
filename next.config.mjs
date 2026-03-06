@@ -1,11 +1,12 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Cette option permet de dire explicitement à Next de rester sur Webpack
   webpack: (config) => {
-    config.resolve.alias = {
-      ...config.resolve.alias,
-      "@": "./src",
-    };
     return config;
+  },
+  // Vous pouvez aussi essayer d'ajouter un objet turbo vide comme suggéré par l'erreur
+  experimental: {
+    turbo: {},
   },
 };
 
