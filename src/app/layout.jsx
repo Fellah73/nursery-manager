@@ -33,6 +33,32 @@ export const metadata = {
     "enrollment",
     "child development",
   ],
+  openGraph: {
+    title: "Children Nursery | Where Every Child Shines",
+    description:
+      "A safe, stimulating and nurturing environment where children explore, learn and flourish. Discover our programs, meals, activities and events.",
+    url: "https://votre-domaine.dz",
+    siteName: "Children Nursery",
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1606092195730-5d7b9af1efc5?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        width: 1200,
+        height: 630,
+        alt: "Children Nursery - Where Every Child Shines",
+      },
+    ],
+    locale: "fr_DZ",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Children Nursery | Where Every Child Shines",
+    description:
+      "A safe, stimulating and nurturing environment where children explore, learn and flourish.",
+    images: [
+      "https://images.unsplash.com/photo-1606092195730-5d7b9af1efc5?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+    ],
+  },
 };
 
 export default function RootLayout({ children }) {

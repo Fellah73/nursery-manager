@@ -132,9 +132,7 @@ const Navbar = ({ currentSection, setCurrentSection }) => {
                   className={`block px-4 py-2.5 rounded-xl text-sm text-center font-semibold ${
                     currentSection === item.label
                       ? "text-purple-600 bg-purple-100/40"
-                      : currentSection !== "Events"
-                      ? "text-black"
-                      : "text-white"
+                      : "text-black"
                   }`}
                 >
                   {item.label}
