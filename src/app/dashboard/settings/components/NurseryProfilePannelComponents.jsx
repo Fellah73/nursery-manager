@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Plus, X } from "lucide-react";
 import { useState } from "react";
-import { socialNetworks } from "./settingsStaticData";
+import { socialNetworks } from "./SettingsStaticData";
 
 export const FormField = ({ label, icon: Icon, children, colors }) => (
   <div className="space-y-4">

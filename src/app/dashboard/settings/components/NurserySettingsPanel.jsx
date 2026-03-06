@@ -22,7 +22,7 @@ import {
   SettingRow,
   TimeInput,
 } from "./NurserySettingsPannelComponents";
-import { mealSlots, settingsColors } from "./settingsStaticData";
+import { mealSlots, settingsColors } from "./SettingsStaticData";
 import config from "@/config/environment";
 
 const NurserySettingsPanel = () => {

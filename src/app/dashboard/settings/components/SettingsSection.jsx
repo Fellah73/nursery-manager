@@ -6,7 +6,7 @@ import {
   itemVariants,
   navigationTabs,
   settingsColors,
-} from "./settingsStaticData";
+} from "./SettingsStaticData";
 import { useState } from "react";
 import NurseryProfilePanel from "./NurseryProfilePanel";
 

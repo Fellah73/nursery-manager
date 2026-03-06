@@ -29,7 +29,7 @@ import {
   SocialNetworkManager,
   TextInput,
 } from "./NurseryProfilePannelComponents";
-import { settingsColors } from "./settingsStaticData";
+import { settingsColors } from "./SettingsStaticData";
 
 const LogoUpload = ({
   uploading,
