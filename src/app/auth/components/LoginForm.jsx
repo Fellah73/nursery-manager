@@ -14,6 +14,7 @@ import {
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { z } from "zod";
+import Cookies from "js-cookie";
 
 const loginSchema = z.object({
   email: z
@@ -74,6 +75,15 @@ export const LoginFormNursery = ({ toggleForm }) => {
           animation: "bounce",
           duration: 4000,
         });
+
+        // ajout du token dans les cookies coté frontend
+        Cookies.set("authToken", data.token, {
+          secure: true,
+          sameSite: "none",
+          expires: 60 * 60,
+          path: "/",
+        });
+
         router.push("/dashboard");
       } else {
         toast({
