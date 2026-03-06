@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams, usePathname, useRouter } from "next/navigation";
-import ManagementSection from "./components/ClassManamgentSection";
+import ManagementSection from "./components/ClassManagmentSection";
 import { useUser } from "@/contexts/UserContext";
 import { useEffect } from "react";
 export default function page() {
