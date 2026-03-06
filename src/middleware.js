@@ -8,6 +8,8 @@ export async function middleware(req) {
     console.log("token inexistant");
   }
 
+  console.log("token existant ", token);
+
   let payload = null;
 
   try {
