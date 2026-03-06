@@ -8,6 +8,7 @@ import { Clock, LogOut, Menu, Moon, School, Sun, User, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { getRoleIcon, headerColors } from "./staticData";
+import Cookies from "js-cookie";
 
 const NurseryHeader = () => {
   const [currentTime, setCurrentTime] = useState(new Date());
@@ -42,6 +43,13 @@ const NurseryHeader = () => {
       });
       const data = await response.json();
       if (data.success) {
+        // suppression du token coté frontend
+        Cookies.remove("nextAuthToken", {
+          path: "/",
+          secure: true,
+          sameSite: "none",
+        });
+
         setTimeout(() => {
           router.push("/auth");
         }, 4000);
