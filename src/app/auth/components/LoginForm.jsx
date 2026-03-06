@@ -76,11 +76,10 @@ export const LoginFormNursery = ({ toggleForm }) => {
           duration: 4000,
         });
 
-        // ajout du token dans les cookies coté frontend
-        Cookies.set("authToken", data.token, {
+        Cookies.set("nextAuthToken", data.token, {
           secure: true,
           sameSite: "none",
-          expires: 60 * 60,
+          expires: 0.041,
           path: "/",
         });
 

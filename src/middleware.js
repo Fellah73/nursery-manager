@@ -2,13 +2,11 @@ import { NextResponse } from "next/server";
 import { verifyToken } from "./app/utils/jwt";
 
 export async function middleware(req) {
-  const token = req.cookies.get("authToken");
+  const token = req.cookies.get("nextAuthToken");
 
   if (!token) {
     console.log("token inexistant");
   }
-
-  console.log("token existant ", token);
 
   let payload = null;
 
@@ -21,7 +19,7 @@ export async function middleware(req) {
   if (!payload || !token) {
     const response = NextResponse.redirect(new URL(`/auth`, req.url));
 
-    response.cookies.set("authToken", "", { maxAge: 0, path: "/" });
+    response.cookies.set("nextAuthToken", "", { maxAge: 0, path: "/" });
     return response;
   }
 
