@@ -37,11 +37,11 @@ export const metadata = {
     title: "Children Nursery | Where Every Child Shines",
     description:
       "A safe, stimulating and nurturing environment where children explore, learn and flourish. Discover our programs, meals, activities and events.",
-    url: "https://votre-domaine.dz",
+    url: "https://nursery-manager.vercel.app",
     siteName: "Children Nursery",
     images: [
       {
-        url: "https://images.unsplash.com/photo-1606092195730-5d7b9af1efc5?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+        url: "https://files.edgestore.dev/643tuked7tdgupmf/publicFiles/_public/c84f2b10-ca3a-4082-8c5d-e70de35b3c4b.png",
         width: 1200,
         height: 630,
         alt: "Children Nursery - Where Every Child Shines",
@@ -56,7 +56,7 @@ export const metadata = {
     description:
       "A safe, stimulating and nurturing environment where children explore, learn and flourish.",
     images: [
-      "https://images.unsplash.com/photo-1606092195730-5d7b9af1efc5?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
+      "https://files.edgestore.dev/643tuked7tdgupmf/publicFiles/_public/c84f2b10-ca3a-4082-8c5d-e70de35b3c4b.png",
     ],
   },
 };
