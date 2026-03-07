@@ -10,7 +10,7 @@ export const verifyToken = async (token) => {
     }
 
     const secret = new TextEncoder().encode(
-      process.env.AUTH_SECRET_KEY || "creche2025"
+      process.env.AUTH_SECRET_KEY
     );
     const { payload } = await jwtVerify(tokenString, secret);
     return payload;
