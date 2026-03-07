@@ -4,10 +4,12 @@ import { motion, useInView } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { floatingIcons } from "./landingStaticData";
 import { useUser } from "@/contexts/UserContext";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const HeroSection = ({ stats, setCurrentSection }) => {
   const { nurseryProfile } = useUser();
+  const videoRef = useRef(null);
+  const [videoLoaded, setVideoLoaded] = useState(false);
   const ref = useRef(null);
   const isInView = useInView(ref, { amount: 0.2 });
 
@@ -16,6 +18,23 @@ const HeroSection = ({ stats, setCurrentSection }) => {
       setCurrentSection("About");
     }
   }, [isInView]);
+
+  useEffect(() => {
+    console.log(
+      videoLoaded
+        ? "Vidéo chargée avec succès"
+        : "Vidéo non chargée, affichage de l'image de fallback"
+    );
+  }, [videoLoaded]);
+
+  const handleVideoLoad = () => {
+    setVideoLoaded(true);
+  };
+
+  const handleVideoError = () => {
+    console.warn("Erreur de chargement de la vidéo, fallback vers image");
+    setVideoLoaded(false);
+  };
 
   return (
     <motion.section
@@ -177,26 +196,47 @@ const HeroSection = ({ stats, setCurrentSection }) => {
           )}
         </motion.div>
 
-        {/* Image */}
+        {/* Image/Video Section */}
         <motion.div
           initial={{ opacity: 0, x: 50 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ duration: 0.8, delay: 0.2 }}
           className="relative"
         >
-          {/* Main Blob Container */}
           <motion.div
-            animate={{ rotate: [0, 5, 0, -5, 0] }}
+            animate={{ rotate: !videoLoaded ? [0, 5, 0, -5, 0] : [0] }}
             transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
             className="relative w-full aspect-square"
           >
-            {/* Image Background */}
+            {/* Video / Image */}
             <div className="absolute inset-0 bg-gradient-to-br from-yellow-200 via-pink-200 to-purple-200 rounded-[40%_60%_70%_30%/40%_50%_60%_50%] overflow-hidden shadow-2xl">
+              {/* Image */}
               <img
                 src="https://files.edgestore.dev/643tuked7tdgupmf/publicFiles/_public/a1c59ba9-1396-4ac9-aed8-8be0ebb8cdca.png"
-                alt="Enfants heureux à la crèche"
-                className="w-full h-full object-cover"
+                alt="Hero Image"
+                className="absolute inset-0 w-full h-full object-cover"
               />
+
+              {/* Vidéo */}
+              <video
+                ref={videoRef}
+                autoPlay
+                muted
+                loop
+                playsInline
+                onLoadedData={handleVideoLoad}
+                onError={handleVideoError}
+                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-500 ${
+                  videoLoaded ? "opacity-100" : "opacity-0"
+                }`}
+              >
+                <source
+                  src={
+                    "https://files.edgestore.dev/643tuked7tdgupmf/publicFiles/_public/ef0fe174-cad2-4638-9f49-c6fd5e2a7c62.mp4"
+                  }
+                  type="video/mp4"
+                />
+              </video>
             </div>
           </motion.div>
         </motion.div>

@@ -32,6 +32,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import Dropzone from "react-dropzone";
 import { z } from "zod";
+import Cookies from "js-cookie";
 
 export const RegisterFormNursery = ({ toggleForm }) => {
   // Router hook
@@ -99,15 +100,18 @@ export const RegisterFormNursery = ({ toggleForm }) => {
     password: "",
     confirmPassword: "",
   });
+
   const [optionnelInfos, setOptionnelInfos] = useState({
     phone: "",
     address: "",
     genre: "",
   });
+
   const [showPassword, setShowPassword] = useState({
     password: false,
     confirmPassword: false,
   });
+
   const [secretQuestion, setSecretQuestion] = useState("");
   const [selectedSecretQuestion, setSelectedSecretQuestion] = useState("");
   const [secretAnswer, setSecretAnswer] = useState("");
@@ -144,15 +148,12 @@ export const RegisterFormNursery = ({ toggleForm }) => {
   // Functions
   const getSecretQuestion = async () => {
     try {
-      const response = await fetch(
-        `${config.apiUrl}/auth/secret-question`,
-        {
-          method: "GET",
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
+      const response = await fetch(`${config.apiUrl}/auth/secret-question`, {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
 
       const data = await response.json();
       if (!data.success) {
@@ -247,6 +248,13 @@ export const RegisterFormNursery = ({ toggleForm }) => {
           variant: "warning",
         });
         setSteps(1);
+      } else {
+        Cookies.set("nextAuthToken", data.token, {
+          secure: true,
+          sameSite: "none",
+          expires: 0.041, // 1 heure
+          path: "/",
+        });
       }
     } catch (error) {
       console.error("Erreur lors de l'inscription:", error.message);

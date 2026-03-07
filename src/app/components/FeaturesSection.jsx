@@ -52,7 +52,8 @@ const FeaturesSection = ({ setCurrentSection }) => {
           </motion.div>
 
           {/* Bottom CTA */}
-          <motion.div
+          <motion.a
+            href="#events"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
@@ -64,9 +65,9 @@ const FeaturesSection = ({ setCurrentSection }) => {
               whileTap={{ scale: 0.95 }}
               className="px-6 py-4 text-xl tracking-wider bg-gradient-to-r from-pink-500 to-purple-600 text-white rounded-full font-bold shadow-xl hover:shadow-2xl transition-shadow"
             >
-              Discover Our Services
+              Discover Our Events
             </motion.button>
-          </motion.div>
+          </motion.a>
         </div>
 
         {/* Features Grid */}

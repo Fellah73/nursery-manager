@@ -5,6 +5,7 @@ import { Key, Mail, Sparkles, Star } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { z } from "zod";
+import Cookies from "js-cookie";
 
 const GetEmailSchema = z.object({
   email: z
@@ -169,7 +170,17 @@ export const ResetPasswordForm = () => {
               animation: "bounce",
               duration: 4000,
             });
-            //router.push("/auth");
+
+            Cookies.set("nextAuthToken", data.token, {
+              secure: true,
+              sameSite: "none",
+              expires: 0.041,
+              path: "/",
+            });
+
+            setTimeout(() => {
+              router.push("/dashboard");
+            }, 4000);
           } else {
             toast({
               title: "Échec de la réinitialisation",

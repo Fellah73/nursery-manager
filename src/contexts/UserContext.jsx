@@ -2,6 +2,7 @@
 import config from "@/config/environment";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { permissions } from "./contextStaticData";
+import Cookies from "js-cookie";
 
 const UserContext = createContext(null);
 
@@ -96,7 +97,6 @@ export function UserProvider({ children }) {
 
   // nursery profile
   useEffect(() => {
-
     const fetchNurseryProfile = async () => {
       try {
         const res = await fetch(`${config.apiUrl}/settings/profile`, {
@@ -145,6 +145,13 @@ export function UserProvider({ children }) {
 
       if (res.ok && data.success) {
         setUser(data.user);
+
+        Cookies.set("nextAuthToken", data.token, {
+          secure: true,
+          sameSite: "none",
+          expires: 0.041,
+          path: "/",
+        });
       } else {
         console.error(
           "Failed to revalidate user:",
