@@ -35,9 +35,8 @@ import { z } from "zod";
 import Cookies from "js-cookie";
 
 export const RegisterFormNursery = ({ toggleForm }) => {
-  // Router hook
   const router = useRouter();
-  // Schema definitions
+
   const essentielsInfosSchema = z
     .object({
       name: z
@@ -88,7 +87,6 @@ export const RegisterFormNursery = ({ toggleForm }) => {
 
   const { edgestore } = useEdgeStore();
 
-  // useState hooks
   const [isRegistered, setIsRegistered] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState({});
@@ -122,7 +120,6 @@ export const RegisterFormNursery = ({ toggleForm }) => {
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
 
-  // useEffect hooks
   useEffect(() => {
     if (steps !== 3) return;
     getSecretQuestion();
@@ -145,7 +142,6 @@ export const RegisterFormNursery = ({ toggleForm }) => {
     }, 9000);
   }, [isRegistered]);
 
-  // Functions
   const getSecretQuestion = async () => {
     try {
       const response = await fetch(`${config.apiUrl}/auth/secret-question`, {
@@ -232,7 +228,7 @@ export const RegisterFormNursery = ({ toggleForm }) => {
           familyName: formData.familyName,
           email: formData.email,
           password: formData.password,
-          phone: Number(optionnelInfos.phone) || 0,
+          phone: Number(optionnelInfos.phone) || "0500000000",
           address: optionnelInfos.address || "",
           gender: optionnelInfos.genre || "H",
           profile_picture: uploadedImageUrl,
@@ -271,7 +267,7 @@ export const RegisterFormNursery = ({ toggleForm }) => {
         credentials: "include",
         body: JSON.stringify({
           email: formData.email,
-          question_id: selectedSecretQuestion,
+          questionId: String(selectedSecretQuestion),
           answer: secretAnswer,
         }),
       });
