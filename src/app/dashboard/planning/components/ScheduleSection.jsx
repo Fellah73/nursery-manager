@@ -45,7 +45,7 @@ const ScheduleManagementPage = () => {
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [selectedScheduleDetails, setSelectedScheduleDetails] = useState(null);
-  const { user, nurserySettings , nurseryProfile } = useUser();
+  const { user, nurserySettings, nurseryProfile } = useUser();
 
   // initial fetch
   useEffect(() => {
@@ -69,17 +69,15 @@ const ScheduleManagementPage = () => {
         if (!data.success) {
           console.error("Error fetching schedules:", data.message);
         } else {
+          setSchedules(data.schedules);
+          setFilteredSchedules(data.schedules);
+          setTotalSchedules(data.meta.totalActiveSchedules);
+          setGlobalClasses(data.meta.totalClassrooms);
+          setTotalActivities(data.meta.totalSlots);
           if (data.schedules.length == 0) {
             setMaxReached(true);
-          } else {
-            setSchedules(data.schedules);
-            setFilteredSchedules(data.schedules);
-            setTotalSchedules(data.meta.totalActiveSchedules);
-            setGlobalClasses(data.meta.totalClassrooms);
-            setTotalActivities(data.meta.totalSlots);
-            if (currentPage >= data.pagination.pages) {
-              setMaxReached(true);
-            }
+          } else if (currentPage >= data.pagination.pages) {
+            setMaxReached(true);
           }
         }
       } catch (error) {
@@ -153,7 +151,11 @@ const ScheduleManagementPage = () => {
       console.error("No schedule details available for PDF generation.");
       return;
     }
-    const result = await generatePDF(selectedScheduleDetails, nurserySettings , nurseryProfile);
+    const result = await generatePDF(
+      selectedScheduleDetails,
+      nurserySettings,
+      nurseryProfile
+    );
     if (!result.success) {
       console.error("Erreur:", result.error);
     }
