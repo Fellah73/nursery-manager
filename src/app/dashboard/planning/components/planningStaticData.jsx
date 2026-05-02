@@ -28,7 +28,7 @@ export const schedulesSectionColors = {
   light: {
     bg: "bg-pink-200",
     card: "bg-pink-100 backdrop-blur-xl",
-    border: "border-gray-200",
+    border: "border-pink-300",
     text: {
       primary: "text-gray-800",
       secondary: "text-gray-600",

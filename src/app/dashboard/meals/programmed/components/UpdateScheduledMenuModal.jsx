@@ -16,7 +16,15 @@ import { useEffect, useState } from "react";
 import { CgBoy, CgGirl } from "react-icons/cg";
 import UpdateMealModal from "../../components/UpdateMealModal";
 import ViewMealModal from "../../components/ViewMealModal";
-import { allergyIcons, categoryColors, dayLabels, days, getCategoryIcon, mealColors, mealTypes } from "../../components/mealsStaticData";
+import {
+  allergyIcons,
+  categoryColors,
+  dayLabels,
+  days,
+  getCategoryIcon,
+  mealColors,
+  mealTypes,
+} from "../../components/mealsStaticData";
 import config from "@/config/environment";
 
 const UpdateScheduledMenuModal = ({
@@ -529,8 +537,8 @@ const UpdateScheduledMenuModal = ({
                                             day,
                                             mealType.id
                                           )
-                                            ? "0 0 20px rgba(34, 197, 94, 0.6)"
-                                            : "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                                            ? "0 0 24px rgba(34, 197, 94, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.1)"
+                                            : "0 8px 16px -2px rgba(0, 0, 0, 0.15)",
                                         }}
                                         transition={{
                                           delay:
@@ -538,36 +546,42 @@ const UpdateScheduledMenuModal = ({
                                             dayIndex * 0.1 +
                                             mealIndex * 0.05,
                                           boxShadow: {
-                                            duration: 0.8,
+                                            duration: 0.6,
                                             repeat: isMealUpdated(
                                               day,
                                               mealType.id
                                             )
-                                              ? 3
+                                              ? 2
                                               : 0,
                                           },
                                         }}
-                                        whileHover={{ scale: 1.02 }}
+                                        whileHover={{ scale: 1.04, y: -2 }}
                                         className={`${getMealColor(
                                           mealType.id
-                                        )} rounded-xl p-4 ${
-                                          theme === "dark"
-                                            ? "text-white"
-                                            : "text-white"
-                                        } shadow-lg relative group min-h-32`}
+                                        )} rounded-2xl p-4 text-white shadow-xl relative group min-h-32 flex flex-col backdrop-blur-sm border border-white/10 overflow-hidden`}
                                       >
-                                        {/* Updated indicator */}
+                                        {/* Gradient overlay effect */}
+                                        <div className="absolute inset-0 bg-gradient-to-br from-white/8 via-transparent to-transparent rounded-2xl pointer-events-none" />
+
+                                        {/* Updated indicator - Refined */}
                                         <AnimatePresence>
                                           {isMealUpdated(day, mealType.id) && (
                                             <motion.div
-                                              className="absolute -top-1 -right-1 size-5 bg-emerald-500 rounded-full flex items-center justify-center"
-                                              initial={{ scale: 0, opacity: 0 }}
-                                              animate={{ scale: 1, opacity: 1 }}
-                                              exit={{ scale: 0, opacity: 0 }}
-                                              transition={{ duration: 0.3 }}
+                                              className="absolute top-2 right-2 size-6 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-full flex items-center justify-center shadow-lg ring-2 ring-white/30 z-20"
+                                              initial={{
+                                                scale: 0,
+                                                rotate: -180,
+                                              }}
+                                              animate={{ scale: 1, rotate: 0 }}
+                                              exit={{ scale: 0, rotate: 180 }}
+                                              transition={{
+                                                duration: 0.4,
+                                                type: "spring",
+                                                stiffness: 200,
+                                              }}
                                             >
                                               <Check
-                                                className="size-3 text-white"
+                                                className="size-3.5 text-white"
                                                 strokeWidth={3}
                                               />
                                             </motion.div>
@@ -575,23 +589,23 @@ const UpdateScheduledMenuModal = ({
                                         </AnimatePresence>
 
                                         {/* Meal content */}
-                                        <div className="flex flex-col h-full justify-between">
-                                          {/* Liste des éléments avec points */}
-                                          <div className="flex-1 space-y-1 mb-3">
+                                        <div className="flex flex-col h-full justify-between relative z-10">
+                                          {/* Liste des éléments */}
+                                          <div className="flex-1 space-y-2 mb-3">
                                             {getMealItems(mealData).map(
                                               (item, index) => (
                                                 <div
                                                   key={index}
-                                                  className="flex items-start gap-2"
+                                                  className="flex items-start gap-2.5 group/item"
                                                 >
-                                                  <span className="text-white/80 text-xs mt-1">
-                                                    •
+                                                  <span className="text-white/70 text-xs mt-1 font-bold flex-shrink-0">
+                                                    ◆
                                                   </span>
-                                                  <span className="text-sm font-medium tracking-wider opacity-95 leading-tight">
+                                                  <span className="text-[15px] tracking-widest leading-snug font-medium text-white/95 line-clamp-2">
                                                     {item.length > 35
                                                       ? `${item.substring(
                                                           0,
-                                                          35
+                                                          32
                                                         )}...`
                                                       : item}
                                                   </span>
@@ -601,43 +615,54 @@ const UpdateScheduledMenuModal = ({
                                           </div>
 
                                           {/* Action buttons - Bottom */}
-                                          <div className="flex justify-center gap-2">
+                                          <div className="flex justify-center gap-2.5">
                                             <motion.button
-                                              whileHover={{ scale: 1.1 }}
-                                              whileTap={{ scale: 0.95 }}
+                                              whileHover={{
+                                                scale: 1.15,
+                                                rotate: 5,
+                                              }}
+                                              whileTap={{ scale: 0.85 }}
                                               onClick={() =>
                                                 handleViewMeal(mealData)
                                               }
-                                              className="p-1.5 bg-white/20 border border-white/30 rounded-lg hover:bg-white/30 transition-colors backdrop-blur-sm"
+                                              className="p-2 bg-white/20 border border-white/40 rounded-lg hover:bg-white/30 transition-all duration-200 backdrop-blur-md shadow-md hover:shadow-lg hover:border-white/60 group/btn"
                                               title="Voir le repas"
                                             >
-                                              <Eye className="size-4" />
+                                              <Eye className="size-4 text-white group-hover/btn:scale-110 transition-transform" />
                                             </motion.button>
+
                                             <motion.button
-                                              whileHover={{ scale: 1.1 }}
-                                              whileTap={{ scale: 0.95 }}
+                                              whileHover={{
+                                                scale: 1.15,
+                                                rotate: -5,
+                                              }}
+                                              whileTap={{ scale: 0.85 }}
                                               onClick={() => {
                                                 setSelectedMeal(mealData);
                                                 setShowUpdateMealModal(true);
                                               }}
-                                              className="p-1.5 bg-white/20 border border-white/30 rounded-lg hover:bg-white/30 transition-colors backdrop-blur-sm"
+                                              className="p-2 bg-white/20 border border-blue-400/40 rounded-lg hover:bg-blue-400/35 transition-all duration-200 backdrop-blur-md shadow-md hover:shadow-lg hover:border-blue-400/60 group/btn"
                                               title="Modifier le repas"
                                             >
-                                              <Edit3 className="size-4" />
+                                              <Edit3 className="size-4 text-blue-50 group-hover/btn:text-blue-100 group-hover/btn:scale-110 transition-all" />
                                             </motion.button>
+
                                             <motion.button
-                                              whileHover={{ scale: 1.1 }}
-                                              whileTap={{ scale: 0.95 }}
-                                              className="p-1.5 bg-red-500/30 border border-white/30 rounded-lg hover:bg-red-500/50 transition-colors backdrop-blur-sm"
-                                              title="Supprimer le repas"
+                                              whileHover={{
+                                                scale: 1.15,
+                                                rotate: 5,
+                                              }}
+                                              whileTap={{ scale: 0.85 }}
                                               onClick={() => {
                                                 handleDeleteMeal(
                                                   day,
                                                   mealType.id
                                                 );
                                               }}
+                                              className="p-2 bg-red-500/30 border border-red-400/40 rounded-lg hover:bg-red-500/40 transition-all duration-200 backdrop-blur-md shadow-md hover:shadow-lg hover:border-red-400/60 group/btn"
+                                              title="Supprimer le repas"
                                             >
-                                              <Trash2 className="size-4" />
+                                              <Trash2 className="size-4 text-red-200 group-hover/btn:text-red-100 group-hover/btn:scale-110 transition-all" />
                                             </motion.button>
                                           </div>
                                         </div>
@@ -653,9 +678,8 @@ const UpdateScheduledMenuModal = ({
                                             dayIndex * 0.1 +
                                             mealIndex * 0.05,
                                         }}
-                                        whileHover={{ scale: 1.02 }}
-                                        whileTap={{ scale: 0.98 }}
-                                        className={`w-full h-32 ${currentColors.card} border-2 border-dashed ${currentColors.border} rounded-xl flex flex-col items-center justify-center gap-2 transition-all duration-200 hover:border-emerald-400 group`}
+                                        whileHover={{ scale: 1.05, y: -2 }}
+                                        whileTap={{ scale: 0.95 }}
                                         onClick={() => {
                                           setSelectedMeal({
                                             dayOfWeek: day,
@@ -664,12 +688,29 @@ const UpdateScheduledMenuModal = ({
                                           });
                                           setShowUpdateMealModal(true);
                                         }}
+                                        className={`w-full h-32 ${currentColors.card} border-2 border-dashed ${currentColors.border} rounded-2xl flex flex-col items-center justify-center gap-3 transition-all duration-300 hover:border-emerald-500/60 hover:bg-emerald-500/5 group relative overflow-hidden`}
                                       >
-                                        <Plus
-                                          className={`size-6 ${currentColors.text.secondary} group-hover:text-emerald-400`}
-                                        />
+                                        {/* Background glow on hover */}
+                                        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/0 via-transparent to-transparent group-hover:from-emerald-500/5 transition-all duration-300 rounded-2xl" />
+
+                                        <motion.div
+                                          animate={{
+                                            y: [0, -4, 0],
+                                            scale: [1, 1.1, 1],
+                                          }}
+                                          transition={{
+                                            duration: 2.5,
+                                            repeat: Infinity,
+                                            ease: "easeInOut",
+                                          }}
+                                          className="relative z-10"
+                                        >
+                                          <Plus
+                                            className={`size-7 ${currentColors.text.secondary} group-hover:text-emerald-500 transition-colors duration-300 font-bold`}
+                                          />
+                                        </motion.div>
                                         <span
-                                          className={`text-sm ${currentColors.text.secondary} group-hover:text-emerald-400`}
+                                          className={`text-sm font-semibold ${currentColors.text.secondary} group-hover:text-emerald-500 transition-colors duration-300 relative z-10`}
                                         >
                                           Ajouter {mealType.name.toLowerCase()}
                                         </span>

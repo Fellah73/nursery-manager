@@ -276,6 +276,7 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
                             ))}
                           </tr>
                         </thead>
+
                         {/* Table Body */}
                         <tbody>
                           {days.map((day, dayIndex) => (
@@ -315,33 +316,39 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
                                             dayIndex * 0.1 +
                                             mealIndex * 0.05,
                                         }}
-                                        whileHover={{ scale: 1.02 }}
+                                        whileHover={{ scale: 1.05, y: -4 }}
                                         className={`${getMealColor(
                                           mealType.id
-                                        )} rounded-xl p-4 ${
-                                          theme === "dark"
-                                            ? "text-white"
-                                            : "text-white"
-                                        } shadow-lg relative group min-h-20 flex flex-col`}
+                                        )} rounded-2xl p-4 text-white shadow-xl relative group min-h-24 flex flex-col backdrop-blur-sm border border-white/10 overflow-hidden`}
                                       >
+                                        {/* Gradient overlay effect */}
+                                        <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent rounded-2xl pointer-events-none" />
+
                                         {/* Meal content */}
-                                        <div className="flex flex-col h-full justify-between">
+                                        <div className="flex flex-col h-full justify-between relative z-10">
+                                          {/* Meal title with icon */}
+                                          <div className="flex items-center gap-2 mb-2">
+                                            <span className="text-xs font-semibold uppercase tracking-wider text-white/90">
+                                              {mealType.name}
+                                            </span>
+                                          </div>
+
                                           {/* Liste des éléments avec points */}
-                                          <div className="flex-1 space-y-1">
+                                          <div className="flex-1 space-y-2">
                                             {getMealItems(mealData).map(
                                               (item, index) => (
                                                 <div
                                                   key={index}
-                                                  className="flex items-start gap-2"
+                                                  className="flex items-start gap-2.5 group/item"
                                                 >
-                                                  <span className="text-white/80 text-xs mt-1">
-                                                    •
+                                                  <span className="text-white/70 text-xs mt-1 font-bold flex-shrink-0">
+                                                    ◆
                                                   </span>
-                                                  <span className="text-sm tracking-wider font-medium opacity-95 leading-tight">
-                                                    {item.length > 15
+                                                  <span className="text-sm leading-snug font-medium text-white/95 line-clamp-2">
+                                                    {item.length > 35
                                                       ? `${item.substring(
                                                           0,
-                                                          35
+                                                          32
                                                         )}...`
                                                       : item}
                                                   </span>
@@ -353,15 +360,18 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
                                           {/* Action button - Bottom right */}
                                           <div className="flex justify-end mt-3">
                                             <motion.button
-                                              whileHover={{ scale: 1.1 }}
-                                              whileTap={{ scale: 0.95 }}
+                                              whileHover={{
+                                                scale: 1.15,
+                                                rotate: 5,
+                                              }}
+                                              whileTap={{ scale: 0.9 }}
                                               onClick={() =>
                                                 handleViewMeal(mealData)
                                               }
-                                              className="p-1.5 bg-white/20 border border-white/30 rounded-lg hover:bg-white/30 transition-colors backdrop-blur-sm"
+                                              className="p-2 bg-white/20 border border-white/40 rounded-lg hover:bg-white/30 transition-all duration-200 backdrop-blur-md shadow-lg hover:shadow-xl"
                                               title="Voir le repas"
                                             >
-                                              <Eye className="size-4" />
+                                              <Eye className="size-4 text-white" />
                                             </motion.button>
                                           </div>
                                         </div>
@@ -377,24 +387,31 @@ const ViewMenuModal = ({ isOpen, onClose, currentColors, category }) => {
                                             dayIndex * 0.1 +
                                             mealIndex * 0.05,
                                         }}
-                                        whileHover={{ scale: 1.02 }}
+                                        whileHover={{ scale: 1.05, y: -2 }}
                                         whileTap={{ scale: 0.98 }}
-                                        className={`w-full h-24 ${currentColors.card} border-2 border-dashed ${currentColors.border} rounded-xl flex flex-col items-center justify-center gap-2 transition-all duration-200 hover:border-emerald-400 group`}
+                                        className={`w-full h-24 ${currentColors.card} border-2 border-dashed ${currentColors.border} rounded-2xl flex flex-col items-center justify-center gap-3 transition-all duration-300 hover:border-emerald-500/60 hover:bg-emerald-500/5 group relative overflow-hidden`}
                                       >
+                                        {/* Background glow on hover */}
+                                        <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/0 via-transparent to-transparent group-hover:from-emerald-500/5 transition-all duration-300 rounded-2xl" />
+
                                         <motion.div
-                                          animate={{ rotate: 360 }}
-                                          transition={{
-                                            duration: 10,
-                                            repeat: Infinity,
-                                            ease: "linear",
+                                          animate={{
+                                            rotate: 360,
+                                            y: [0, -4, 0],
                                           }}
+                                          transition={{
+                                            duration: 8,
+                                            repeat: Infinity,
+                                            ease: "easeInOut",
+                                          }}
+                                          className="relative z-10"
                                         >
                                           <LoaderCircle
-                                            className={`size-6 ${currentColors.text.secondary} group-hover:text-emerald-400`}
+                                            className={`size-7 ${currentColors.text.secondary} group-hover:text-emerald-500 transition-colors duration-300`}
                                           />
                                         </motion.div>
                                         <span
-                                          className={`text-sm ${currentColors.text.secondary} group-hover:text-emerald-400`}
+                                          className={`text-sm font-medium ${currentColors.text.secondary} group-hover:text-emerald-500 transition-colors duration-300 relative z-10`}
                                         >
                                           Pas de {mealType.name.toLowerCase()}
                                         </span>

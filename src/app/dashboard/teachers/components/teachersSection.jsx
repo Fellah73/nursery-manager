@@ -655,7 +655,6 @@ const TeachersManagementPage = () => {
       </motion.div>
 
       {/* Modals */}
-
       {/* Password Update Modal */}
       {showModal && (
         <PasswordUpdateModal

@@ -1,5 +1,5 @@
 import { Check, RefreshCcw, Syringe, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useUser } from "@/contexts/UserContext";
 import config from "@/config/environment";
 
@@ -59,7 +59,10 @@ const VaccinationStatusSection = ({ childData, setChildData, theme }) => {
       );
 
       if (!response.ok) {
-        throw new Error("Failed to update vaccination status");
+        // full debug info
+        const errorText = await response.text();
+        console.error("Error updating vaccination status:", errorText);
+        return;
       }
 
       const updatedData = await response.json();
@@ -76,10 +79,9 @@ const VaccinationStatusSection = ({ childData, setChildData, theme }) => {
 
   const handleStatusChange = async (newStatus) => {
     setIsEditing(false);
-    if (selectedStatus !== newStatus) {
-      setSelectedStatus(newStatus);
-      await updateStatus(newStatus);
-    }
+
+    setSelectedStatus(newStatus);
+    await updateStatus(newStatus);
   };
 
   const handleRefreshClick = () => {
@@ -124,7 +126,7 @@ const VaccinationStatusSection = ({ childData, setChildData, theme }) => {
           />
         </button>
       </div>
-      
+
       {/* Display & Select modes */}
       <div className="px-6 pt-2">
         {!isEditing ? (

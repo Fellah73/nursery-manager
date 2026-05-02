@@ -100,9 +100,7 @@ const ClassroomSchedule = ({ currentColors, classroom }) => {
         }
 
         const data = await response.json();
-        if (!data.success) {
-          console.error("Failed to fetch schedule", data.message);
-        } else {
+        if (data.success) {
           setScheduleDetails(data.weeklySchedule);
           const transformedSlots = transformApiDataToSlots(data.weeklySchedule);
           setSlots(transformedSlots);
@@ -171,6 +169,46 @@ const ClassroomSchedule = ({ currentColors, classroom }) => {
   const getCategoryIcon = (category) => {
     return categoriesIcons[category] || PiLego;
   };
+
+  if (!slots) {
+    return (
+      <div className="flex items-center justify-center p-4">
+        <div
+          className={`relative ${currentColors.bg} rounded-3xl shadow-2xl max-w-7xl w-full overflow-hidden ${currentColors.border} border-2`}
+        >
+          <div className="flex flex-col items-center justify-center py-24 px-6">
+            {/* Icon */}
+            <div className="mb-6 p-6 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg">
+              <Timer className="w-12 h-12 text-white dark:text-gray-200" />
+            </div>
+
+            {/* Title */}
+            <h2
+              className={`text-2xl font-bold mb-3 ${currentColors.text.primary}`}
+            >
+              Aucun emploi du temps
+            </h2>
+
+            {/* Description */}
+            <p
+              className={`text-center font-medium text-lg tracking-wider max-w-xl ${currentColors.text.secondary} mb-6`}
+            >
+              Cet emploi du temps n'a pas encore été configuré. <br /> Créez ou
+              importez un emploi du temps pour commencer.
+            </p>
+
+            {/* Loading State */}
+            {loading && (
+              <div className="flex items-center gap-2 text-sm text-blue-500">
+                <MdUpdate className="w-5 h-5 animate-spin" />
+                <span>Chargement...</span>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-center justify-center p-4">

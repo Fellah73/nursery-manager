@@ -1,5 +1,6 @@
 "use client";
 
+import config from "@/config/environment";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useUser } from "@/contexts/UserContext";
 import { motion } from "framer-motion";
@@ -26,14 +27,12 @@ import React, { useEffect, useState } from "react";
 import { FaAllergies, FaVirus } from "react-icons/fa";
 import {
   allergyData,
-  mockChildData,
   getAge as calculateAge,
-  formatDate2,
+  formatDate2
 } from "../components/childrenStaticData";
 import EditContactModal from "./components/editContactModal";
 import EditMedicalModal from "./components/editMedicalModal";
 import VaccinationStatusSection from "./components/vaccinationStatusSelection";
-import config from "@/config/environment";
 
 export default function ChildDetailPage({ params }) {
   const unwrappedParams = React.use(params);
@@ -41,7 +40,7 @@ export default function ChildDetailPage({ params }) {
   const { id } = unwrappedParams;
 
   const { theme } = useTheme();
-  const [childData, setChildData] = useState(mockChildData);
+  const [childData, setChildData] = useState(null);
   const [allergies, setAllergies] = useState([]);
   const [editModal, setEditModal] = useState({
     contactModals: {
@@ -133,6 +132,31 @@ export default function ChildDetailPage({ params }) {
       }
     }
   }, [childData]);
+
+  if(!childData) {
+    return (
+      <div className="h-[4000px] flex items-center justify-center">
+        <div className="text-center">
+          <svg
+            className="animate-spin h-10 w-10 text-pink-500 mx-auto mb-4"
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="2" x2="12" y2="6" />
+            <line x1="12" y1="18" x2="12" y2="22" />
+            <line x1="2" y1="12" x2="6" y2="12" />
+            <line x1="18" y1="12" x2="22" y2="12" />
+          </svg>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div

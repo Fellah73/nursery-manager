@@ -438,29 +438,6 @@ export const suggestions = {
   Notes: ["aime danser", "préférences alimentaires", "activités favorites"],
 };
 
-export const mockChildData = {
-  id: "1",
-  full_name: "Child Child",
-  birth_date: "2020-01-01",
-  gender: "H",
-  age: 5,
-  profile_picture:
-    "https://files.edgestore.dev/643tuked7tdgupmf/publicFiles/_public/dc637dc0-26b6-4df1-9ce0-e656842a78f5.png",
-  address: "Unknown Street",
-  city: "Unknown City",
-  emergency_contact: "Dad",
-  emergency_phone: "+1 (555) 123-4567",
-  secondary_emergency_contact: "Mom",
-  secondary_emergency_phone: "+1 (555) 987-6543",
-  class_group: "None",
-  blood_type: "A+",
-  medical_info: "None",
-  allergies: "None",
-  special_needs: "None",
-  vaccination_status: "UNKNOWN",
-  notes: [],
-};
-
 // functions
 export const getGenderIcon = (gender) => {
   switch (gender) {

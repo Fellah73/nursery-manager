@@ -1,4 +1,4 @@
-import { Calendar, MapPin, Save, Trash2, X } from "lucide-react";
+import { Calendar, FolderPen, MapPin, Save, Trash2, X } from "lucide-react";
 import React, { useEffect, useState } from "react";
 import { categories, dayLabels } from "./planningStaticData";
 
@@ -91,11 +91,11 @@ const UpdateSlotModal = ({
               </div>
               <div>
                 <h3
-                  className={`text-xl font-bold ${currentColors.text.primary}`}
+                  className={`text-xl tracking-wider font-bold ${currentColors.text.primary}`}
                 >
                   Modifier le créneau
                 </h3>
-                <p className={`text-sm ${currentColors.text.secondary}`}>
+                <p className={`text-base tracking-wider font-semibold ${currentColors.text.secondary}`}>
                   {dayLabels[slot.day]}{" "}
                   {timesSlots.find((s) => s.slot === slot.slot).startTime}
                   {" - "}
@@ -116,12 +116,12 @@ const UpdateSlotModal = ({
             {/* Category Selection */}
             <div className="space-y-3">
               <label
-                className={`block text-sm font-medium ${currentColors.text.secondary}`}
+                className={`block text-base tracking-wider flex-row font-medium ${currentColors.text.secondary}`}
               >
-                <Calendar className="w-4 h-4 inline mr-2" />
+                <Calendar className="size-5 inline mr-2 mb-1" />
                 Catégorie d'activité
               </label>
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-5">
                 {categories.map((category) => {
                   const IconComponent = category.icon;
                   const isSelected = formData.category === category.value;
@@ -135,20 +135,28 @@ const UpdateSlotModal = ({
                           category: category.value,
                         }))
                       }
-                      className={`relative p-3 rounded-xl transition-all duration-200 transform hover:scale-105 ${
+                      className={`relative group p-3 rounded-2xl transition-all duration-300 transform ${
                         isSelected
-                          ? `bg-gradient-to-br ${category.color} text-white shadow-lg`
-                          : `${currentColors.button.secondary} ${currentColors.text.secondary} hover:bg-opacity-80`
+                          ? `bg-gradient-to-br ${category.color} text-white shadow-xl scale-105 ring-2 ring-white/30`
+                          : `${currentColors.button.secondary} ${currentColors.text.secondary} hover:scale-110 hover:shadow-lg hover:ring-1 hover:ring-white/20 active:scale-95`
                       }`}
                     >
-                      <div className="flex flex-col items-center gap-1">
-                        <IconComponent className="w-5 h-5" />
-                        <span className="text-xs font-medium">
+                      <div className="flex flex-col items-center gap-2">
+                        <div
+                          className={`p-3 rounded-xl transition-all duration-300 ${
+                            isSelected
+                              ? "bg-white/20 scale-110"
+                              : "bg-white/5 group-hover:bg-white/10"
+                          }`}
+                        >
+                          <IconComponent className="size-8" />
+                        </div>
+                        <span className="text-sm font-semibold text-center leading-tight">
                           {category.label}
                         </span>
                       </div>
                       {isSelected && (
-                        <div className="absolute inset-0 bg-white/20 rounded-xl"></div>
+                        <div className="absolute top-2 right-2 w-2 h-2 bg-white rounded-full shadow-lg"></div>
                       )}
                     </button>
                   );
@@ -161,6 +169,7 @@ const UpdateSlotModal = ({
               <label
                 className={`block text-sm font-medium ${currentColors.text.secondary}`}
               >
+                <FolderPen className="size-4.5 inline mr-3" />
                 Nom de l'activité
               </label>
               <input
@@ -179,7 +188,7 @@ const UpdateSlotModal = ({
               <label
                 className={`block text-sm font-medium ${currentColors.text.secondary}`}
               >
-                <MapPin className="w-4 h-4 inline mr-2" />
+                <MapPin className="size-4.5 inline mr-2" />
                 Lieu / Salle
               </label>
               <input
