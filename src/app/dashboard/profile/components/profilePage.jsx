@@ -259,6 +259,8 @@ const ProfilePage = () => {
         }
       }
 
+      console.log(imageURL);
+
       await handleUpdateProfile(imageURL);
     } catch (error) {
       setErrors({ submit: "Une erreur s'est produite lors de la sauvegarde" });
