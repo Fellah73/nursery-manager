@@ -7,6 +7,7 @@ import {
   Camera,
   CheckCircle,
   Edit3,
+  Lock,
   Mail,
   Save,
   User,
@@ -54,6 +55,18 @@ const userDataSchema = z.object({
     .min(5, "L'adresse doit contenir au moins 5 caractères")
     .max(200, "L'adresse ne peut pas dépasser 200 caractères")
     .or(z.literal("pas d'adresse fournie"))
+    .optional(),
+  password: z
+    .string()
+    .min(8, "Le mot de passe doit contenir au moins 8 caractères")
+    .regex(
+      /[A-Z]/,
+      "Le mot de passe doit contenir au moins une lettre majuscule"
+    )
+    .regex(
+      /[a-z]/,
+      "Le mot de passe doit contenir au moins une lettre minuscule"
+    )
     .optional(),
 });
 
@@ -111,6 +124,7 @@ const ProfilePage = () => {
         email: editedData.email,
         phone: editedData.phone,
         address: editedData.address,
+        password: editedData.password,
       };
 
       userDataSchema.parse(dataToValidate);
@@ -144,6 +158,7 @@ const ProfilePage = () => {
             email: editedData.email || null,
             phone: editedData.phone || null,
             address: editedData.address || null,
+            password: editedData.password || null,
             profile_picture: profileURL || null,
           }),
         }
@@ -173,6 +188,7 @@ const ProfilePage = () => {
 
       const data = await response.json();
       if (data.success) {
+        setIsSubmitting(false);
         setIsEditing(false);
         setSuccess(true);
 
@@ -497,7 +513,7 @@ const ProfilePage = () => {
         </div>
 
         {/* Details Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
           {/* Personal Information */}
           {user && (
             <motion.div
@@ -701,6 +717,71 @@ const ProfilePage = () => {
                       className={`${currentColors.text.primary} font-medium tracking-wider`}
                     >
                       {user.address}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+
+          {/* Security Information */}
+          {user && (
+            <motion.div
+              variants={itemVariants}
+              className={`${currentColors.card} ${currentColors.border} border rounded-2xl p-6 shadow-lg`}
+            >
+              <h3
+                className={`text-xl font-semibold tracking-wider ${currentColors.text.primary} mb-6 flex items-center`}
+              >
+                <Lock className={`size-8 ${currentColors.text.accent} mr-5`} />
+                Sécurité
+              </h3>
+              <div className="flex flex-col gap-y-4 p-8 space-y-4">
+                <div>
+                  <label
+                    className={`block text-base font-medium ${currentColors.text.secondary} mb-2`}
+                  >
+                    Mot de passe
+                  </label>
+                  {isEditing ? (
+                    <div>
+                      <input
+                        type="password"
+                        placeholder="Nouveau mot de passe (optionnel)"
+                        value={editedData?.password || ""}
+                        onChange={(e) =>
+                          setEditedData({
+                            ...editedData,
+                            password: e.target.value,
+                          })
+                        }
+                        className={`w-full px-3 py-2 tracking-wider rounded-lg ${
+                          errors.password
+                            ? currentColors.inputError
+                            : currentColors.input
+                        } border focus:ring-2 focus:ring-opacity-50`}
+                      />
+                      {errors.password && (
+                        <ErrorMessage message={errors.password} />
+                      )}
+                      <div
+                        className={`mt-3 text-sm ${currentColors.text.secondary}`}
+                      >
+                        <p className="font-medium mb-2">
+                          Critères du mot de passe:
+                        </p>
+                        <ul className="list-disc list-inside space-y-1">
+                          <li>Au moins 8 caractères</li>
+                          <li>Au moins une lettre majuscule</li>
+                          <li>Au moins une lettre minuscule</li>
+                        </ul>
+                      </div>
+                    </div>
+                  ) : (
+                    <p
+                      className={`${currentColors.text.primary} font-medium tracking-wider text-sm`}
+                    >
+                      ••••••••
                     </p>
                   )}
                 </div>
